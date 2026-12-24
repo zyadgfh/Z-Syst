@@ -10,8 +10,9 @@ class SecurityHeadersTest extends TestCase
     {
         // `/` is the public landing page now and carries the stricter
         // vercel.json policy (covered by LandingPageTest). This test guards the
-        // policy the rest of the app ships, so it asks for a normal web route.
-        $response = $this->get('/login');
+        // policy the rest of the app ships, so it asks for the health endpoint:
+        // no session, no view, no database — just the global middleware stack.
+        $response = $this->get('/api/up');
 
         $response->assertStatus(200);
 
