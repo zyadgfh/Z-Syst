@@ -4,10 +4,7 @@ on:
   push:
     branches: [ main ]
   pull_request:
-    # fix/ci-schema-migrations is TEMPORARY: it exists so the PRs stacked on #39
-    # run CI while main is red. Remove this entry in its own commit once #39 has
-    # been merged into main.
-    branches: [ main, fix/ci-schema-migrations ]
+    branches: [ main ]
 
 permissions:
   contents: read
