@@ -2,7 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -22,21 +22,56 @@ return new class extends Migration
             }
 
             foreach ($keys as [$column, $on, $onDelete]) {
-                try {
-                    Schema::table($table, function (Blueprint $blueprint) use ($column, $on, $onDelete) {
-                        $blueprint->foreign($column)->references('id')->on($on)->onDelete($onDelete);
-                    });
-                } catch (QueryException $exception) {
-                    // Most of these relations are already declared by the table's
-                    // own create migration (foreignId()->constrained()), so the
-                    // constraint exists and nothing is missing. Any other failure
-                    // still aborts the migration.
-                    if (! $this->isDuplicateConstraint($exception)) {
-                        throw $exception;
-                    }
+                // A column this migration expects may not exist at all
+                // (loyalty_transactions.program_id is loyalty_program_id).
+                if (! Schema::hasColumn($table, $column)) {
+                    continue;
                 }
+
+                // Most relations are already declared by the table's own create
+                // migration (foreignId()->constrained()). Re-adding one raises a
+                // duplicate-object error, and on PostgreSQL that aborts the whole
+                // migration transaction, so the check has to happen first.
+                if ($this->hasForeignKey($table, $column)) {
+                    continue;
+                }
+
+                Schema::table($table, function (Blueprint $blueprint) use ($column, $on, $onDelete) {
+                    $blueprint->foreign($column)->references('id')->on($on)->onDelete($onDelete);
+                });
             }
         }
+    }
+
+    /**
+     * Whether $table already carries a foreign key on $column.
+     */
+    private function hasForeignKey(string $table, string $column): bool
+    {
+        $driver = Schema::getConnection()->getDriverName();
+
+        if ($driver === 'pgsql') {
+            return DB::selectOne(
+                'select 1 from pg_constraint c
+                   join pg_class t on t.oid = c.conrelid
+                   join pg_attribute a on a.attrelid = t.oid and a.attnum = any (c.conkey)
+                  where c.contype = ? and t.relname = ? and a.attname = ?
+                  limit 1',
+                ['f', $table, $column]
+            ) !== null;
+        }
+
+        if ($driver === 'mysql' || $driver === 'mariadb') {
+            return DB::selectOne(
+                'select 1 from information_schema.key_column_usage
+                  where table_schema = database() and table_name = ? and column_name = ?
+                    and referenced_table_name is not null
+                  limit 1',
+                [$table, $column]
+            ) !== null;
+        }
+
+        return false;
     }
 
     /**
@@ -130,14 +165,6 @@ return new class extends Migration
                 ['plan_id', 'plans', 'cascade'],
             ],
         ];
-    }
-
-    private function isDuplicateConstraint(QueryException $exception): bool
-    {
-        $message = $exception->getMessage();
-
-        return str_contains($message, 'already exists')
-            || str_contains($message, 'Duplicate foreign key');
     }
 
     public function down(): void
