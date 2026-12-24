@@ -17,7 +17,7 @@
 | # | الميزة | الحالة | الأثر/الجهد | التفصيل |
 |---|---|---|---|---|
 | B1 | **الفاتورة الإلكترونية ETA** (مصلحة الضرائب المصرية) | 🆕 | ⭐⭐⭐/ك | إلزامي عمليًا للصيدليات: تسجيل فاتورة B2C/B2B، توقيع رقمي، SDK صغير + طابور مزامنة |
-| B2 | **Paymob** (بطاقات + محافظ Vodafone Cash/فوري) | 🆕 (Fawry موجود في `app/Library/Fawry.php` — يلزم تفعيله وتدقيقه) | ⭐⭐⭐/م | بوابة الدخل الرئيسية في مصر؛ تكامل unified checkout |
+| B2 | **Fawry / InstaPay** (الدفع الأوتوماتيكي) | 🆕 (Fawry موجود في `app/Library/Fawry.php` — يلزم تفعيله وتدقيقه) | ⭐⭐⭐/م | Paymob اتشال في ٢٠٢٦-١٢-٢٤؛ التحصيل حاليًا يدوي |
 | B3 | **إشعارات WhatsApp Business** | 🆕 (يوجد `NotificationService` كنقطة حقن) | ⭐⭐⭐/م | أعلى قناة فتح في مصر: تأكيد البيع، جهوزية الوصفة، تذكير الآجل، تنبيه انتهاء صلاحية دواء مريض مزمن |
 | B4 | **PWA + بيع بلا إنترنت** | 🆕 (لا manifest ولا service worker) | ⭐⭐⭐/ك | manifest + SW + طابور مبيعات محلي (IndexedDB) يُزامن عند رجوع الشبكة — حاسم لانقطاعات النت |
 | B5 | **Realtime dashboards** عبر Supabase Realtime | 🆕 (Realtime مفعّل في المشروع وغير مستغل) | ⭐⭐/ص | عداد مبيعات لحظي على لوحة الكشف + تنبيه مخزون منخفض pop-up |
@@ -58,12 +58,12 @@
 | C1 البديل الذكي | products/{id}/alternatives (تسجيل نقاط + تحذيرات تعارض) | بديل score 5/مخزون 24 ✓ |
 | C2 قبول الاقتراح | موجود مسبقًا — أُصلح: Path-B (approved_by/purchase_data) + جسر suppliers→parties | دورة كاملة → P-00001 بـ96 EGP ✓ |
 | A2 نسخ سحابي | SupabaseStorage + ربط BackupController خلف BACKUP_CLOUD_ENABLED | كود جاهز (يلزم مفاتيح) |
-| B1/B2/B3 | scaffolds: EtaService + PaymobService (+HMAC) + WhatsAppService + config/integrations.php | كود جاهز (يلزم مفاتيح) |
+| B1/B2/B3 | scaffolds: EtaService + WhatsAppService + config/integrations.php | كود جاهز (يلزم مفاتيح) |
 
 ## توصيتي بالتنفيذ (أعلى قيمة تسلسلية)
 
 1. **A1** (ينفذ اليوم بأي جهاز غير مقيد) → **A2** (نفس التقنية، نصف يوم)
 2. **B4 + B5** (PWA/Offline + Realtime) — أقوى حزمة تميّز تشغيلي
-3. **B1 + B2** (ETA + Paymob) — شرط تحصيل حقيقي في السوق المصري
+3. **B1 + B2** (ETA + بوابات الدفع المتبقية) — شرط تحصيل حقيقي في السوق المصري
 4. **C1 + C2** — أسرع ميزتين "ذكاء" لأن أساسهما البرمجي جاهز
 5. **B3** WhatsApp بعد استقرار B2 (نفس قناة الزبون)

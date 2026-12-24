@@ -26,7 +26,7 @@ use Tests\TestCase;
  *
  *   * the `gateways` table drives /payments-gateways, where `is_manual = 1` takes
  *     the manual branch and a `namespace` calls App\Library\*::make_payment();
- *   * PaymentGatewayService (paymob / fawry / instapay) is automatic-only, entered
+ *   * PaymentGatewayService (fawry / instapay) is automatic-only, entered
  *     from the admin checkout endpoint and settled by the public callback route.
  *
  * The last two tests cover the manual side, which is the half that has to keep
@@ -164,7 +164,7 @@ class ManualPaymentsTest extends TestCase
         $service = app(PaymentGatewayService::class);
 
         try {
-            $service->initiate((int) $business->id, 'paymob', 'subscription', null, 500);
+            $service->initiate((int) $business->id, 'fawry', 'subscription', null, 500);
             $this->fail('initiate() must refuse while automatic payments are off');
         } catch (HttpException $e) {
             $this->assertSame(403, $e->getStatusCode());
@@ -188,7 +188,7 @@ class ManualPaymentsTest extends TestCase
         // Created directly, because initiate() correctly refuses to.
         $tx = GatewayTransaction::create([
             'business_id' => $business->id,
-            'gateway' => 'paymob',
+            'gateway' => 'fawry',
             'purpose' => 'subscription',
             'amount' => 500,
             'currency' => 'EGP',
@@ -197,7 +197,7 @@ class ManualPaymentsTest extends TestCase
             'payload' => ['mode' => 'live'],
         ]);
 
-        $response = $this->getJson(route('web.gateway.callback', ['paymob', $tx->id], false).'?success=true');
+        $response = $this->getJson(route('web.gateway.callback', ['fawry', $tx->id], false).'?success=true');
 
         $response->assertNotFound();
         $this->assertDatabaseHas('gateway_transactions', [
@@ -222,7 +222,7 @@ class ManualPaymentsTest extends TestCase
         $admin = User::factory()->superAdmin()->create();
 
         $response = $this->actingAs($admin)->postJson(route('admin.subscription.pay'), [
-            'gateway' => 'paymob',
+            'gateway' => 'fawry',
         ]);
 
         $response->assertStatus(403)->assertJson(['success' => false]);
