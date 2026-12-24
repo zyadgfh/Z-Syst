@@ -41,7 +41,7 @@ protected $fillable = ['business_id', 'key', 'value'];
         return static::forBusiness($businessId)->where('key', 'like', $prefix.'%');
     }
 
-    /** Generic scalar getter for feature settings (eta_*, paymob_*, …). */
+    /** Generic scalar getter for feature settings (eta_*, fawry_*, …). */
     public static function get(int $businessId, string $key, mixed $default = null): mixed
     {
         $row = static::forBusiness($businessId)->where('key', $key)->first();
