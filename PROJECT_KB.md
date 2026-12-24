@@ -183,6 +183,45 @@ Executed through the Supabase connector (no runtime keys needed):
   policies are additive and tenant-scoped, realtime publication inherits table RLS).
 - Full write-up: `docs/zsyst/17-live-infra-closure.md`.
 
+## 5f. Middleware coverage and migration drift (2026-12-24)
+
+**Which routes run under RLS.** `SetSupabaseContext` is a member of the `web`
+group and is aliased `supabase.context` for API groups, because Laravel connects
+as `postgres` (BYPASSRLS) and only this middleware switches the request to
+`authenticated`/`anon`. Inventory of every route definition on `main` at
+`c0ee00d8`:
+
+| Surface | Route definitions | Covered |
+|---|---|---|
+| `routes/web.php` | 32 | all (in `web`) |
+| `routes/admin.php` | 341 | all (in `web`) |
+| `routes/auth.php` | 17 | all (loaded from `web`) |
+| `Modules/Landing/routes/*` | 3 files | all (loaded with `web`) |
+| `routes/api.php` | 288 | 275 - the 13 below are public by design |
+
+The 13 API routes that deliberately do **not** run under `supabase.context`:
+`POST /api/v1/sign-in`, `submit-otp`, `sign-up`, `resend-otp`,
+`send-reset-code`, `verify-reset-code`, `password-reset` (unauthenticated auth
+endpoints), `GET /api/up` (health check, never touches the database),
+`GET /api/v1/docs` (public spec) and the four `GET /api/v1/landing*` endpoints
+(public marketing content). **No authenticated route is missing the
+middleware.** Adding it to the auth endpoints would switch them to the `anon`
+role and could break sign-in and sign-up unless RLS grants `anon` those writes,
+so they stay as they are.
+
+**OPEN - Supabase migration drift (not fixed; decided 2026-12-24).** The
+Supabase GitHub integration's `Supabase Preview` check fails on `main` with
+`Remote migration versions not found in local migrations directory`. Measured
+2026-12-24: the remote project `atvttthrqsybjjwrbiyl` records **109** migrations
+(`20260919080714` ... `20261224092129`); `supabase/migrations/` holds **2**
+files (`2026_11_16_000001_create_stripe_connected_accounts_table.sql`,
+`2026_12_24_000001_sync_missing_laravel_columns_and_storage.sql`) and neither
+version number appears in the remote ledger - the same work is recorded remotely
+as `20261224092047` and `20261224092109`. Historical drift, not caused by one
+PR. Planned fix: `supabase link` + `supabase db pull` with the database
+password (owner-side secret), which writes the baseline and repairs the ledger.
+Deliberately **not** silenced by disabling the check.
+
 ## 6. Roadmap
 
 **P0 — Security**
