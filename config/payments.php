@@ -20,7 +20,7 @@ return [
     |   * the `gateways` table drives checkout on /payments-gateways, where a
     |     row with is_manual = 1 takes the manual branch and a row with a
     |     `namespace` calls App\Library\*::make_payment() and redirects out;
-    |   * PaymentGatewayService (paymob / fawry / instapay) is automatic-only,
+    |   * PaymentGatewayService (fawry / instapay) is automatic-only,
     |     driven from the admin checkout endpoint and settled by the public
     |     /gateway/{gateway}/callback/{transaction} webhook.
     |
