@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -15,108 +16,128 @@ return new class extends Migration
             return;
         }
 
-        // Ensure foreign keys are properly set up
-        Schema::table('products', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-            $table->foreign('category_id')->references('id')->on('categories')->onDelete('set null');
-        });
+        foreach ($this->foreignKeys() as $table => $keys) {
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
 
-        Schema::table('sales', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-            $table->foreign('party_id')->references('id')->on('parties')->onDelete('set null');
-        });
+            foreach ($keys as [$column, $on, $onDelete]) {
+                try {
+                    Schema::table($table, function (Blueprint $blueprint) use ($column, $on, $onDelete) {
+                        $blueprint->foreign($column)->references('id')->on($on)->onDelete($onDelete);
+                    });
+                } catch (QueryException $exception) {
+                    // Most of these relations are already declared by the table's
+                    // own create migration (foreignId()->constrained()), so the
+                    // constraint exists and nothing is missing. Any other failure
+                    // still aborts the migration.
+                    if (! $this->isDuplicateConstraint($exception)) {
+                        throw $exception;
+                    }
+                }
+            }
+        }
+    }
 
-        Schema::table('purchases', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-            $table->foreign('party_id')->references('id')->on('parties')->onDelete('set null');
-        });
+    /**
+     * Every foreign key this migration expects: table => [column, referenced
+     * table, on-delete action].
+     *
+     * @return array<string, array<int, array{0: string, 1: string, 2: string}>>
+     */
+    private function foreignKeys(): array
+    {
+        return [
+            'products' => [
+                ['business_id', 'businesses', 'cascade'],
+                ['category_id', 'categories', 'set null'],
+            ],
+            'sales' => [
+                ['business_id', 'businesses', 'cascade'],
+                ['party_id', 'parties', 'set null'],
+            ],
+            'purchases' => [
+                ['business_id', 'businesses', 'cascade'],
+                ['party_id', 'parties', 'set null'],
+            ],
+            'parties' => [
+                ['business_id', 'businesses', 'cascade'],
+            ],
+            'sale_details' => [
+                ['sale_id', 'sales', 'cascade'],
+                ['product_id', 'products', 'cascade'],
+            ],
+            'purchase_details' => [
+                ['purchase_id', 'purchases', 'cascade'],
+                ['product_id', 'products', 'cascade'],
+            ],
+            'warehouses' => [
+                ['business_id', 'businesses', 'cascade'],
+            ],
+            'warehouse_stocks' => [
+                ['warehouse_id', 'warehouses', 'cascade'],
+                ['product_id', 'products', 'cascade'],
+            ],
+            'stock_transfers' => [
+                ['business_id', 'businesses', 'cascade'],
+                ['from_warehouse_id', 'warehouses', 'cascade'],
+                ['to_warehouse_id', 'warehouses', 'cascade'],
+            ],
+            'loyalty_programs' => [
+                ['business_id', 'businesses', 'cascade'],
+            ],
+            'loyalty_transactions' => [
+                ['business_id', 'businesses', 'cascade'],
+                ['party_id', 'parties', 'cascade'],
+                ['program_id', 'loyalty_programs', 'cascade'],
+            ],
+            'customer_interactions' => [
+                ['business_id', 'businesses', 'cascade'],
+                ['party_id', 'parties', 'cascade'],
+            ],
+            'receipts' => [
+                ['business_id', 'businesses', 'cascade'],
+                ['sale_id', 'sales', 'set null'],
+                ['purchase_id', 'purchases', 'set null'],
+            ],
+            'insurance_companies' => [
+                ['business_id', 'businesses', 'cascade'],
+            ],
+            'insurance_policies' => [
+                ['business_id', 'businesses', 'cascade'],
+                ['company_id', 'insurance_companies', 'cascade'],
+            ],
+            'insurance_claims' => [
+                ['business_id', 'businesses', 'cascade'],
+                ['policy_id', 'insurance_policies', 'cascade'],
+            ],
+            'batch_lots' => [
+                ['business_id', 'businesses', 'cascade'],
+                ['product_id', 'products', 'cascade'],
+            ],
+            'recall_events' => [
+                ['business_id', 'businesses', 'cascade'],
+            ],
+            'traceability_logs' => [
+                ['business_id', 'businesses', 'cascade'],
+                ['batch_lot_id', 'batch_lots', 'cascade'],
+            ],
+            'users' => [
+                ['business_id', 'businesses', 'set null'],
+            ],
+            'plan_subscribes' => [
+                ['business_id', 'businesses', 'cascade'],
+                ['plan_id', 'plans', 'cascade'],
+            ],
+        ];
+    }
 
-        Schema::table('parties', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-        });
+    private function isDuplicateConstraint(QueryException $exception): bool
+    {
+        $message = $exception->getMessage();
 
-        Schema::table('sale_details', function (Blueprint $table) {
-            $table->foreign('sale_id')->references('id')->on('sales')->onDelete('cascade');
-            $table->foreign('product_id')->references('id')->on('products')->onDelete('cascade');
-        });
-
-        Schema::table('purchase_details', function (Blueprint $table) {
-            $table->foreign('purchase_id')->references('id')->on('purchases')->onDelete('cascade');
-            $table->foreign('product_id')->references('id')->on('products')->onDelete('cascade');
-        });
-
-        Schema::table('warehouses', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-        });
-
-        Schema::table('warehouse_stocks', function (Blueprint $table) {
-            $table->foreign('warehouse_id')->references('id')->on('warehouses')->onDelete('cascade');
-            $table->foreign('product_id')->references('id')->on('products')->onDelete('cascade');
-        });
-
-        Schema::table('stock_transfers', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-            $table->foreign('from_warehouse_id')->references('id')->on('warehouses')->onDelete('cascade');
-            $table->foreign('to_warehouse_id')->references('id')->on('warehouses')->onDelete('cascade');
-        });
-
-        Schema::table('loyalty_programs', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-        });
-
-        Schema::table('loyalty_transactions', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-            $table->foreign('party_id')->references('id')->on('parties')->onDelete('cascade');
-            $table->foreign('program_id')->references('id')->on('loyalty_programs')->onDelete('cascade');
-        });
-
-        Schema::table('customer_interactions', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-            $table->foreign('party_id')->references('id')->on('parties')->onDelete('cascade');
-        });
-
-        Schema::table('receipts', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-            $table->foreign('sale_id')->references('id')->on('sales')->onDelete('set null');
-            $table->foreign('purchase_id')->references('id')->on('purchases')->onDelete('set null');
-        });
-
-        Schema::table('insurance_companies', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-        });
-
-        Schema::table('insurance_policies', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-            $table->foreign('company_id')->references('id')->on('insurance_companies')->onDelete('cascade');
-        });
-
-        Schema::table('insurance_claims', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-            $table->foreign('policy_id')->references('id')->on('insurance_policies')->onDelete('cascade');
-        });
-
-        Schema::table('batch_lots', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-            $table->foreign('product_id')->references('id')->on('products')->onDelete('cascade');
-        });
-
-        Schema::table('recall_events', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-        });
-
-        Schema::table('traceability_logs', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-            $table->foreign('batch_lot_id')->references('id')->on('batch_lots')->onDelete('cascade');
-        });
-
-        Schema::table('users', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('set null');
-        });
-
-        Schema::table('plan_subscribes', function (Blueprint $table) {
-            $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
-            $table->foreign('plan_id')->references('id')->on('plans')->onDelete('cascade');
-        });
+        return str_contains($message, 'already exists')
+            || str_contains($message, 'Duplicate foreign key');
     }
 
     public function down(): void
