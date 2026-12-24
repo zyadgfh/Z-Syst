@@ -110,8 +110,8 @@ Route::group(['as' => 'admin.', 'prefix' => 'admin', 'middleware' => ['auth', 'a
     // Paid signups waiting for their transfer to be confirmed. Approving one
     // creates the business and the app_users row — the only path that does.
     Route::get('subscription-requests', [ADMIN\SubscriptionRequestController::class, 'index'])->name('subscription-requests.index');
-    Route::post('subscription-requests/approve/{id}', [ADMIN\SubscriptionRequestController::class, 'approve'])->name('subscription-requests.approve')->middleware('role:superadmin');
-    Route::post('subscription-requests/reject/{id}', [ADMIN\SubscriptionRequestController::class, 'reject'])->name('subscription-requests.reject')->middleware('role:superadmin');
+    Route::post('subscription-requests/approve/{id}', [ADMIN\SubscriptionRequestController::class, 'approve'])->name('subscription-requests.approve');
+    Route::post('subscription-requests/reject/{id}', [ADMIN\SubscriptionRequestController::class, 'reject'])->name('subscription-requests.reject');
 
     // Expired Business
     Route::resource('expired-business', ADMIN\ZSystExpireBusinessReportController::class)->only('index');
