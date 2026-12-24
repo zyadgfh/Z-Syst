@@ -50,9 +50,12 @@ return new class extends Migration
                 continue;
             }
 
+            // Skip an index that already exists (some tables ship it from their
+            // own create migration) and one whose columns are not all there.
             $wanted = array_values(array_filter(
                 $columnSets,
                 fn (array $columns): bool => $this->hasEveryColumn($table, $columns)
+                    && ! Schema::hasIndex($table, $this->indexName($table, $columns))
             ));
 
             if ($wanted === []) {
