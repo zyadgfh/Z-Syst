@@ -1,0 +1,16 @@
+# Cloudflare Pages configuration for the static marketing site
+# (index.html + src/main.js + src/style.css, built by Vite into dist/).
+#
+# This project has no Functions and no server-side rendering: `npm run build`
+# emits plain files, so Pages only needs the output directory. The build
+# command and Node version live in the Pages project settings; NODE_VERSION=22
+# matches package.json#engines (vite 7 requires ^20.19.0 || >=22.12.0) and
+# .nvmrc keeps local builds in step.
+#
+# Headers are in vercel-public/_headers (copied to dist/_headers by Vite).
+# vercel.json is still present so the existing Vercel deployment keeps working
+# until the Pages project is live; delete it once DNS has moved.
+
+name = "z-syst-site"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-24"
