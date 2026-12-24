@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class BackupAuthorizationTest extends TestCase
@@ -21,16 +20,16 @@ class BackupAuthorizationTest extends TestCase
             ->assertStatus(403);
     }
 
+    /**
+     * Authorisation is the app_users.role column read through HasSupabaseRoles;
+     * a spatie Role row is not part of it, which is why this test no longer
+     * skips itself when that model is unavailable.
+     */
     public function test_superadmin_can_create_backup()
     {
-        if (! class_exists(Role::class)) {
-            $this->markTestSkipped('Spatie Role model not found');
-        }
-
-        // Create role and user
-        Role::firstOrCreate(['name' => 'superadmin']);
-        $user = User::factory()->create();
-        $user->assignRole('superadmin');
+        // Authorisation is app_users.role (HasSupabaseRoles); no spatie roles row
+        // is involved, so the test sets the column the controller reads.
+        $user = User::factory()->create(['role' => 'superadmin']);
 
         // Mock Artisan call
         Artisan::shouldReceive('call')->once()->with('backup:database', ['--disk' => 'local'])->andReturn(0);
