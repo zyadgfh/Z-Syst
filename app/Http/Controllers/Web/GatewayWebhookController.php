@@ -7,7 +7,7 @@ use App\Services\PaymentGatewayService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
-/** Gateway callbacks (Paymob/Fawry/InstaPay) — signature-verified. */
+/** Gateway callbacks (Fawry/InstaPay) — signature-verified. */
 class GatewayWebhookController extends Controller
 {
     public function __invoke(string $gateway, int $transaction, Request $request, PaymentGatewayService $gateways)
