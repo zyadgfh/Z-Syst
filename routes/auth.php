@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\SupabaseSessionController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +32,16 @@ Route::middleware('guest')->group(function () {
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
+
+    // Google sign-in. The browser gets its session from Supabase GoTrue and
+    // posts the access token to /auth/supabase, where it is verified with the
+    // same rules as the API guard and either logged in or sent to /subscribe.
+    // Password login above stays: platform staff and existing pharmacies use it.
+    Route::get('auth/google', [SupabaseSessionController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('auth/google/callback', [SupabaseSessionController::class, 'callback'])->name('auth.google.callback');
+    Route::post('auth/supabase', [SupabaseSessionController::class, 'store'])
+        ->middleware('throttle:auth-guest')
+        ->name('auth.supabase');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
