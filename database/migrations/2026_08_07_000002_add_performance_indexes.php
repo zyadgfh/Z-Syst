@@ -4,211 +4,112 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Index pass for the operational tables.
+ *
+ * Some of the columns named here never existed in the schema this repository
+ * migrates: `products.is_active`, `products.expiry_date`, and
+ * `loyalty_transactions.program_id` (the real column is `loyalty_program_id`).
+ * Naming a missing column aborts the whole migration at the first statement, so
+ * the PostgreSQL 17 job died here and never reached the migrations after it.
+ *
+ * Each index is now created only when every column it covers exists, and dropped
+ * only when it exists. Where the columns are present nothing changes.
+ */
 return new class extends Migration
 {
+    /**
+     * table => the column sets indexed on it.
+     *
+     * @return array<string, array<int, array<int, string>>>
+     */
+    private function indexes(): array
+    {
+        return [
+            'products' => [['business_id', 'is_active'], ['expiry_date'], ['category_id'], ['created_at']],
+            'sales' => [['business_id', 'sale_date'], ['party_id'], ['invoice_number'], ['created_at']],
+            'purchases' => [['business_id', 'purchase_date'], ['party_id'], ['invoice_number'], ['created_at']],
+            'parties' => [['business_id', 'type'], ['phone'], ['name']],
+            'sale_details' => [['sale_id'], ['product_id'], ['sale_id', 'product_id']],
+            'purchase_details' => [['purchase_id'], ['product_id'], ['purchase_id', 'product_id']],
+            'loyalty_transactions' => [['business_id', 'created_at'], ['party_id'], ['program_id']],
+            'customer_interactions' => [['business_id', 'created_at'], ['party_id'], ['user_id']],
+            'receipts' => [['business_id', 'created_at'], ['receipt_number'], ['sale_id'], ['purchase_id']],
+            'warehouses' => [['business_id', 'is_active']],
+            'warehouse_stocks' => [['warehouse_id', 'product_id'], ['product_id']],
+            'stock_transfers' => [['business_id', 'transfer_date'], ['from_warehouse_id'], ['to_warehouse_id'], ['status']],
+            'users' => [['business_id', 'status'], ['email'], ['phone']],
+            'businesses' => [['plan_subscribe_id'], ['status'], ['will_expire']],
+        ];
+    }
+
     public function up(): void
     {
-        // Products table indexes. `is_active` and `expiry_date` are not part of
-        // the products schema this repository migrates (they are in neither
-        // create_products_table nor production), so index only the columns that
-        // actually exist on the current driver.
-        Schema::table('products', function (Blueprint $table) {
-            if (Schema::hasColumn('products', 'is_active')) {
-                $table->index(['business_id', 'is_active']);
+        foreach ($this->indexes() as $table => $columnSets) {
+            if (! Schema::hasTable($table)) {
+                continue;
             }
-            if (Schema::hasColumn('products', 'expiry_date')) {
-                $table->index('expiry_date');
+
+            $wanted = array_values(array_filter(
+                $columnSets,
+                fn (array $columns): bool => $this->hasEveryColumn($table, $columns)
+            ));
+
+            if ($wanted === []) {
+                continue;
             }
-            $table->index('category_id');
-            $table->index('created_at');
-        });
 
-        // Sales table indexes
-        Schema::table('sales', function (Blueprint $table) {
-            $table->index(['business_id', 'sale_date']);
-            $table->index('party_id');
-            $table->index('invoice_number');
-            $table->index('created_at');
-        });
-
-        // Purchases table indexes
-        Schema::table('purchases', function (Blueprint $table) {
-            $table->index(['business_id', 'purchase_date']);
-            $table->index('party_id');
-            $table->index('invoice_number');
-            $table->index('created_at');
-        });
-
-        // Parties table indexes
-        Schema::table('parties', function (Blueprint $table) {
-            $table->index(['business_id', 'type']);
-            $table->index('phone');
-            $table->index('name');
-        });
-
-        // Sale details table indexes
-        Schema::table('sale_details', function (Blueprint $table) {
-            $table->index('sale_id');
-            $table->index('product_id');
-            $table->index(['sale_id', 'product_id']);
-        });
-
-        // Purchase details table indexes
-        Schema::table('purchase_details', function (Blueprint $table) {
-            $table->index('purchase_id');
-            $table->index('product_id');
-            $table->index(['purchase_id', 'product_id']);
-        });
-
-        // Loyalty transactions table indexes
-        Schema::table('loyalty_transactions', function (Blueprint $table) {
-            $table->index(['business_id', 'created_at']);
-            $table->index('party_id');
-            $table->index('program_id');
-        });
-
-        // Customer interactions table indexes
-        Schema::table('customer_interactions', function (Blueprint $table) {
-            $table->index(['business_id', 'created_at']);
-            $table->index('party_id');
-            $table->index('user_id');
-        });
-
-        // Receipts table indexes
-        Schema::table('receipts', function (Blueprint $table) {
-            $table->index(['business_id', 'created_at']);
-            $table->index('receipt_number');
-            $table->index('sale_id');
-            $table->index('purchase_id');
-        });
-
-        // Warehouses table indexes
-        if (! Schema::hasIndex('warehouses', 'warehouses_business_id_is_active_index')) {
-            Schema::table('warehouses', function (Blueprint $table) {
-                $table->index(['business_id', 'is_active']);
+            Schema::table($table, function (Blueprint $blueprint) use ($wanted) {
+                foreach ($wanted as $columns) {
+                    $blueprint->index($columns);
+                }
             });
         }
-
-        // Warehouse stocks table indexes
-        Schema::table('warehouse_stocks', function (Blueprint $table) {
-            $table->index(['warehouse_id', 'product_id']);
-            $table->index('product_id');
-        });
-
-        // Stock transfers table indexes
-        Schema::table('stock_transfers', function (Blueprint $table) {
-            $table->index(['business_id', 'transfer_date']);
-            $table->index('from_warehouse_id');
-            $table->index('to_warehouse_id');
-            $table->index('status');
-        });
-
-        // Users table indexes
-        Schema::table('users', function (Blueprint $table) {
-            $table->index(['business_id', 'status']);
-            $table->index('email');
-            $table->index('phone');
-        });
-
-        // Businesses table indexes
-        Schema::table('businesses', function (Blueprint $table) {
-            $table->index('plan_subscribe_id');
-            $table->index('status');
-            $table->index('will_expire');
-        });
     }
 
     public function down(): void
     {
-        // Drop indexes
-        Schema::table('products', function (Blueprint $table) {
-            if (Schema::hasColumn('products', 'is_active')) {
-                $table->dropIndex(['business_id', 'is_active']);
+        foreach ($this->indexes() as $table => $columnSets) {
+            if (! Schema::hasTable($table)) {
+                continue;
             }
-            if (Schema::hasColumn('products', 'expiry_date')) {
-                $table->dropIndex('expiry_date');
+
+            $existing = array_values(array_filter(
+                $columnSets,
+                fn (array $columns): bool => Schema::hasIndex($table, $this->indexName($table, $columns))
+            ));
+
+            if ($existing === []) {
+                continue;
             }
-            $table->dropIndex('category_id');
-            $table->dropIndex('created_at');
-        });
 
-        Schema::table('sales', function (Blueprint $table) {
-            $table->dropIndex(['business_id', 'sale_date']);
-            $table->dropIndex('party_id');
-            $table->dropIndex('invoice_number');
-            $table->dropIndex('created_at');
-        });
+            Schema::table($table, function (Blueprint $blueprint) use ($existing) {
+                foreach ($existing as $columns) {
+                    $blueprint->dropIndex($columns);
+                }
+            });
+        }
+    }
 
-        Schema::table('purchases', function (Blueprint $table) {
-            $table->dropIndex(['business_id', 'purchase_date']);
-            $table->dropIndex('party_id');
-            $table->dropIndex('invoice_number');
-            $table->dropIndex('created_at');
-        });
+    /**
+     * @param  array<int, string>  $columns
+     */
+    private function hasEveryColumn(string $table, array $columns): bool
+    {
+        foreach ($columns as $column) {
+            if (! Schema::hasColumn($table, $column)) {
+                return false;
+            }
+        }
 
-        Schema::table('parties', function (Blueprint $table) {
-            $table->dropIndex(['business_id', 'type']);
-            $table->dropIndex('phone');
-            $table->dropIndex('name');
-        });
+        return true;
+    }
 
-        Schema::table('sale_details', function (Blueprint $table) {
-            $table->dropIndex('sale_id');
-            $table->dropIndex('product_id');
-            $table->dropIndex(['sale_id', 'product_id']);
-        });
-
-        Schema::table('purchase_details', function (Blueprint $table) {
-            $table->dropIndex('purchase_id');
-            $table->dropIndex('product_id');
-            $table->dropIndex(['purchase_id', 'product_id']);
-        });
-
-        Schema::table('loyalty_transactions', function (Blueprint $table) {
-            $table->dropIndex(['business_id', 'created_at']);
-            $table->dropIndex('party_id');
-            $table->dropIndex('program_id');
-        });
-
-        Schema::table('customer_interactions', function (Blueprint $table) {
-            $table->dropIndex(['business_id', 'created_at']);
-            $table->dropIndex('party_id');
-            $table->dropIndex('user_id');
-        });
-
-        Schema::table('receipts', function (Blueprint $table) {
-            $table->dropIndex(['business_id', 'created_at']);
-            $table->dropIndex('receipt_number');
-            $table->dropIndex('sale_id');
-            $table->dropIndex('purchase_id');
-        });
-
-        Schema::table('warehouses', function (Blueprint $table) {
-            $table->dropIndex(['business_id', 'is_active']);
-        });
-
-        Schema::table('warehouse_stocks', function (Blueprint $table) {
-            $table->dropIndex(['warehouse_id', 'product_id']);
-            $table->dropIndex('product_id');
-        });
-
-        Schema::table('stock_transfers', function (Blueprint $table) {
-            $table->dropIndex(['business_id', 'transfer_date']);
-            $table->dropIndex('from_warehouse_id');
-            $table->dropIndex('to_warehouse_id');
-            $table->dropIndex('status');
-        });
-
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropIndex(['business_id', 'status']);
-            $table->dropIndex('email');
-            $table->dropIndex('phone');
-        });
-
-        Schema::table('businesses', function (Blueprint $table) {
-            $table->dropIndex('plan_subscribe_id');
-            $table->dropIndex('status');
-            $table->dropIndex('will_expire');
-        });
+    /**
+     * @param  array<int, string>  $columns
+     */
+    private function indexName(string $table, array $columns): string
+    {
+        return $table.'_'.implode('_', $columns).'_index';
     }
 };
