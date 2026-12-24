@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
  *
  * Drivers default to "simulation" (no credentials needed): a hosted-checkout
  * style flow is faked end-to-end (init → redirect url → webhook callback with
- * HMAC verification). Real Paymob/Fawry credentials switch drivers to live
+ * HMAC verification). Real Fawry credentials switch drivers to live
  * HTTP calls with the same state machine, so no code changes are needed.
  */
 class PaymentGatewayService
@@ -26,7 +26,7 @@ class PaymentGatewayService
      * steered somewhere unintended, and an unknown name fails closed instead of
      * falling through to a signature scheme that was never meant for it.
      */
-    public const SUPPORTED_GATEWAYS = ['paymob', 'fawry', 'instapay'];
+    public const SUPPORTED_GATEWAYS = ['fawry', 'instapay'];
 
     public static function isSupported(string $gateway): bool
     {
@@ -36,9 +36,9 @@ class PaymentGatewayService
     /**
      * Gateways whose callback signature cryptographically covers the OUTCOME.
      *
-     * Paymob's HMAC-SHA512 is computed over an ordered field list that includes
-     * `success`, so a valid HMAC binds the amount, the transaction id and the
-     * outcome together — flipping `success` invalidates it.
+     * Empty on purpose. The one gateway that qualified — Paymob, whose
+     * HMAC-SHA512 covers an ordered field list including `success` — has been
+     * removed from the product.
      *
      * Fawry and InstaPay sign `sha256(merchantCode + reference + amount +
      * secret)`. Every input to that hash is a value WE hold, not a value the
@@ -57,7 +57,7 @@ class PaymentGatewayService
      *
      * @var array<int, string>
      */
-    public const OUTCOME_BOUND_GATEWAYS = ['paymob'];
+    public const OUTCOME_BOUND_GATEWAYS = [];
 
     /**
      * Does a valid signature for this gateway prove the payment succeeded?
@@ -66,27 +66,6 @@ class PaymentGatewayService
     {
         return in_array($gateway, self::OUTCOME_BOUND_GATEWAYS, true);
     }
-
-    /**
-     * Paymob's HMAC-SHA512 field list, in the order Paymob specifies.
-     *
-     * Public so a test can build a valid callback without transcribing the list
-     * — a transcription typo there would look exactly like a verification bug.
-     * Note that `success` is one of the fields, which is the whole reason
-     * paymob is in OUTCOME_BOUND_GATEWAYS and fawry/instapay are not.
-     *
-     * Dotted keys are read with data_get(), so a real nested Paymob payload
-     * (`order.id`, `source_data.pan`, …) resolves properly and a flat one
-     * contributes an empty string, exactly as Paymob would have signed it.
-     *
-     * @var array<int, string>
-     */
-    public const PAYMOB_HMAC_FIELDS = [
-        'amount_cents', 'created_at', 'currency', 'error_occured', 'has_parent_transaction',
-        'id', 'integration_id', 'is_3d_secure', 'is_auth', 'is_capture', 'is_refunded', 'is_standalone_payment',
-        'is_voided', 'order.id', 'owner', 'pending', 'source_data.pan', 'source_data.sub_type',
-        'source_data.type', 'success',
-    ];
 
     public function initiate(int $businessId, string $gateway, string $purpose, ?int $payableId, float $amount): GatewayTransaction
     {
@@ -145,11 +124,9 @@ class PaymentGatewayService
     /**
      * Verify a gateway webhook/callback and move the transaction on.
      *
-     * Paymob: HMAC-SHA512 over an ordered field list that includes `success`.
      * Fawry / InstaPay: SHA256(merchantCode + reference + amount + secret).
      *
-     * Verifying the signature is only half the job, and the two schemes are not
-     * equivalent. Paymob's covers the outcome; fawry's and instapay's cover the
+     * Verifying the signature is only half the job: this scheme covers the
      * transaction and the amount but NOT whether it was paid — every input to
      * that hash is a value this application already holds. So a valid fawry
      * signature proves authenticity and nothing about success, and the callback's
@@ -249,14 +226,6 @@ class PaymentGatewayService
             : BusinessSetting::get($businessId, "{$gateway}_hmac_secret");
         if (!$secret) {
             return false;
-        }
-
-        if ($gateway === 'paymob') {
-            $concat = collect(self::PAYMOB_HMAC_FIELDS)
-                ->map(fn ($k) => (string) data_get($params, $k, ''))
-                ->implode('');
-
-            return hash_equals(hash_hmac('sha512', $concat, $secret), (string) ($params['hmac'] ?? ''));
         }
 
         // fawry / instapay
