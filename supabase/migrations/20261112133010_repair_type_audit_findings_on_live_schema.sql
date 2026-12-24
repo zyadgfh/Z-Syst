@@ -1,0 +1,6 @@
+-- Baseline migration 20261112133010 (repair_type_audit_findings_on_live_schema)
+-- Status: already applied on the production Supabase project.
+-- Source: remote migration ledger (supabase_migrations.schema_migrations).
+-- Purpose: keep the local migration directory in sync with production history
+--          so the Supabase Preview drift check passes.
+-- Do not run this file: the schema change it represents is already live.

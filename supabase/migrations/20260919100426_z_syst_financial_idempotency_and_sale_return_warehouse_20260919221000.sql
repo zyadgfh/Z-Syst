@@ -1,0 +1,6 @@
+-- Baseline migration 20260919100426 (z_syst_financial_idempotency_and_sale_return_warehouse_20260919221000)
+-- Status: already applied on the production Supabase project.
+-- Source: remote migration ledger (supabase_migrations.schema_migrations).
+-- Purpose: keep the local migration directory in sync with production history
+--          so the Supabase Preview drift check passes.
+-- Do not run this file: the schema change it represents is already live.
