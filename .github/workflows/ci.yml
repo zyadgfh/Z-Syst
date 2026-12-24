@@ -261,8 +261,19 @@ jobs:
           cache: npm
       - name: Install from the lockfile
         run: npm ci --no-audit --no-fund
-      - name: Build the Vercel SPA
+      - name: Build the static marketing site
         run: npm run build
+
+      # The site now deploys to Cloudflare Pages, which reads its headers from
+      # dist/_headers. Assert the file actually ships (Vite copies publicDir)
+      # and that it still carries the CSP, so a rename of publicDir or a build
+      # that silently stops copying it fails here instead of at the edge.
+      - name: Assert the Pages headers and shell ship in the build
+        run: |
+          test -f dist/_headers
+          grep -q 'Content-Security-Policy' dist/_headers
+          grep -q '^/assets/\*' dist/_headers
+          test -f dist/index.html
       # There is deliberately no second build step. The Laravel-side vite bundle
       # (vite.config.js + resources/js + resources/css) had no consumer in
       # either deployment path: Blade layouts load static files through
