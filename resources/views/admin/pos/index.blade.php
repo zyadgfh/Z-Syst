@@ -45,7 +45,7 @@
         <div class="col-lg-8">
             <div class="card">
                 <div class="card-body">
-                    <label class="form-label fw-bold">{ __('امسح الباركود أو اكتب الكود ثم Enter') }</label>
+                    <label class="form-label fw-bold">{{ __('امسح الباركود أو اكتب الكود ثم Enter') }}</label>
                     <input type="text" id="scanBox" class="form-control form-control-lg font-monospace"
                            placeholder="⌨ {{ __('حقل الماسح — يعمل تلقائيًا عند المسح') }}" autocomplete="off">
                     <div id="scanHint" class="form-text">

@@ -336,7 +336,7 @@ class BarcodeController extends Controller
             'message' => 'Barcode printed successfully',
             'data' => [
                 'pdf_url' => Storage::url($pdfPath),
-                'download_url' => route('barcodes.download', $pdfPath),
+                'download_url' => route('admin.barcodes.download', basename($pdfPath)),
             ],
         ]);
     }
@@ -361,7 +361,7 @@ class BarcodeController extends Controller
             'message' => 'Barcodes printed successfully',
             'data' => [
                 'pdf_url' => Storage::url($pdfPath),
-                'download_url' => route('barcodes.download', $pdfPath),
+                'download_url' => route('admin.barcodes.download', basename($pdfPath)),
             ],
         ]);
     }
@@ -388,7 +388,7 @@ class BarcodeController extends Controller
             'message' => "Generated and printed {$request->quantity} barcodes successfully",
             'data' => [
                 'pdf_url' => Storage::url($pdfPath),
-                'download_url' => route('barcodes.download', $pdfPath),
+                'download_url' => route('admin.barcodes.download', basename($pdfPath)),
             ],
         ]);
     }
@@ -415,7 +415,7 @@ class BarcodeController extends Controller
             'message' => "Generated and printed {$request->quantity} barcodes successfully",
             'data' => [
                 'pdf_url' => Storage::url($pdfPath),
-                'download_url' => route('barcodes.download', $pdfPath),
+                'download_url' => route('admin.barcodes.download', basename($pdfPath)),
             ],
         ]);
     }
@@ -432,26 +432,70 @@ class BarcodeController extends Controller
             'message' => 'Barcode reprinted successfully',
             'data' => [
                 'pdf_url' => Storage::url($pdfPath),
-                'download_url' => route('barcodes.download', $pdfPath),
+                'download_url' => route('admin.barcodes.download', basename($pdfPath)),
             ],
         ]);
     }
 
     /**
-     * Download barcode PDF.
+     * Download barcode PDF/label file with strict traversal and tenant-isolation guards.
      */
     public function download(Request $request, string $filename)
     {
-        $path = storage_path('app/public/' . $filename);
-        
-        if (!file_exists($path)) {
+        $normalized = ltrim(str_replace('\\', '/', $filename), '/');
+
+        if (
+            $normalized === ''
+            || str_contains($normalized, "\0")
+            || str_contains($normalized, '..')
+            || ! preg_match('#^[A-Za-z0-9._/-]+$#', $normalized)
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid filename',
+            ], 400);
+        }
+
+        $ext = strtolower(pathinfo($normalized, PATHINFO_EXTENSION));
+        if (! in_array($ext, ['pdf', 'png', 'svg'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid file type',
+            ], 400);
+        }
+
+        $baseDir = realpath(storage_path('app/public'));
+        $candidate = storage_path('app/public/' . $normalized);
+        $realPath = realpath($candidate);
+
+        if (
+            $baseDir === false
+            || $realPath === false
+            || ! is_file($realPath)
+            || ! str_starts_with($realPath, $baseDir . DIRECTORY_SEPARATOR)
+        ) {
             return response()->json([
                 'success' => false,
                 'message' => 'File not found',
             ], 404);
         }
 
-        return response()->download($path);
+        // Enforce tenant boundary: non-superadmins may only download files
+        // inside their own tenant's barcodes/{business_id}/ directory.
+        $user = $request->user();
+        if ($user && $user->role !== 'superadmin') {
+            $tenantPrefix = 'barcodes/' . (int) $user->business_id . '/';
+            $basename = basename($normalized);
+
+            if (! str_starts_with($normalized, $tenantPrefix) && $normalized !== $basename) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'File not found',
+                ], 404);
+            }
+        }
+
+        return response()->download($realPath);
     }
 
     /**

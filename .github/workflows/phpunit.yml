@@ -7,7 +7,7 @@ on:
     branches: [ main, master ]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   tests:
@@ -116,22 +116,8 @@ jobs:
             test.log
             events.txt
             junit.xml
+            migrate.log
+            install.log
+            prodpath.log
+          if-no-files-found: ignore
           retention-days: 7
-
-      - name: Push diagnostics to ci-runtime orphan
-        if: always()
-        run: |
-          git config user.email ci@z-syst.local
-          git config user.name ci
-          git fetch origin ci-runtime || true
-          git checkout --orphan ci-runtime-phpunit-tmp
-          git rm -rf --cached . -q || true
-          # add each artifact only if it exists: `git add -f a b c` aborts
-          # entirely when one pathspec is missing, which silently dropped the
-          # whole diagnostics commit.
-          for f in test.log events.txt junit.xml migrate.log install.log prodpath.log; do
-            [ -f "$f" ] && git add -f "$f"
-          done
-          git commit -q -m "phpunit diagnostics $(date -u +%FT%TZ)" || echo nothing to commit
-          git branch -M ci-runtime-phpunit
-          git push -q --force origin ci-runtime-phpunit || echo push failed

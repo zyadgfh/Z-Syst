@@ -7,7 +7,7 @@ on:
     branches: [ main ]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   # ------------------------------------------------------------------
@@ -23,7 +23,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: curl, bcmath, gd, zip, mbstring, xml, intl, sqlite, pdo_sqlite, sqlite, pdo_sqlite
+          extensions: curl, bcmath, gd, zip, mbstring, xml, intl, sqlite, pdo_sqlite, pgsql, pdo_pgsql
           coverage: none
 
       - name: Validate composer.json is in sync with composer.lock
@@ -62,18 +62,16 @@ jobs:
         run: |
           php artisan route:list > boot.log 2>&1 || { php .github/scripts/emit_log_annotations.php boot.log "route:list boot"; exit 1; }
 
-      - name: Push lint/boot diagnostics to ci-runtime orphan
+      - name: Upload lint/boot diagnostics on failure
         if: failure()
-        run: |
-          git config user.email ci@z-syst.local
-          git config user.name ci
-          git fetch origin ci-runtime || true
-          git checkout --orphan ci-runtime-lint-tmp
-          git rm -rf --cached . -q || true
-          git add -f lint-failures.txt boot.log 2>/dev/null || true
-          git commit -q -m "lint/boot diagnostics $(date -u +%FT%TZ)" || echo nothing to commit
-          git branch -M ci-runtime-lint
-          git push -q --force origin ci-runtime-lint || echo push failed
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-quality-diagnostics
+          path: |
+            lint-failures.txt
+            boot.log
+          if-no-files-found: ignore
+          retention-days: 7
 
   # ------------------------------------------------------------------
   # Schema drift — blocking, and deliberately so. Production (Supabase) and
@@ -112,6 +110,62 @@ jobs:
           DB_DATABASE: ':memory:'
           SUPABASE_FALLBACK_ELOQUENT: 'true'
         run: vendor/bin/phpunit --colors=never --filter SchemaDriftTest
+
+  # ------------------------------------------------------------------
+  # PostgreSQL schema & migration contract check — catches Postgres-only
+  # failures (auth.users compatibility view, jsonb, inet, RLS policies)
+  # that sqlite cannot reproduce.
+  # ------------------------------------------------------------------
+  schema-drift-pgsql:
+    name: Schema drift & migrations — PostgreSQL 17
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: zsyst_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zsyst_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, bcmath, gd, zip, mbstring, xml, intl, pgsql, pdo_pgsql
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: Run migrations & schema contracts against PostgreSQL 17
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: zsyst_test
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          SUPABASE_FALLBACK_ELOQUENT: 'true'
+          CACHE_DRIVER: array
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+        run: |
+          php artisan migrate:fresh --force
+          vendor/bin/phpunit --colors=never --filter 'SchemaDriftTest|MigrationTypeContractTest'
 
   # ------------------------------------------------------------------
   # Test suite — informational while the Path B runtime is being

@@ -64,11 +64,6 @@ def main() -> int:
         print("ERROR: SUPABASE_SERVICE_ROLE_KEY missing (env or .env).", file=sys.stderr)
         return 2
 
-        for p in files[:10]:
-            print("  would upload:", p.relative_to(root))
-        print(f"... and {max(0, len(files) - 10)} more")
-        return 0
-
     endpoint = f"{url}/storage/v1/object/{BUCKET}/"
     ok = fail = 0
     failures = []

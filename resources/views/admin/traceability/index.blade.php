@@ -91,7 +91,7 @@
                         </div>
                         <h5>{{ __('Traceability Logs') }}</h5>
                         <p class="text-muted small">{{ __('View batch lot history') }}</p>
-                        <a href="{{ route('admin.traceability.logs') }}" class="btn btn-primary btn-sm">{{ __('View Logs') }}</a>
+                        <a href="{{ route('admin.traceability.product-traceability') }}" class="btn btn-primary btn-sm">{{ __('View Logs') }}</a>
                     </div>
                 </div>
             </div>
@@ -104,7 +104,7 @@
                     <div class="chart-header p-16 border-0">
                         <h4>{{ __('Recent Traceability Activity') }}</h4>
                         <div class="d-flex align-items-center gap-2">
-                            <a href="{{ route('admin.traceability.logs') }}" class="view-btn">
+                            <a href="{{ route('admin.traceability.product-traceability') }}" class="view-btn">
                                 {{ __('View All') }} <i class="fas fa-arrow-right view-arrow"></i>
                             </a>
                         </div>

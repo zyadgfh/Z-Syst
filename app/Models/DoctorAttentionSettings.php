@@ -43,6 +43,9 @@ protected $table = 'doctor_attention_settings';
      */
     protected $casts = [
         'referral_drop_threshold' => 'decimal:2',
+        'referral_drop_period_days' => 'integer',
+        'inactivity_threshold_days' => 'integer',
+        'critical_inactivity_days' => 'integer',
         'attention_score_warning' => 'decimal:2',
         'attention_score_critical' => 'decimal:2',
         'enable_push_notifications' => 'boolean',
@@ -50,6 +53,7 @@ protected $table = 'doctor_attention_settings';
         'enable_sms_notifications' => 'boolean',
         'notify_roles' => 'array',
         'notify_users' => 'array',
+        'alert_frequency_hours' => 'integer',
     ];
 
     /**

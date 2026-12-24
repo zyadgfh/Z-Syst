@@ -144,7 +144,7 @@
                                             <td class="table-single-content">
                                                 <div class="action-buttons">
                                                     @can('stock-read')
-                                                        <a href="{{ route('admin.stock.show', $batch->id) }}" class="btn btn-sm btn-info" title="{{ __('View') }}">
+                                                        <a href="{{ route('admin.warehouses.show', $batch->id) }}" class="btn btn-sm btn-info" title="{{ __('View') }}">
                                                             <i class="fas fa-eye"></i>
                                                         </a>
                                                     @endcan
@@ -230,7 +230,7 @@
                         if (query.length >= 2) {
                             const status = document.getElementById('filter-status').value;
                             const expiry = document.getElementById('filter-expiry').value;
-                            window.location.href = '{{ route('admin.warehouse.index') }}?search=' + encodeURIComponent(query) + '&status=' + status + '&expiry=' + expiry;
+                            window.location.href = '{{ route('admin.warehouses.index') }}?search=' + encodeURIComponent(query) + '&status=' + status + '&expiry=' + expiry;
                         }
                     }, 500));
                 }
@@ -255,7 +255,7 @@
                 const status = document.getElementById('filter-status').value;
                 const expiry = document.getElementById('filter-expiry').value;
                 
-                let url = '{{ route('admin.warehouse.index') }}?';
+                let url = '{{ route('admin.warehouses.index') }}?';
                 if (search) url += 'search=' + encodeURIComponent(search) + '&';
                 if (status) url += 'status=' + status + '&';
                 if (expiry) url += 'expiry=' + expiry;
@@ -274,7 +274,7 @@
                 const form = document.getElementById('stock-adjust-form');
                 const formData = new FormData(form);
                 
-                fetch('{{ route('admin.stock.adjust') }}', {
+                fetch('{{ route('admin.warehouses.index') }}', {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': '{{ csrf_token() }}'

@@ -2,7 +2,7 @@
 <html lang="{{ app()->getLocale() }}" dir="auto">
 <head>
     <meta charset="UTF-8">
-    <title>{ __('Barcode Labels') } ({{ $barcodes->count() }})</title>
+    <title>{{ __('Barcode Labels') }} ({{ $barcodes->count() }})</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: Arial, sans-serif; background: #f5f5f5; }
@@ -33,9 +33,9 @@
 </head>
 <body>
     <div class="toolbar">
-        <button class="btn-print" onclick="window.print()">🖨️ { __('Print') }</button>
-        <a class="btn-back" href="{{ route('admin.barcodes.index') }}">{ __('Back') }</a>
-        <span style="color:#777; font-size: 13px;">{{ $barcodes->count() }} { __('labels') }</span>
+        <button class="btn-print" onclick="window.print()">🖨️ {{ __('Print') }}</button>
+        <a class="btn-back" href="{{ route('admin.barcodes.index') }}">{{ __('Back') }}</a>
+        <span style="color:#777; font-size: 13px;">{{ $barcodes->count() }} {{ __('labels') }}</span>
     </div>
 
     <div class="sheet">

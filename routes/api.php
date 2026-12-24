@@ -139,7 +139,6 @@ Route::prefix('v1')->group(function () {
             Route::get('suppliers/top-performers', [Api\SupplierController::class, 'topPerformers'])->name('suppliers.top-performers');
             Route::get('suppliers/{supplier}', [Api\SupplierController::class, 'show'])->name('suppliers.show');
             Route::post('suppliers/{supplier}/calculate-performance', [Api\SupplierController::class, 'calculatePerformance'])->name('suppliers.calculate-performance');
-            Route::get('suppliers/top-performers', [Api\SupplierController::class, 'topPerformers'])->name('suppliers.top-performers');
 
             // Supplier Payment API endpoints
             Route::apiResource('supplier-payments', Api\SupplierPaymentController::class)->except('show');
@@ -259,8 +258,25 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('lang', Api\ZSystLanguageController::class)->only('index', 'store');
         Route::apiResource('plans', Api\ZSystSubscriptionsController::class)->only('index');
         Route::apiResource('subscribes', Api\ZSystSubscribesController::class)->only('index');
+        Route::get('gateways', function () {
+            // Never expose gateway credential blobs (`data`, `manual_data`) to API clients.
+            $columns = array_values(array_filter([
+                'id', 'name', 'mode', 'image', 'status', 'charge',
+                'is_manual', 'currency_id', 'instructions', 'phone_required',
+            ], fn ($col) => \Illuminate\Support\Facades\Schema::hasColumn('gateways', $col)));
+
+            $gateways = \App\Models\Gateway::query()
+                ->select($columns)
+                ->when(\Illuminate\Support\Facades\Schema::hasColumn('gateways', 'status'), fn ($q) => $q->where('status', 1))
+                ->latest()
+                ->get();
+
+            return response()->json(['data' => $gateways]);
+        });
         Route::apiResource('currencies', Api\ZSystCurrencyController::class)->only('index');
         Route::apiResource('taxes', Api\ZSystTaxController::class)->except('show');
+        Route::get('privacy-policy', [Api\ZSystPrivacyController::class, 'index'])->middleware('throttle:60,1')->name('api.privacy-policy');
+        Route::get('terms', [Api\ZSystTermsController::class, 'index'])->middleware('throttle:60,1')->name('api.terms');
 
         // Inventory Turnover Analysis
         Route::prefix('inventory-turnover')->group(function () {
@@ -406,6 +422,14 @@ Route::middleware(['auth:sanctum', 'tenant.context', 'tenant.check', 'supabase.c
     Route::post('pos/sync', [Api\OfflineSyncController::class, 'store'])->middleware('permission:sales-create');
 });
 Route::get('v1/docs', [Api\ApiDocController::class, 'spec'])->name('api.docs.spec');
+
+// Public landing API endpoints (backed by Modules\Landing, tested in LandingApiTest).
+Route::prefix('v1')->group(function () {
+    Route::get('landing', [\Modules\Landing\App\Http\Controllers\Api\LandingController::class, 'index'])->name('landing');
+    Route::get('landing/pricing', [\Modules\Landing\App\Http\Controllers\Api\LandingController::class, 'pricing'])->name('landing.pricing');
+    Route::get('landing/features', [\Modules\Landing\App\Http\Controllers\Api\LandingController::class, 'features'])->name('landing.features');
+    Route::get('landing/contact', [\Modules\Landing\App\Http\Controllers\Api\LandingController::class, 'contact'])->name('landing.contact');
+});
 
 // Legacy version-less aliases — POS terminals and integrations registered
 // against /api/purchase-orders. Concrete GET paths are listed before the

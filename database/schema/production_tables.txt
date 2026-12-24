@@ -7,15 +7,18 @@
 # migration created and 137 columns the models mass-assigned that did not exist live.
 #
 # One table per line. Supabase-internal schemas (auth, storage, realtime, supabase_*,
-# extensions, vault, graphql*) are deliberately excluded — they are owned by the
-# platform, not by this application's migrations.
+# extensions, vault, graphql*) and Supabase Sentinel security-posture tables
+# (sentinel_assets, sentinel_findings, sentinel_scans from migration
+# 20261115135926_sentinel_security_posture_schema) are deliberately excluded —
+# they are owned by the platform, not by this application's migrations.
 #
 # Refresh with (Supabase SQL editor, project atvttthrqsybjjwrbiyl):
 #   SELECT string_agg(tablename, E'\n' ORDER BY tablename)
-#   FROM pg_tables WHERE schemaname = 'public';
+#   FROM pg_tables WHERE schemaname = 'public'
+#   AND tablename NOT IN ('migrations', 'sentinel_assets', 'sentinel_findings', 'sentinel_scans');
 # Then paste the result below this header and re-run the drift test.
 #
-# Last refreshed: 2026-11-10 (147 tables).
+# Last refreshed: 2026-12-24 (148 relations including `plans` view and `stripe_connected_accounts`).
 accounts
 aging_reports
 anomaly_alerts
@@ -138,6 +141,7 @@ stock_takes
 stock_transfers
 stocks
 store_orders
+stripe_connected_accounts
 subscription_invoices
 subscription_logs
 subscription_payments

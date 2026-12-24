@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\Sale;
 use App\Models\SaleDetails;
 use App\Models\Stock;
+use App\Models\Tax;
 use App\Services\FefoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -249,17 +250,48 @@ class ZSystSaleController extends Controller
             // the right-hand side — the computed values always win.
             $subtotal = 0.0;
             $totalProfit = 0.0;
-            $costs = Product::whereIn('id', $productIds)->pluck('purchase_with_tax', 'id');
+            $computedProductTax = 0.0;
+            $hasProductTax = false;
+
+            $productsCatalog = Product::whereIn('id', $productIds)->get(['id', 'purchase_with_tax', 'tax_id'])->keyBy('id');
+            $costs = $productsCatalog->map(fn ($p) => $p->purchase_with_tax);
+            $activeTaxes = Tax::where('business_id', $business_id)
+                ->where('status', 1)
+                ->pluck('rate', 'id');
+
             foreach ($request->products as $line) {
                 $qty = (int) $line['quantities'];
                 $linePrice = (float) $line['price'];
-                $lineCost = (float) ($costs[$line['product_id']] ?? 0);
-                $subtotal += $linePrice * $qty;
+                $productModel = $productsCatalog->get($line['product_id']);
+                $lineCost = (float) ($productModel?->purchase_with_tax ?? 0);
+                $lineNet = $linePrice * $qty;
+                $subtotal += $lineNet;
                 $totalProfit += ($linePrice - $lineCost) * $qty;
+
+                $productTaxId = $productModel?->tax_id;
+                if ($productTaxId && $activeTaxes->has($productTaxId)) {
+                    $rate = (float) $activeTaxes[$productTaxId];
+                    if ($rate > 0) {
+                        $computedProductTax += $lineNet * ($rate / 100);
+                        $hasProductTax = true;
+                    }
+                }
             }
+
             $discount = min(max(0.0, (float) ($request->discount_amount ?? 0)), $subtotal);
-            $taxAmount = max(0.0, (float) ($request->tax_amount ?? 0));
-            $totalAmount = round($subtotal - $discount + $taxAmount, 2);
+            $taxableBase = max(0.0, $subtotal - $discount);
+
+            if ($hasProductTax) {
+                $ratio = $subtotal > 0 ? ($taxableBase / $subtotal) : 1.0;
+                $taxAmount = round($computedProductTax * $ratio, 2);
+            } elseif ($request->filled('tax_id')) {
+                $headerRate = $activeTaxes->get((int) $request->tax_id);
+                $taxAmount = $headerRate !== null ? round($taxableBase * ((float) $headerRate / 100), 2) : 0.0;
+            } else {
+                $taxAmount = 0.0;
+            }
+
+            $totalAmount = round($taxableBase + $taxAmount, 2);
 
             $sale = Sale::create($request->only([
                 'party_id',
@@ -586,16 +618,46 @@ class ZSystSaleController extends Controller
             // F-01 (update path): same server-side derivation as store().
             $subtotal = 0.0;
             $totalProfit = 0.0;
+            $computedProductTax = 0.0;
+            $hasProductTax = false;
+
+            $productsCatalog = Product::whereIn('id', $productIds)->get(['id', 'tax_id'])->keyBy('id');
+            $activeTaxes = Tax::where('business_id', $business_id)
+                ->where('status', 1)
+                ->pluck('rate', 'id');
+
             foreach ($request->products as $line) {
                 $qty = (int) ($line['quantities'] ?? 0);
                 $linePrice = (float) $line['price'];
                 $lineCost = (float) ($costs[$line['product_id']] ?? 0);
-                $subtotal += $linePrice * $qty;
+                $lineNet = $linePrice * $qty;
+                $subtotal += $lineNet;
                 $totalProfit += ($linePrice - $lineCost) * $qty;
+
+                $productTaxId = $productsCatalog->get($line['product_id'])?->tax_id;
+                if ($productTaxId && $activeTaxes->has($productTaxId)) {
+                    $rate = (float) $activeTaxes[$productTaxId];
+                    if ($rate > 0) {
+                        $computedProductTax += $lineNet * ($rate / 100);
+                        $hasProductTax = true;
+                    }
+                }
             }
+
             $discount = min(max(0.0, (float) ($request->discount_amount ?? 0)), $subtotal);
-            $taxAmount = max(0.0, (float) ($request->tax_amount ?? 0));
-            $totalAmount = round($subtotal - $discount + $taxAmount, 2);
+            $taxableBase = max(0.0, $subtotal - $discount);
+
+            if ($hasProductTax) {
+                $ratio = $subtotal > 0 ? ($taxableBase / $subtotal) : 1.0;
+                $taxAmount = round($computedProductTax * $ratio, 2);
+            } elseif ($request->filled('tax_id')) {
+                $headerRate = $activeTaxes->get((int) $request->tax_id);
+                $taxAmount = $headerRate !== null ? round($taxableBase * ((float) $headerRate / 100), 2) : 0.0;
+            } else {
+                $taxAmount = 0.0;
+            }
+
+            $totalAmount = round($taxableBase + $taxAmount, 2);
 
             $sale->update($request->only([
                 'party_id',

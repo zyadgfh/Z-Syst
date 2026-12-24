@@ -33,7 +33,7 @@ class SaleDetails extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $fillable = [
         'business_id',
@@ -50,11 +50,31 @@ class SaleDetails extends Model
     ];
 
     /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'sale_id' => 'integer',
+        'product_id' => 'integer',
+        'price' => 'decimal:2',
+        'purchase_price' => 'decimal:2',
+        'loss_profit' => 'decimal:2',
+        'expire_date' => 'date',
+        'quantities' => 'integer',
+    ];
+
+    /**
      * Indicates if the model should be timestamped.
      *
      * @var bool
      */
     public $timestamps = false;
+
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class, 'business_id');
+    }
 
     public function product(): BelongsTo
     {

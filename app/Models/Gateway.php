@@ -25,7 +25,6 @@ class Gateway extends Model
         'namespace',
         'accept_img',
         'manual_data',
-        'manual_data',
         'currency_id',
         'instructions',
         'phone_required',

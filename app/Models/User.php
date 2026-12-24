@@ -28,9 +28,6 @@ class User extends AppUser
 {
     use HasApiTokens, HasFactory;
 
-
-    use HasApiTokens;
-
     protected $table = 'app_users';
 
     /**

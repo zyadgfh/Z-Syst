@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -13,12 +15,42 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::dropIfExists('users');
-        \Illuminate\Support\Facades\DB::statement('CREATE VIEW users AS SELECT * FROM app_users');
+        if (! Schema::hasTable('app_users')) {
+            return;
+        }
+
+        $driver = DB::getDriverName();
+
+        if ($driver === 'pgsql') {
+            DB::statement('DROP VIEW IF EXISTS users CASCADE');
+            Schema::dropIfExists('users');
+        } elseif ($driver === 'mysql') {
+            // On MySQL, DROP VIEW / DROP TABLE depend on object type; check via information_schema.
+            $isView = ! empty(DB::select("SHOW FULL TABLES WHERE Table_type = 'VIEW' AND Tables_in_" . DB::getDatabaseName() . " = 'users'"));
+            if ($isView) {
+                DB::statement('DROP VIEW IF EXISTS `users`');
+            } else {
+                Schema::dropIfExists('users');
+            }
+        } else {
+            DB::statement('DROP VIEW IF EXISTS users');
+            Schema::dropIfExists('users');
+        }
+
+        DB::statement('CREATE VIEW users AS SELECT * FROM app_users');
     }
 
     public function down(): void
     {
-        \Illuminate\Support\Facades\DB::statement('DROP VIEW IF EXISTS users');
+        $driver = DB::getDriverName();
+
+        if ($driver === 'pgsql' || $driver === 'sqlite') {
+            DB::statement('DROP VIEW IF EXISTS users');
+        } elseif ($driver === 'mysql') {
+            $isView = ! empty(DB::select("SHOW FULL TABLES WHERE Table_type = 'VIEW' AND Tables_in_" . DB::getDatabaseName() . " = 'users'"));
+            if ($isView) {
+                DB::statement('DROP VIEW IF EXISTS `users`');
+            }
+        }
     }
 };

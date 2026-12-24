@@ -6,7 +6,7 @@
         <div class="col-lg-4">
             <div class="card mb-3"><div class="card-body">
                 <h5>📒 {{ __('قيد يدوي') }}</h5>
-                <form method="POST" action="{{ route('admin.accounting.entries.store') }}">
+                <form method="POST" action="{{ route('admin.entries.store') }}">
                     @csrf
                     <input type="date" name="entry_date" class="form-control mb-2" value="{{ now()->toDateString() }}">
                     <input name="description" class="form-control mb-2" placeholder="{{ __('الوصف') }}">

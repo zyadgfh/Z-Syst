@@ -28,37 +28,159 @@ class EtaService
     }
 
     /**
+     * Map a pharmacy unit name (Arabic or English) to an official Egyptian Tax
+     * Authority EGS unitType code (UN/ECE Rec 20 subset accepted by ETA).
+     */
+    public function mapUnitToEtaUnitType(?string $unitName): string
+    {
+        if ($unitName === null || trim($unitName) === '') {
+            return 'EA';
+        }
+
+        $normalized = mb_strtolower(trim($unitName));
+
+        $map = [
+            'كجم' => 'KGM',
+            'كيلو' => 'KGM',
+            'كيلوجرام' => 'KGM',
+            'kg' => 'KGM',
+            'kgm' => 'KGM',
+            'kilogram' => 'KGM',
+            'جم' => 'GRM',
+            'جرام' => 'GRM',
+            'غم' => 'GRM',
+            'g' => 'GRM',
+            'gm' => 'GRM',
+            'grm' => 'GRM',
+            'gram' => 'GRM',
+            'لتر' => 'LTR',
+            'l' => 'LTR',
+            'ltr' => 'LTR',
+            'liter' => 'LTR',
+            'litre' => 'LTR',
+            'مل' => 'MLT',
+            'ملل' => 'MLT',
+            'ml' => 'MLT',
+            'mlt' => 'MLT',
+            'milliliter' => 'MLT',
+            'علبة' => 'BOX',
+            'علبه' => 'BOX',
+            'عبوة' => 'BOX',
+            'عبوة' => 'BOX',
+            'كرتونة' => 'BOX',
+            'باكت' => 'BOX',
+            'box' => 'BOX',
+            'pack' => 'BOX',
+            'packet' => 'BOX',
+            'carton' => 'BOX',
+            'شريط' => 'EA',
+            'قرص' => 'EA',
+            'كبسولة' => 'EA',
+            'أمبول' => 'EA',
+            'امبول' => 'EA',
+            'قطعة' => 'EA',
+            'unit' => 'EA',
+            'piece' => 'EA',
+            'ea' => 'EA',
+        ];
+
+        return $map[$normalized] ?? 'EA';
+    }
+
+    /**
      * Map a POS sale onto the ETA eInvoice document structure.
      */
     public function buildDocument(Sale $sale, array $buyer = []): array
     {
-        $lines = $sale->saleDetails()->get();
-        $items = [];
-        $total = 0.0;
+        $lines = $sale->saleDetails()->with(['product.unit', 'product.tax'])->get();
+
+        $computedLines = [];
         $totalSales = 0.0;
 
         foreach ($lines as $line) {
-            $qty = (float) $line->qty;
+            $qty = (float) ($line->quantities ?? $line->qty ?? 0);
             $unitPrice = (float) $line->price;
             $net = round($qty * $unitPrice, 5);
             $totalSales += $net;
 
+            $computedLines[] = [
+                'line' => $line,
+                'qty' => $qty,
+                'unitPrice' => $unitPrice,
+                'net' => $net,
+            ];
+        }
+
+        $items = [];
+        $taxTotalsByType = [];
+        $saleTaxAmount = max(0.0, (float) ($sale->tax_amount ?? 0));
+
+        foreach ($computedLines as $entry) {
+            /** @var \App\Models\SaleDetail $line */
+            $line = $entry['line'];
+            $product = $line->product;
+            $net = $entry['net'];
+            $qty = $entry['qty'];
+            $unitPrice = $entry['unitPrice'];
+
+            $taxableItems = [];
+            $lineTaxTotal = 0.0;
+
+            $productTax = $product?->tax;
+            $hasProductTax = $productTax !== null
+                && (bool) ($productTax->status ?? true)
+                && (float) $productTax->rate > 0;
+
+            if ($hasProductTax) {
+                $rate = (float) $productTax->rate;
+                $taxAmount = round($net * ($rate / 100), 5);
+                $taxableItems[] = [
+                    'taxType' => 'T1',
+                    'amount' => $taxAmount,
+                    'subType' => 'V009',
+                    'rate' => $rate,
+                ];
+                $lineTaxTotal += $taxAmount;
+            } elseif ($saleTaxAmount > 0.0 && $totalSales > 0.0 && $net > 0.0) {
+                $taxAmount = round($saleTaxAmount * ($net / $totalSales), 5);
+                $rate = round(($taxAmount / $net) * 100, 2);
+                $taxableItems[] = [
+                    'taxType' => 'T1',
+                    'amount' => $taxAmount,
+                    'subType' => 'V009',
+                    'rate' => $rate,
+                ];
+                $lineTaxTotal += $taxAmount;
+            }
+
+            foreach ($taxableItems as $taxLine) {
+                $type = $taxLine['taxType'];
+                $taxTotalsByType[$type] = round(($taxTotalsByType[$type] ?? 0.0) + $taxLine['amount'], 5);
+            }
+
             $items[] = [
-                'description' => $line->product->product_name ?? ('item-' . $line->product_id),
+                'description' => $product?->product_name ?? $product?->name ?? ('item-' . $line->product_id),
                 'itemType' => 'GS1',
-                'itemCode' => $line->product->product_code ?? ('P-' . $line->product_id),
-                'unitType' => 'LTR', // TODO: map units to ETA unit types (LTR/KGM/EA…)
+                'itemCode' => $product?->product_code ?? ('P-' . $line->product_id),
+                'unitType' => $this->mapUnitToEtaUnitType($product?->unit?->unit_name),
                 'quantity' => $qty,
                 'unitPrice' => $unitPrice,
                 'salesTotal' => $net,
-                'total' => $net,
+                'total' => round($net + $lineTaxTotal, 5),
                 'valueDifference' => 0,
                 'totalTaxableFees' => 0,
                 'netTotal' => $net,
                 'itemsDiscount' => 0,
-                'taxableItems' => [], // TODO: map business tax lines when tax regs settle
+                'taxableItems' => $taxableItems,
             ];
-            $total += $net;
+        }
+
+        $taxTotals = [];
+        foreach ($taxTotalsByType as $taxType => $amount) {
+            $taxTotals[] = [
+                'taxType' => $taxType,
+                'amount' => $amount,
+            ];
         }
 
         $discount = max(0.0, $totalSales - (float) $sale->total_amount);
@@ -77,7 +199,7 @@ class EtaService
                 ],
             ],
             'receiver' => [
-                'type' => $buyer['tax_id'] ?? null ? 'B' : 'P',
+                'type' => ($buyer['tax_id'] ?? null) ? 'B' : 'P',
                 'id' => $buyer['tax_id'] ?? null,
                 'name' => $buyer['name'] ?? 'Walk-in Customer',
                 'address' => [
@@ -96,7 +218,7 @@ class EtaService
             'totalDiscountAmount' => round($discount, 5),
             'totalSalesAmount' => round($totalSales, 5),
             'netAmount' => round($totalSales - $discount, 5),
-            'taxTotals' => [],
+            'taxTotals' => $taxTotals,
             'total_amount' => round((float) $sale->total_amount, 5),
             'extraDiscountAmount' => 0,
             'totalItemsDiscountAmount' => 0,

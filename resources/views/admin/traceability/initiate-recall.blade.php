@@ -17,7 +17,7 @@
                     </div>
 
                     <div class="p-4">
-                        <form action="{{ route('admin.traceability.recalls.store') }}" method="POST" class="recall-form">
+                        <form action="{{ route('admin.traceability.initiate-recall') }}" method="POST" class="recall-form">
                             @csrf
                             <div class="row g-3">
                                 <div class="col-md-6">

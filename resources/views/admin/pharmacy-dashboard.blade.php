@@ -186,7 +186,7 @@
                     <div class="chart-header p-16 border-0">
                         <h4>{{ __('Recent Sales') }}</h4>
                         <div class="d-flex align-items-center gap-2">
-                            <a href="{{ route('admin.sales.index') }}" class="view-btn">
+                            <a href="{{ route('admin.pos.index') }}" class="view-btn">
                                 {{ __('View All') }} <i class="fas fa-arrow-right view-arrow"></i>
                             </a>
                         </div>
