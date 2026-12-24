@@ -46,7 +46,7 @@
 **Domain coverage (88 tables):** sales/POS (`sales`, `sale_items`, `sale_details`, `sale_returns`, `cash_registers`, `cash_register_transactions`, `coupons`, `loyalty_*`) · purchasing (`purchases`, `purchase_items`, `purchase_orders`, `goods_received_notes`, `grn_items`, `supplier_invoices`, `supplier_payments`) · inventory (`stocks`, `warehouse_stocks`, `warehouse_stock_batches`, `batch_lots`, `stock_movements`, `stock_transfers`, `stock_takes`, `stock_audits`, `fefo_*`) · pharma-specific (`batch_lots`, `controlled_substances_log`, `recall_events`, `traceability_logs`, `drug_interactions`, `prescriptions`, `prescription_refills`, `insurance_*`, `doctor_attention_*`) · finance (`financial_transactions`, `financial_audit_logs`, `expenses`, `incomes`, `payment_schedules`, `aging_reports`, `budget_*`) · SaaS billing (`subscription_plans`, `subscriptions`, `subscription_invoices`, `subscription_payments`, `subscription_logs`, `usage_records`, `coupons`, `coupon_redemptions`).
 
 **Auth (after this session):** `site_url = https://app.z-syst.com`, allow-list = `app.z-syst.com`, `*.z-syst.com`, `*.vercel.app`, `localhost:3000`; email+password only; email confirmation required (`mailer_autoconfirm = false`); no OAuth providers; anonymous sign-ins disabled; refresh-token rotation on.
-**Not yet configurable through the connector (dashboard/SQL only):** `password_min_length` (still 6), leaked-password protection `hibp` (off), CAPTCHA (off).
+**Not yet configurable through the connector (dashboard/SQL only):** `password_min_length` is **8** (raised 2026-12-24 via the dashboard, saved and re-read); leaked-password protection `hibp` is **off and cannot be enabled on the Free plan** — Supabase returns `402 entitlement_required` ("available on Pro Plans and up"); CAPTCHA is off pending a public site key.
 
 **Storage:** 0 buckets — nothing stored, no upload path exists yet.
 **Realtime:** 0 tables in the `supabase_realtime` publication — needs enabling if the POS wants live updates.
@@ -61,7 +61,7 @@
 | S1 | 🔴 High | `warehouse_stock_batches_tenant_policy` was `FOR ALL TO public` (includes `anon`) + anon held full table grants | ✅ **FIXED** — policy scoped to `authenticated`, anon grants revoked (migration `z_syst_restrict_anon_access_20261031`) |
 | S2 | 🟠 Medium | `anon` held blanket grants (incl. `TRUNCATE`) on `financial_transactions` | ✅ **FIXED** in same migration — `anon_grants_left = 0` verified |
 | S3 | 🟠 Medium | Auth `site_url` pointed at `http://localhost:3000` with empty redirect allow-list | ✅ **FIXED** |
-| S4 | 🟡 Low | `password_min_length = 6`, HIBP off | RECOMMENDED (dashboard only) |
+| S4 | 🟡 Low | `password_min_length = 8` (raised 2026-12-24), HIBP off | PARTLY DONE — HIBP needs a Pro plan (402 `entitlement_required`) |
 | S5 | 🟡 Low | No realtime tables published, no storage buckets | RECOMMENDED (feature gap, not a vuln) |
 | S6 | 🟠 Medium | `jobscope-research` → `research-control` edge function has **`verify_jwt = false`** (publicly callable) | REQUIRES APPROVAL (different project; unknown contract) |
 | S7 | 🔴 Critical | Laravel app: unauthenticated `GET /update` runs `migrate`/`seed` (`routes/web.php:53-68`) | OPEN |
@@ -99,7 +99,7 @@ Owner chose **Path B** («B اولا»). Delivered in `zs-repo` (see `zsyst-fix/
 - **RBAC shim**: `app/Models/Concerns/HasSupabaseRoles.php` maps `app_users.role` → `config/supabase.php` permissions; 87 Blade `@can(...)` call sites resolved via `Gate::before`.
 - **Security**: `GET /update` route DELETED · `CheckToken` middleware + import removed · backup→`pg_dump` · queue default `pgsql`.
 
-**Known gaps:** `app_users` has no email (email lives in `auth.users`); 10+ legacy `App\Models\User` references unresolved (original models absent from this copy); runtime connection untested — blocked on `SUPABASE_ANON_KEY` / `SUPABASE_DB_PASSWORD` (connector returns secrets hashed only).
+**Known gaps:** `app_users` has no email (email lives in `auth.users`); `App\Models\User` **exists** (`app/Models/User.php`, verified 2026-12-24) and is still referenced by legacy code paths; runtime connection untested — blocked on `SUPABASE_ANON_KEY` / `SUPABASE_DB_PASSWORD` (connector returns secrets hashed only).
 
 ## 5c. Tenant isolation: the audit that found a real hole (2026-10-31)
 
@@ -122,7 +122,7 @@ Full write-up: `zsyst-fix/09-rls-audit-qa.md` · runnable harness: `zs-repo/tool
 - **Test data fully removed** (0 app_users / 0 businesses / 0 products / 0 auth.users, 6 plans); `mailer_autoconfirm` temporarily `true` for the test, then restored to `false`.
 - **Hardening applied:** `disable_signup=true` (verified: signup -> `422 signup_disabled`; admin/dashboard user creation still works). See `zsyst-fix/12-security-decisions-applied.md`.
 - **CAPTCHA client side ready:** `SupabaseAuthClient::signInWithPassword()` accepts `captcha_token`; `LoginRequest` requires and forwards it only when `SUPABASE_CAPTCHA_ENABLED=true`; login view renders the hCaptcha widget with single-use-token reset. Secret verified via `api.hcaptcha.com/siteverify` (`invalid-input-response`, not `invalid-input-secret`). **Blocked on:** public hCaptcha site key + enabling it in the dashboard (see `zsyst-fix/13-hcaptcha-wiring.md` for the mandatory rollout order - client first, dashboard second, or every login breaks).
-- **Still owner-side:** `password_min_length` (currently 6) and CAPTCHA are **not exposed by the connector** - allowed keys are only `disable_signup`, `external_email_enabled`, `external_phone_enabled`, `jwt_exp`, `mailer_autoconfirm`, `security_refresh_token_reuse_interval`, `security_refresh_token_rotation_enabled`, `site_url`, `sms_autoconfirm`, `uri_allow_list`. Both need the dashboard or an `sbp_` personal access token. `research-control`/`jobscope-probe` **do not exist** (404); the only deployed function is `z-syst-api` with `verify_jwt=true`.
+- **Still owner-side:** CAPTCHA and `hibp` are **not exposed by the connector** (`password_min_length` was raised to 8 in the dashboard on 2026-12-24; `hibp` is Pro-plan only and returns 402) - allowed keys are only `disable_signup`, `external_email_enabled`, `external_phone_enabled`, `jwt_exp`, `mailer_autoconfirm`, `security_refresh_token_reuse_interval`, `security_refresh_token_rotation_enabled`, `site_url`, `sms_autoconfirm`, `uri_allow_list`. Both need the dashboard or an `sbp_` personal access token. `research-control`/`jobscope-probe` **do not exist** (404); the only deployed function is `z-syst-api` with `verify_jwt=true`.
 - **Warning:** `update_auth_config` resets unspecified Auth fields to defaults (it nulled `security_captcha_provider`, `sms_provider`, `rate_limit_email_sent`). Re-read the full config after every call.
 
 ## 5d. CI pipeline restored + live RLS audit 7/7 (2026-11-01)
@@ -160,8 +160,8 @@ phpunit.xml is PHPUnit 11-valid, sqlite connection exists. The real causes were 
   policies, all INSERT policies scoped to business_id, self-edit guard trigger present, 84/84
   tenant tables scoped.
 - Auth config re-verified: `disable_signup=true`, `site_url=app.z-syst.com`, refresh-token
-  rotation on, jwt_exp 3600. Still dashboard-only: `password_min_length=6`, HIBP off,
-  CAPTCHA off (client wiring ready, needs public site key).
+  rotation on, jwt_exp 3600. `password_min_length=8` since 2026-12-24. Still open: HIBP
+  (Pro plan only, 402 `entitlement_required`), CAPTCHA (client wiring ready, needs public site key).
 - Edge function `z-syst-api`: verify_jwt=true (only deployed function).
 - Vercel `z-syst-site`: production READY/PROMOTED, SSO-protected — no changes required.
 
@@ -237,3 +237,6 @@ Executed through the Supabase connector (no runtime keys needed):
 | 2026-10-31 | Vercel: `z-syst-site` deployed (6 Arabic pages) | COMPLETED (SSO-protected) |
 | 2026-10-31 | Vercel: diagnosed `zyad` `NEXT_NO_VERSION` build error | COMPLETED (diagnosis; repo fix blocked) |
 | 2026-10-31 | GitHub account access | **BLOCKED** — connector unsupported |
+| 2026-12-24 | CI: 4 failing jobs on `main` traced to two migrations (sqlite `DROP VIEW` on a table; indexes on columns that exist nowhere) — fixed on branch `fix/ci-schema-migrations`, PR #39 | FIXED (PR open, all jobs green) |
+| 2026-12-24 | Auth: `password_min_length` 6 → 8 via dashboard (saved, re-read); HIBP attempted → 402 Pro-plan only, switch returned to off | DONE / BLOCKED (plan) |
+| 2026-12-24 | Admin UI inventory re-checked: the 35 "missing" admin views listed in `docs/zsyst/24-...` now exist (grn, insurance ×3, stock-transfers, subscriptions, supplier-payments, tenant-payment-settings, warehouses, audit-logs) | STALE DOC CORRECTED |
