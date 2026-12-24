@@ -4,7 +4,10 @@ on:
   push:
     branches: [ main ]
   pull_request:
-    branches: [ main ]
+    # fix/ci-schema-migrations is TEMPORARY: it exists so the PRs stacked on #39
+    # run CI while main is red. Remove this entry in its own commit once #39 has
+    # been merged into main.
+    branches: [ main, fix/ci-schema-migrations ]
 
 permissions:
   contents: read
@@ -309,4 +312,3 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings || echo "::warning::flutter analyze reported issues — see log"
       - name: Run smoke tests
         run: flutter test
-
