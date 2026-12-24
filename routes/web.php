@@ -60,6 +60,16 @@ Route::get('/payment/failed', [Web\PaymentController::class, 'failed'])->name('p
 
 require __DIR__.'/auth.php';
 
+// ═══ Paid signup: the door in front of every new account ═══
+// Reached with a verified Google identity but no account. It records a
+// SubscriptionRequest; nothing is provisioned until an admin approves it.
+Route::middleware('guest')->group(function () {
+    Route::get('/subscribe', [\App\Http\Controllers\Web\SubscribeController::class, 'show'])->name('subscribe.show');
+    Route::post('/subscribe', [\App\Http\Controllers\Web\SubscribeController::class, 'store'])
+        ->middleware('throttle:auth-guest')
+        ->name('subscribe.store');
+});
+
 // ═══ Storefront (per-tenant public shop) + payment gateway callbacks ═══
 Route::prefix('store/{slug}')->name('store.')->group(function () {
     Route::get('/', [\App\Http\Controllers\Web\StorefrontController::class, 'show'])->name('show');

@@ -356,6 +356,73 @@ class ManualPaymentsTest extends TestCase
     }
 
     /**
+     * The manual-payments screen is the other door into the same decision, and
+     * it is the one the platform actually collects money through. It carries the
+     * same `role:superadmin` gate as subscription-reports, so a superadmin must
+     * get through it and the same audit trail must be written.
+     */
+    public function test_a_superadmin_can_approve_through_the_manual_payments_screen(): void
+    {
+        $owner = User::factory()->create(['role' => 'shop-owner']);
+        $business = Business::findOrFail($owner->business_id);
+        $plan = Plan::factory()->create(['duration' => 365, 'subscriptionPrice' => 900]);
+        $request = PlanSubscribe::factory()->unpaid()->create([
+            'business_id' => $business->id,
+            'plan_id' => $plan->id,
+            'duration' => $plan->duration,
+            'price' => $plan->subscriptionPrice,
+            'gateway_id' => $this->manualGateway()->id,
+        ]);
+
+        $admin = User::factory()->superAdmin()->create();
+
+        $response = $this->actingAs($admin)->postJson(route('admin.manual-payments.paid', $request->id), [
+            'notes' => 'InstaPay transfer confirmed against the statement',
+        ]);
+
+        $response->assertOk();
+
+        $this->assertDatabaseHas('plan_subscribes', ['id' => $request->id, 'payment_status' => 'paid']);
+
+        $business->refresh();
+        $this->assertNotNull($business->will_expire, 'the subscription must be extended');
+        $this->assertSame(
+            $request->id,
+            (int) $business->plan_subscribe_id,
+            'the business must record which payment request activated it'
+        );
+    }
+
+    /**
+     * Rejecting through the manual-payments screen writes the decision and
+     * grants nothing.
+     */
+    public function test_a_superadmin_can_reject_through_the_manual_payments_screen(): void
+    {
+        $owner = User::factory()->create(['role' => 'shop-owner']);
+        $business = Business::findOrFail($owner->business_id);
+        $plan = Plan::factory()->create(['duration' => 365, 'subscriptionPrice' => 900]);
+        $request = PlanSubscribe::factory()->unpaid()->create([
+            'business_id' => $business->id,
+            'plan_id' => $plan->id,
+            'duration' => $plan->duration,
+            'price' => $plan->subscriptionPrice,
+            'gateway_id' => $this->manualGateway()->id,
+        ]);
+
+        $admin = User::factory()->superAdmin()->create();
+
+        $response = $this->actingAs($admin)->postJson(route('admin.manual-payments.reject', $request->id), [
+            'notes' => 'No transfer found for this reference',
+        ]);
+
+        $response->assertOk();
+
+        $this->assertDatabaseHas('plan_subscribes', ['id' => $request->id, 'payment_status' => 'rejected']);
+        $this->assertNull($business->fresh()->plan_subscribe_id);
+    }
+
+    /**
      * Rejecting is the same platform action as approving, through the same
      * screens, so it carries the same gate.
      */
