@@ -107,6 +107,12 @@ Route::group(['as' => 'admin.', 'prefix' => 'admin', 'middleware' => ['auth', 'a
     Route::get('manual-payments-excel', [ADMIN\ZSystManualPaymentReportController::class, 'exportExcel'])->name('manual-payments.excel');
     Route::get('manual-payments-csv', [ADMIN\ZSystManualPaymentReportController::class, 'exportCsv'])->name('manual-payments.csv');
 
+    // Paid signups waiting for their transfer to be confirmed. Approving one
+    // creates the business and the app_users row — the only path that does.
+    Route::get('subscription-requests', [ADMIN\SubscriptionRequestController::class, 'index'])->name('subscription-requests.index');
+    Route::post('subscription-requests/approve/{id}', [ADMIN\SubscriptionRequestController::class, 'approve'])->name('subscription-requests.approve')->middleware('role:superadmin');
+    Route::post('subscription-requests/reject/{id}', [ADMIN\SubscriptionRequestController::class, 'reject'])->name('subscription-requests.reject')->middleware('role:superadmin');
+
     // Expired Business
     Route::resource('expired-business', ADMIN\ZSystExpireBusinessReportController::class)->only('index');
     Route::post('expired-business/filter', [ADMIN\ZSystExpireBusinessReportController::class, 'zsystFilter'])->name('expired-business.filter');
