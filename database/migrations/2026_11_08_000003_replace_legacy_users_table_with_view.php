@@ -27,7 +27,13 @@ return new class extends Migration
             if ($this->objectType('users') === 'view') {
                 DB::statement('DROP VIEW IF EXISTS users CASCADE');
             }
-            Schema::dropIfExists('users');
+
+            // A plain DROP TABLE fails while other tables still hold a foreign key
+            // to users (blogs_user_id_foreign, sales_user_id_foreign, ...), and those
+            // keys cannot survive the table they point at.
+            if (Schema::hasTable('users')) {
+                DB::statement('DROP TABLE IF EXISTS users CASCADE');
+            }
         } elseif ($driver === 'mysql') {
             // On MySQL, DROP VIEW / DROP TABLE depend on object type; check via information_schema.
             $isView = ! empty(DB::select("SHOW FULL TABLES WHERE Table_type = 'VIEW' AND Tables_in_" . DB::getDatabaseName() . " = 'users'"));
