@@ -82,7 +82,11 @@ return new class extends Migration
             $t->decimal('total', 12, 2)->default(0);
             $t->json('items');
             $t->foreignId('sale_id')->nullable()->constrained()->nullOnDelete();
-            $t->foreignId('delivery_id')->nullable()->constrained()->nullOnDelete();
+            // deliveries is created further down and points back at store_orders,
+            // so the constraint cannot be declared here: PostgreSQL rejects a
+            // foreign key to a table that does not exist yet, and two constraints
+            // pointing at each other cannot be rolled back in any order.
+            $t->foreignId('delivery_id')->nullable();
             $t->text('notes')->nullable();
             $t->timestamps();
             $t->index(['business_id', 'status']);
