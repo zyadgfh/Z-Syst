@@ -16,11 +16,11 @@ Route::get('/dashboard', fn () => redirect()->route('admin.dashboard.index'))
     ->name('dashboard.redirect');
 
 // Public landing page — the marketing site that used to be a separate Vite
-// build on Vercel. Rendered from Blade so the copy is in the server response,
-// and it carries the strict headers the static build used to ship.
-Route::view('/', 'web.landing')
-    ->middleware(\App\Http\Middleware\LandingSecurityHeaders::class)
-    ->name('landing');
+// build on Vercel. Rendered from Blade so the copy is in the server response.
+// It is named `home` because the auth and admin layouts already link to
+// route('home') ("View Website" / "Back to Home") and nothing defined it.
+// SecurityHeaders gives this route the strict vercel.json policy.
+Route::view('/', 'web.landing')->name('home');
 
 // Manual Payment Routes (kept for supplier payments)
 // Require authentication + rate limit to prevent unauthenticated gateway-transaction spam (F-06).
