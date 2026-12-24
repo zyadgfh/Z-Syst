@@ -8,10 +8,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Products table indexes
+        // Products table indexes. `is_active` and `expiry_date` are not part of
+        // the products schema this repository migrates (they are in neither
+        // create_products_table nor production), so index only the columns that
+        // actually exist on the current driver.
         Schema::table('products', function (Blueprint $table) {
-            $table->index(['business_id', 'is_active']);
-            $table->index('expiry_date');
+            if (Schema::hasColumn('products', 'is_active')) {
+                $table->index(['business_id', 'is_active']);
+            }
+            if (Schema::hasColumn('products', 'expiry_date')) {
+                $table->index('expiry_date');
+            }
             $table->index('category_id');
             $table->index('created_at');
         });
@@ -115,8 +122,12 @@ return new class extends Migration
     {
         // Drop indexes
         Schema::table('products', function (Blueprint $table) {
-            $table->dropIndex(['business_id', 'is_active']);
-            $table->dropIndex('expiry_date');
+            if (Schema::hasColumn('products', 'is_active')) {
+                $table->dropIndex(['business_id', 'is_active']);
+            }
+            if (Schema::hasColumn('products', 'expiry_date')) {
+                $table->dropIndex('expiry_date');
+            }
             $table->dropIndex('category_id');
             $table->dropIndex('created_at');
         });
