@@ -405,9 +405,16 @@ class OperationsTest extends TestCase
         }
 
         $slug = 'test-pharm';
+
+        // A 404 here used to be swallowed by markTestSkipped(), so a broken
+        // storefront route or a missing tenant row looked green. Assert the two
+        // things that can produce it, and dump the response if it still 404s.
+        $this->assertTrue(\Illuminate\Support\Facades\Route::has('store.show'), 'the store.show route is not registered');
+        $this->assertDatabaseHas('businesses', ['id' => $this->business->id, 'store_slug' => $slug]);
+
         $show = $this->get("/store/{$slug}");
         if ($show->isNotFound()) {
-            $this->markTestSkipped('tenant business not on this slug');
+            $show->dump();
         }
         $show->assertOk();
 
