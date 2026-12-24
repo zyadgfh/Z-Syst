@@ -235,12 +235,12 @@ jobs:
         run: composer audit --locked || echo "::warning::composer audit reported advisories — see log above"
 
   # ------------------------------------------------------------------
-  # Frontend build — blocking. Exactly one vite config ships from this repo:
-  # vite.config.vercel.js builds the SPA that Vercel serves from dist/. The
-  # second config (vite.config.js, the Laravel bundle) and the Landing module's
-  # own manifest were removed — see RUNBOOK §10.8. `npm ci` is the check that
-  # the lockfile and package.json agree — a hand-edited manifest fails here,
-  # not on Vercel. The step below asserts the removals hold.
+  # Frontend — blocking. The marketing page used to be a separate Vite build
+  # (index.html + src/main.js + src/style.css, deployed to Vercel from
+  # vite.config.vercel.js). It now renders from Blade at `/`, so that build and
+  # its config are gone and nothing in this repo ships a vite bundle. `npm ci`
+  # stays: it is the check that the lockfile and package.json still agree, and
+  # the steps below assert the removed bundles do not come back.
   #
   # npm audit is a warning, matching composer-audit above: an advisory in a
   # transitive dependency is not something a commit can always fix, and a
@@ -249,7 +249,7 @@ jobs:
   # see tests/Feature/SupplyChainHardeningTest.php.
   # ------------------------------------------------------------------
   frontend:
-    name: Frontend — npm ci + vite build
+    name: Frontend — npm ci (lockfile check)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -261,8 +261,17 @@ jobs:
           cache: npm
       - name: Install from the lockfile
         run: npm ci --no-audit --no-fund
-      - name: Build the Vercel SPA
-        run: npm run build
+      # The marketing page moved into Laravel: `/` is a Blade view now
+      # (resources/views/web/landing.blade.php + public/landing). These files
+      # were the separate static site; a half-removed copy would silently drift
+      # from the real page, so their absence is asserted here.
+      - name: Assert the separate marketing build stays removed
+        run: |
+          test ! -e index.html
+          test ! -e vercel.json
+          test ! -e vite.config.vercel.js
+          test ! -d vercel-public
+          test ! -d src
       # There is deliberately no second build step. The Laravel-side vite bundle
       # (vite.config.js + resources/js + resources/css) had no consumer in
       # either deployment path: Blade layouts load static files through
