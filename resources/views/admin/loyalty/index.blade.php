@@ -107,7 +107,7 @@
                     <div class="chart-header p-16 border-0">
                         <h4>{{ __('Top Loyalty Customers') }}</h4>
                         <div class="d-flex align-items-center gap-2">
-                            <a href="{{ route('admin.loyalty.customers') }}" class="view-btn">
+                            <a href="{{ route('admin.loyalty.transactions') }}" class="view-btn">
                                 {{ __('View All') }} <i class="fas fa-arrow-right view-arrow"></i>
                             </a>
                         </div>

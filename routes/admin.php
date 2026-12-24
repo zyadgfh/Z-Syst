@@ -22,6 +22,18 @@ Route::group(['as' => 'admin.', 'prefix' => 'admin', 'middleware' => ['auth', 'a
     Route::get('users-excel', [ADMIN\UserController::class, 'exportExcel'])->name('users.excel');
     Route::get('users-csv', [ADMIN\UserController::class, 'exportCsv'])->name('users.csv');
 
+    // Website Languages (platform-level, superadmin only)
+    Route::prefix('website-setting/languages')->name('website-setting.languages.')->middleware('role:superadmin')->group(function () {
+        Route::get('/', [ADMIN\ZSystLanguageController::class, 'index'])->name('index');
+        Route::get('create', [ADMIN\ZSystLanguageController::class, 'create'])->name('create');
+        Route::post('/', [ADMIN\ZSystLanguageController::class, 'store'])->name('store');
+        Route::get('{language}/edit', [ADMIN\ZSystLanguageController::class, 'edit'])->name('edit');
+        Route::put('{language}', [ADMIN\ZSystLanguageController::class, 'update'])->name('update');
+        Route::delete('{language}', [ADMIN\ZSystLanguageController::class, 'destroy'])->name('destroy');
+        Route::post('status/{id}', [ADMIN\ZSystLanguageController::class, 'status'])->name('status');
+        Route::post('delete-all', [ADMIN\ZSystLanguageController::class, 'deleteAll'])->name('delete-all');
+    });
+
     Route::resource('banners', ADMIN\ZSystBannerController::class)->except('show', 'edit', 'create');
     Route::post('banners/filter', [ADMIN\ZSystBannerController::class, 'zsystFilter'])->name('banners.filter');
     Route::post('banners/status/{id}', [ADMIN\ZSystBannerController::class, 'status'])->name('banners.status');
@@ -129,6 +141,11 @@ Route::group(['as' => 'admin.', 'prefix' => 'admin', 'middleware' => ['auth', 'a
     Route::post('currencies/delete-all', [ADMIN\ZSystCurrencyController::class, 'deleteAll'])->name('currencies.delete-all');
     Route::get('currencies-excel', [ADMIN\ZSystCurrencyController::class, 'exportExcel'])->name('currencies.excel');
     Route::get('currencies-csv', [ADMIN\ZSystCurrencyController::class, 'exportCsv'])->name('currencies.csv');
+
+    // Languages
+    Route::resource('website-setting/languages', ADMIN\ZSystLanguageController::class)->except('show');
+    Route::post('website-setting/languages/status/{id}', [ADMIN\ZSystLanguageController::class, 'status'])->name('website-setting.languages.status');
+    Route::post('website-setting/languages/delete-all', [ADMIN\ZSystLanguageController::class, 'deleteAll'])->name('website-setting.languages.delete-all');
 
     // Prescriptions
     Route::resource('prescriptions', ADMIN\ZSystPrescriptionController::class)->except('show', 'edit', 'create');
@@ -338,6 +355,7 @@ Route::group(['as' => 'admin.', 'prefix' => 'admin', 'middleware' => ['auth', 'a
         Route::get('create', [ADMIN\BarcodeController::class, 'pageCreate'])->name('create');
         Route::post('generate', [ADMIN\BarcodeController::class, 'pageStore'])->name('store');
         Route::get('labels', [ADMIN\BarcodeController::class, 'labels'])->name('labels');
+        Route::get('download/{filename}', [ADMIN\BarcodeController::class, 'download'])->name('download');
         Route::get('{barcode}/image', [ADMIN\BarcodeController::class, 'image'])->name('image');
         Route::get('{barcode}', [ADMIN\BarcodeController::class, 'pageShow'])->name('show');
     });
@@ -356,16 +374,16 @@ Route::group(['as' => 'admin.', 'prefix' => 'admin', 'middleware' => ['auth', 'a
         // Insurance Claims
         Route::resource('claims', ADMIN\InsuranceClaimController::class)->except('show');
         Route::get('claims/statistics', [ADMIN\InsuranceClaimController::class, 'statistics'])->name('claims.statistics');
-    Route::get('claims/{claim}', [ADMIN\InsuranceClaimController::class, 'show'])->name('claims.show');
+        Route::get('claims/{claim}', [ADMIN\InsuranceClaimController::class, 'show'])->name('claims.show');
         Route::post('claims/{claim}/submit', [ADMIN\InsuranceClaimController::class, 'submit'])->name('claims.submit');
         Route::post('claims/{claim}/process', [ADMIN\InsuranceClaimController::class, 'process'])->name('claims.process');
         Route::post('claims/{claim}/payment', [ADMIN\InsuranceClaimController::class, 'processPayment'])->name('claims.payment');
-        });
+    });
 
-// ═══ Sales Operations Unit (shifts, stock take, promotions, storefront
-// orders, deliveries, ETA, gateways, accounting, analytics, assistant,
-// live board, 2FA) ═══
-Route::prefix('shifts')->name('shifts.')->group(function () {
+    // ═══ Sales Operations Unit (shifts, stock take, promotions, storefront
+    // orders, deliveries, ETA, gateways, accounting, analytics, assistant,
+    // live board, 2FA) — kept inside the auth/admin/tenant.check admin. group
+    Route::prefix('shifts')->name('shifts.')->group(function () {
     Route::get('/', [ADMIN\ShiftController::class, 'index'])->middleware('permission:shifts-read')->name('index');
     Route::post('open', [ADMIN\ShiftController::class, 'open'])->middleware('permission:shifts-create')->name('open');
     Route::post('{shift}/cash', [ADMIN\ShiftController::class, 'cash'])->middleware('permission:shifts-update')->name('cash');
@@ -415,31 +433,37 @@ Route::prefix('accounting')->name('accounting.')->middleware('permission:account
     Route::post('entries', [ADMIN\AccountingController::class, 'storeEntry'])->name('entries.store')->middleware('permission:accounting-create');
 });
 
-Route::get('analytics', [ADMIN\AnalyticsController::class, 'index'])->name('analytics.index')->middleware('permission:analytics-read');
-Route::get('assistant', [ADMIN\AssistantController::class, 'index'])->name('assistant.index')->middleware('permission:assistant-use');
-Route::post('assistant/ask', [ADMIN\AssistantController::class, 'ask'])->name('assistant.ask')->middleware('permission:assistant-use');
-Route::post('pos/interactions', [ADMIN\PosController::class, 'interactions'])->name('pos.interactions');
-Route::post('pos/sync', [\App\Http\Controllers\Api\OfflineSyncController::class, 'store'])->name('pos.sync');
+    Route::get('analytics', [ADMIN\AnalyticsController::class, 'index'])->name('analytics.index')->middleware('permission:analytics-read');
+    Route::get('assistant', [ADMIN\AssistantController::class, 'index'])->name('assistant.index')->middleware('permission:assistant-use');
+    Route::post('assistant/ask', [ADMIN\AssistantController::class, 'ask'])->name('assistant.ask')->middleware('permission:assistant-use');
+    Route::post('pos/interactions', [ADMIN\PosController::class, 'interactions'])->name('pos.interactions')->middleware('permission:sales-create');
+    Route::post('pos/sync', [\App\Http\Controllers\Api\OfflineSyncController::class, 'store'])->name('pos.sync')->middleware('permission:sales-create');
 
-// Dose labels — طباعة الجرعات كباركود عند البيع
-Route::get('pos/dose-labels/{sale}', [ADMIN\DoseLabelController::class, 'sheet'])->name('pos.dose-labels');
-Route::get('dose/{payload}', [ADMIN\DoseLabelController::class, 'lookup'])->name('pos.dose.lookup');
-Route::post('dose/lookup', [ADMIN\DoseLabelController::class, 'lookup'])->name('pos.dose.lookup.post');
-Route::get('live', [ADMIN\LiveController::class, 'index'])->name('live.index')->middleware('permission:live-view');
-Route::get('live/stream', [ADMIN\LiveController::class, 'stream'])->name('live.stream')->middleware('permission:live-view');
+    // Dose labels — طباعة الجرعات كباركود عند البيع
+    Route::get('pos/dose-labels/{sale}', [ADMIN\DoseLabelController::class, 'sheet'])->name('pos.dose-labels')->middleware('permission:sales-create');
+    Route::get('dose/{payload}', [ADMIN\DoseLabelController::class, 'lookup'])->name('pos.dose.lookup');
+    Route::post('dose/lookup', [ADMIN\DoseLabelController::class, 'lookup'])->name('pos.dose.lookup.post')->middleware('permission:sales-create');
+    Route::get('live', [ADMIN\LiveController::class, 'index'])->name('live.index')->middleware('permission:live-view');
+    Route::get('live/stream', [ADMIN\LiveController::class, 'stream'])->name('live.stream')->middleware('permission:live-view');
 
-Route::get('profile/two-factor', [ADMIN\TwoFactorController::class, 'show'])->name('two-factor.show');
-Route::post('profile/two-factor/enable', [ADMIN\TwoFactorController::class, 'enable'])->name('two-factor.enable');
-Route::post('profile/two-factor/verify', [ADMIN\TwoFactorController::class, 'verify'])->name('two-factor.verify');
-Route::post('profile/two-factor/disable', [ADMIN\TwoFactorController::class, 'disable'])->name('two-factor.disable');
+    Route::get('profile/two-factor', [ADMIN\TwoFactorController::class, 'show'])->name('two-factor.show');
+    Route::post('profile/two-factor/enable', [ADMIN\TwoFactorController::class, 'enable'])->name('two-factor.enable');
+    Route::post('profile/two-factor/verify', [ADMIN\TwoFactorController::class, 'verify'])->name('two-factor.verify');
+    Route::post('profile/two-factor/disable', [ADMIN\TwoFactorController::class, 'disable'])->name('two-factor.disable');
 
-// Quick-create endpoints used by the admin panel forms and the integration workflow.
-Route::post('sales', [ADMIN\SaleController::class, 'store'])->name('sales.store')->middleware('permission:sales-create');
-Route::post('purchases', [ADMIN\PurchaseController::class, 'store'])->name('purchases.store')->middleware('permission:purchases-create');
-Route::get('products', [ADMIN\ProductController::class, 'index'])->name('products.index');
-Route::post('products', [ADMIN\ProductController::class, 'store'])->name('products.store')->middleware('permission:products-create');
-Route::get('dashboard-reports/overall', [ADMIN\DashboardReportController::class, 'overall'])->name('dashboard-reports.overall');
-Route::post('business/upgrade-plan', [ADMIN\SubscriptionController::class, 'upgradePlanForBusiness'])->name('business.upgrade-plan')->middleware('role:superadmin');
+    // Quick-create endpoints used by the admin panel forms and the integration workflow.
+    Route::get('sales', fn () => redirect()->route('admin.pos.index'))->name('sales.index');
+    Route::post('sales', [ADMIN\SaleController::class, 'store'])->name('sales.store')->middleware('permission:sales-create');
+    Route::post('purchases', [ADMIN\PurchaseController::class, 'store'])->name('purchases.store')->middleware('permission:purchases-create');
+    Route::get('products', [ADMIN\ProductController::class, 'index'])->name('products.index');
+    Route::get('products/create', [ADMIN\ProductController::class, 'create'])->name('products.create');
+    Route::get('products/export', [ADMIN\ProductController::class, 'export'])->name('products.export');
+    Route::get('products/{product}', [ADMIN\ProductController::class, 'show'])->name('products.show');
+    Route::get('products/{product}/edit', [ADMIN\ProductController::class, 'edit'])->name('products.edit');
+    Route::put('products/{product}', [ADMIN\ProductController::class, 'update'])->name('products.update');
+    Route::delete('products/{product}', [ADMIN\ProductController::class, 'destroy'])->name('products.destroy');
+    Route::post('products', [ADMIN\ProductController::class, 'store'])->name('products.store')->middleware('permission:products-create');
+    Route::post('business/upgrade-plan', [ADMIN\SubscriptionController::class, 'upgradePlanForBusiness'])->name('business.upgrade-plan')->middleware('role:superadmin');
 });
 
 // Bare-name alias used by the dashboard cache-invalidation flow.

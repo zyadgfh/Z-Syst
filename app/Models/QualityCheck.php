@@ -17,7 +17,7 @@ class QualityCheck extends Model
     protected $table = 'quality_checks';
 
     /**
-     * `GrnItem`-derived tenant key: this table's business_id is NOT NULL
+     * `GRNItem`-derived tenant key: this table's business_id is NOT NULL
      * in the live Supabase schema, but bulk inserts and queue jobs run without an
      * authenticated user (TenantScoped only fills from auth()). Derive it from the
      * parent row so the constraint can never be hit.
@@ -27,7 +27,7 @@ class QualityCheck extends Model
     {
         static::creating(function (self $model) {
             if (empty($model->business_id) && $model->grn_item_id) {
-                $model->business_id = GrnItem::where('id', $model->grn_item_id)->value('business_id');
+                $model->business_id = GRNItem::where('id', $model->grn_item_id)->value('business_id');
             }
         });
     }
@@ -61,6 +61,6 @@ class QualityCheck extends Model
 
     public function grnItem(): BelongsTo
     {
-        return $this->belongsTo(GrnItem::class, 'grn_item_id');
+        return $this->belongsTo(GRNItem::class, 'grn_item_id');
     }
 }

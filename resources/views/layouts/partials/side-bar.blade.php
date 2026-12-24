@@ -284,6 +284,7 @@
                     </li>
                 @endcanany
 
+                @if(Route::has('admin.website-settings.index'))
                 @canany(['web-settings-read', 'features-read', 'blogs-read', 'testimonials-read', 'interfaces-read', 'term-condition-read', 'privacy-policy-read', 'messages-read'])
                 <li class="dropdown {{ Route::is('admin.website-settings.index', 'admin.features.index', 'admin.features.create', 'admin.features.edit', 'admin.blogs.index', 'admin.comments.index', 'admin.testimonials.index', 'admin.interfaces.index', 'admin.term-conditions.index', 'admin.privacy-policy.index', 'admin.blogs.filter.comment', 'admin.testimonials.create', 'admin.testimonials.edit', 'admin.interfaces.create', 'admin.interfaces.edit', 'admin.blogs.create', 'admin.blogs.edit', 'admin.messages.index') ? 'active' : '' }}">
                     <a href="#">
@@ -301,39 +302,61 @@
                         {{ __('Frontend Module') }}
                     </a>
                     <ul>
+                        @if(Route::has('admin.website-setting.languages.index') && auth()->user()?->role === 'superadmin')
+                        <li>
+                            <a class="{{ Request::routeIs('admin.website-setting.languages.*') ? 'active' : '' }}" href="{{ route('admin.website-setting.languages.index') }}">{{ __('Languages') }}</a>
+                        </li>
+                        @endif
+                        @if(Route::has('admin.website-settings.index'))
                         @can('web-settings-read')
                         <li>
                             <a class="{{ Request::routeIs('admin.website-settings.index') ? 'active' : '' }}" href="{{ route('admin.website-settings.index') }}">{{ __('Manage Pages') }}</a>
                         </li>
                         @endcan
+                        @endif
+                        @if(Route::has('admin.features.index'))
                         @can('features-read')
                         <li><a class="{{ Request::routeIs('admin.features.index', 'admin.features.create', 'admin.features.edit') ? 'active' : '' }}" href="{{ route('admin.features.index') }}">{{ __('Features') }}</a></li>
                         @endcan
+                        @endif
+                        @if(Route::has('admin.blogs.index'))
                         @can('blogs-read')
                         <li><a class="{{ Request::routeIs('admin.blogs.index', 'admin.blogs.filter.comment', 'admin.blogs.create', 'admin.blogs.edit') ? 'active' : '' }}" href="{{ route('admin.blogs.index') }}">{{ __('Blogs') }}</a></li>
                         @endcan
+                        @endif
+                        @if(Route::has('admin.testimonials.index'))
                         @can('testimonials-read')
                         <li><a class="{{ Request::routeIs('admin.testimonials.index', 'admin.testimonials.create', 'admin.testimonials.edit') ? 'active' : '' }}" href="{{ route('admin.testimonials.index') }}">{{ __('Testimonials') }}</a></li>
                         @endcan
+                        @endif
+                        @if(Route::has('admin.interfaces.index'))
                         @can('interfaces-read')
                         <li><a class="{{ Request::routeIs('admin.interfaces.index', 'admin.interfaces.create', 'admin.interfaces.edit') ? 'active' : '' }}" href="{{ route('admin.interfaces.index') }}">{{ __('Interfaces') }}</a></li>
                         @endcan
+                        @endif
+                        @if(Route::has('admin.term-conditions.index'))
                         @can('term-condition-read')
                         <li>
                             <a class="{{ Request::routeIs('admin.term-conditions.index') ? 'active' : '' }}" href="{{ route('admin.term-conditions.index') }}">{{ __('Terms & Conditions') }}</a>
                         </li>
                         @endcan
+                        @endif
+                        @if(Route::has('admin.privacy-policy.index'))
                         @can('privacy-policy-read')
                         <li>
                             <a class="{{ Request::routeIs('admin.privacy-policy.index') ? 'active' : '' }}" href="{{ route('admin.privacy-policy.index') }}">{{ __('Privacy & Policy') }}</a>
                         </li>
                         @endcan
+                        @endif
+                        @if(Route::has('admin.messages.index'))
                         @can('messages-read')
                         <li><a class="{{ Request::routeIs('admin.messages.index') ? 'active' : '' }}" href="{{ route('admin.messages.index') }}">{{ __('Messages') }}</a></li>
                         @endcan
+                        @endif
                     </ul>
                 </li>
                 @endcanany
+                @endif
 
                 @canany(['settings-read', 'notifications-read', 'currencies-read', 'gateways-read', 'addons-read'])
                     <li

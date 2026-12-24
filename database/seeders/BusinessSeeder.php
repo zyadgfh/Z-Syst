@@ -16,7 +16,7 @@ class BusinessSeeder extends Seeder
         $admin = User::whereEmail('admin@test.com')->first();
 
         if (!$admin) {
-            $this->command->error('Admin user not found. Run UserSeeder first.');
+            $this->command?->error('Admin user not found. Run UserSeeder first.');
             return;
         }
 
@@ -24,7 +24,7 @@ class BusinessSeeder extends Seeder
         $plan = Plan::first();
 
         if (!$plan) {
-            $this->command->error('Plan not found. Run PlanSeeder first.');
+            $this->command?->error('Plan not found. Run PlanSeeder first.');
             return;
         }
 
@@ -76,6 +76,6 @@ class BusinessSeeder extends Seeder
             User::whereEmail('staff-b@test.com')->first()?->update(['business_id' => $businessB->id]);
         }
 
-        $this->command->info('Business seeded successfully');
+        $this->command?->info('Business seeded successfully');
     }
 }

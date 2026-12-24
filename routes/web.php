@@ -1,6 +1,12 @@
 <?php
 
 use App\Http\Controllers as Web;
+use App\Library\BankCard;
+use App\Library\CashPayment;
+use App\Library\Fawry;
+use App\Library\InstaPay;
+use App\Library\OrangeCash;
+use App\Library\VodafoneCash;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
@@ -10,38 +16,42 @@ Route::get('/dashboard', fn () => redirect()->route('admin.dashboard.index'))
     ->name('dashboard.redirect');
 
 // Manual Payment Routes (kept for supplier payments)
-// Unauthenticated + unthrottled → free gateway-transaction spam (F-06).
-Route::get('/payments-gateways/{plan_id}/{business_id}', [Web\PaymentController::class, 'index'])->middleware('throttle:20,1')->name('payments-gateways.index');
-Route::post('/payments/{plan_id}/{gateway_id}', [Web\PaymentController::class, 'payment'])->middleware('throttle:20,1')->name('payments-gateways.payment');
+// Require authentication + rate limit to prevent unauthenticated gateway-transaction spam (F-06).
+Route::get('/payments-gateways/{plan_id}/{business_id}', [Web\PaymentController::class, 'index'])->middleware(['auth', 'throttle:20,1'])->name('payments-gateways.index');
+Route::post('/payments/{plan_id}/{gateway_id}', [Web\PaymentController::class, 'payment'])->middleware(['auth', 'throttle:20,1'])->name('payments-gateways.payment');
 Route::get('/order-status', [Web\PaymentController::class, 'orderStatus'])->name('order.status');
 
 // Egyptian Payment Gateway Routes
-Route::group([
-    'namespace' => 'App\Library',
-], function () {
-    // Vodafone Cash
-    Route::get('/vodafone-cash', 'VodafoneCash@view')->name('vodafone-cash.view');
-    Route::post('/vodafone-cash/status', 'VodafoneCash@status')->name('vodafone-cash.status');
-    
-    // Orange Cash
-    Route::get('/orange-cash', 'OrangeCash@view')->name('orange-cash.view');
-    Route::post('/orange-cash/status', 'OrangeCash@status')->name('orange-cash.status');
-    
-    // InstaPay
-    Route::get('/instapay', 'InstaPay@view')->name('instapay.view');
-    Route::post('/instapay/status', 'InstaPay@status')->name('instapay.status');
-    
-    // Bank Card
-    Route::get('/bank-card', 'BankCard@view')->name('bank-card.view');
-    Route::post('/bank-card/status', 'BankCard@status')->name('bank-card.status');
-    
-    // Fawry
-    Route::get('/fawry', 'Fawry@view')->name('fawry.view');
-    Route::post('/fawry/status', 'Fawry@status')->name('fawry.status');
-    
-    // Cash Payment
-    Route::get('/cash-payment', 'CashPayment@view')->name('cash-payment.view');
-    Route::post('/cash-payment/status', 'CashPayment@status')->name('cash-payment.status');
+Route::middleware('throttle:30,1')->group(function () {
+    Route::controller(VodafoneCash::class)->group(function () {
+        Route::get('/vodafone-cash', 'view')->name('vodafone-cash.view');
+        Route::post('/vodafone-cash/status', 'status')->name('vodafone-cash.status');
+    });
+
+    Route::controller(OrangeCash::class)->group(function () {
+        Route::get('/orange-cash', 'view')->name('orange-cash.view');
+        Route::post('/orange-cash/status', 'status')->name('orange-cash.status');
+    });
+
+    Route::controller(InstaPay::class)->group(function () {
+        Route::get('/instapay', 'view')->name('instapay.view');
+        Route::post('/instapay/status', 'status')->name('instapay.status');
+    });
+
+    Route::controller(BankCard::class)->group(function () {
+        Route::get('/bank-card', 'view')->name('bank-card.view');
+        Route::post('/bank-card/status', 'status')->name('bank-card.status');
+    });
+
+    Route::controller(Fawry::class)->group(function () {
+        Route::get('/fawry', 'view')->name('fawry.view');
+        Route::post('/fawry/status', 'status')->name('fawry.status');
+    });
+
+    Route::controller(CashPayment::class)->group(function () {
+        Route::get('/cash-payment', 'view')->name('cash-payment.view');
+        Route::post('/cash-payment/status', 'status')->name('cash-payment.status');
+    });
 });
 
 // Payment success/failed routes

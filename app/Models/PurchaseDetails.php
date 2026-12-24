@@ -30,7 +30,7 @@ class PurchaseDetails extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $fillable = [
         'business_id',
@@ -47,11 +47,38 @@ class PurchaseDetails extends Model
     ];
 
     /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'purchase_id' => 'integer',
+        'product_id' => 'integer',
+        'purchase_without_tax' => 'decimal:2',
+        'purchase_with_tax' => 'decimal:2',
+        'profit_percent' => 'decimal:2',
+        'sales_price' => 'decimal:2',
+        'wholesale_price' => 'decimal:2',
+        'quantities' => 'integer',
+        'expire_date' => 'date',
+    ];
+
+    /**
      * Indicates if the model should be timestamped.
      *
      * @var bool
      */
     public $timestamps = false;
+
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class, 'business_id');
+    }
+
+    public function purchase(): BelongsTo
+    {
+        return $this->belongsTo(Purchase::class, 'purchase_id');
+    }
 
     public function product(): BelongsTo
     {

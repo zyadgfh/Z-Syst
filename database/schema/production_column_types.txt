@@ -1,4 +1,4 @@
-# Live Supabase schema, recorded 2026-11-12 from information_schema.columns.
+# Live Supabase schema, recorded 2026-12-24 from Z-Syst (atvttthrqsybjjwrbiyl) information_schema.columns.
 # Format: table|column:family[!]  -- families s=string t=temporal n=numeric b=boolean
 # u=uuid j=json y=bytea i=inet, and ! marks NOT NULL.
 # Consumed by tools/audit-schema-types.py; refresh it with the query in that
@@ -12,7 +12,7 @@ approval_templates|id:n!,business_id:n!,type:s,name:s,description:s,steps_config
 approval_workflows|id:n!,business_id:n!,name:s,description:s,workflow_type:s,steps:s,is_active:b,created_by:u,updated_by:u,created_at:t!,updated_at:t!,type:s!,entity_id:n!,current_step:n!,status:s!,deleted_at:t
 audit_logs|id:n!,business_id:n,actor_user_id:u,action:s!,model_type:s,model_id:n,description:s,old_values:j,new_values:j,ip_address:i,user_agent:s,created_at:t!,updated_at:t!,user_id:u
 auto_order_rules|id:n!,business_id:n!,product_id:n!,enabled:b!,min_stock_level:n,max_stock_level:n,reorder_point:n,safety_stock:n,lead_time_days:n,min_order_qty:n,max_order_qty:n,order_multiple:n,preferred_supplier_id:n,auto_approve:b!,meta:j,created_at:t!,updated_at:t!
-auto_order_suggestions|id:n!,business_id:n!,product_id:n!,preferred_supplier_id:n,predicted_demand:n!,current_stock:n!,pending_purchases:n!,suggested_order_qty:n!,confidence_score:n,priority:s!,status:s!,approved_by:u,approved_at:t,converted_purchase_id:n,converted_at:t,notes:s,reasoning:j,created_at:t!,updated_at:t!,lead_time_days:n,reorder_point:n,safety_stock:n
+auto_order_suggestions|id:n!,business_id:n!,product_id:n!,preferred_supplier_id:n,predicted_demand:n!,current_stock:n!,pending_purchases:n!,suggested_order_qty:n!,confidence_score:n,priority:s!,status:s!,approved_by:u,approved_at:t,converted_purchase_id:n,converted_at:t,notes:s,reasoning:j,created_at:t!,updated_at:t!,lead_time_days:n,reorder_point:n,safety_stock:n,min_stock_level:n!,max_stock_level:n!,enabled:b!
 banners|id:n!,name:s,imageUrl:s,link:s,status:b,sort_order:s,created_at:t!,updated_at:t!
 barcodes|id:n!,product_id:n!,batch_id:n,barcode_number:s!,barcode_type:s!,barcode_image:s,print_status:s!,printed_at:t,printed_by:u,print_count:n!,size:s!,print_settings:j,is_active:b!,business_id:n!,branch_id:n,created_by:u,updated_by:u,created_at:t!,updated_at:t!,deleted_at:t
 batch_lots|id:n!,business_id:n!,product_id:n!,batch_number:s,lot_number:s,manufacture_date:t,expiry_date:t,recall_date:t,supplier_name:s,notes:s,created_at:t!,updated_at:t!
@@ -55,7 +55,7 @@ financial_audit_logs|id:n!,business_id:n!,user_id:u,audit_number:s!,audit_type:s
 financial_transactions|id:n!,business_id:n!,transaction_type:s!,direction:s!,payment_method:s!,amount:n!,reference_type:s,reference_id:n,register_id:n,created_by:u,metadata:j!,created_at:t!,updated_at:t
 gateway_transactions|id:n!,business_id:n!,gateway:s!,purpose:s!,payable_id:n,amount:n!,currency:s!,status:s!,reference:s,payload:j,paid_at:t,created_at:t!,updated_at:t!
 gateways|id:n!,name:s,code:s,status:b,is_manual:b,namespace:s,currency_id:n,charge:n,data:s,image:s,created_at:t!,updated_at:t!,mode:s!,manual_data:j,accept_img:b!,phone_required:n!,instructions:s
-goods_received_notes|id:n!,business_id:n!,purchase_order_id:n,supplier_id:n,grn_number:s!,received_date:t!,location:s,status:s!,notes:s,verified_at:t,created_at:t!,updated_at:t!,deleted_at:t,branch_id:n,received_by:u
+goods_received_notes|id:n!,business_id:n!,purchase_order_id:n,supplier_id:n,grn_number:s!,received_date:t!,location:s,status:s!,notes:s,verified_at:t,created_at:t!,updated_at:t!,deleted_at:t,branch_id:n,received_by:u,verified_by:u
 grn_items|id:n!,business_id:n!,grn_id:n!,product_id:n!,ordered_quantity:n!,received_quantity:n!,accepted_quantity:n!,rejected_quantity:n!,batch_number:s,expiry_date:t,purchase_price:n!,notes:s,created_at:t!,updated_at:t!
 income_categories|id:n!,business_id:n!,categoryName:s!,categoryDescription:s,status:b!,created_at:t!,updated_at:t!
 incomes|id:n!,business_id:n!,amount:n!,income_category_id:n,income_for:s,payment_type:s!,reference_no:s,note:s,income_date:t,created_at:t!,updated_at:t!,user_id:u
@@ -86,7 +86,7 @@ pos_app_interfaces|id:n!,title:s,description:s,image:s,created_at:t!,updated_at:
 prediction_settings|id:n!,business_id:n!,key:s,value:j,created_at:t!,updated_at:t!,prediction_enabled:b!,forecast_period:s!,forecast_days:n!,historical_months:n!,prediction_method:s!,seasonal_adjustment:b!,safety_stock_multiplier:n!,lead_time_days:n!,confidence_threshold:n!,auto_order_enabled:b!,meta:j
 prescription_items|id:n!,business_id:n!,prescription_id:n!,product_id:n,medicine_name_extracted:s,dosage:s,frequency:s,duration:s,quantity:n!,notes:s,is_approved:b!,created_at:t!,updated_at:t!
 prescription_refills|id:n!,business_id:n!,prescription_id:n!,refill_number:n!,refill_date:t!,quantity_dispensed:n!,dispensed_by:u,sale_id:n,status:s!,notes:s,created_at:t!,updated_at:t!
-prescriptions|id:n!,business_id:n!,sale_id:n,party_id:n,image:s!,notes:s,status:s!,prescription_number:s,review_status:s!,review_notes:s,reviewed_at:t,expires_at:t,patient_name:s,patient_phone:s,doctor_name:s,doctor_license:s,used_at:t,meta:j,created_at:t!,updated_at:t!
+prescriptions|id:n!,business_id:n!,sale_id:n,party_id:n,image:s!,notes:s,status:s!,prescription_number:s,review_status:s!,review_notes:s,reviewed_at:t,expires_at:t,patient_name:s,patient_phone:s,doctor_name:s,doctor_license:s,used_at:t,meta:j,created_at:t!,updated_at:t!,reviewed_by:u
 printers|id:n!,business_id:n!,name:s!,type:s!,connection:s!,host:s,vendor:s,model:s,is_default_barcode:b!,is_default_receipt:b!,settings:j,is_active:b!,last_probe_at:t,created_at:t!,updated_at:t!
 product_inventory_analysis|id:n!,business_id:n,product_id:n,analysis:j,created_at:t!,updated_at:t!,report_id:n,total_quantity_sold:n!,total_sales_value:n!,total_cogs:n!,average_stock_level:n!,turnover_ratio:n!,days_inventory_outstanding:n!,abc_category:s,movement_category:s!,current_stock_value:n!,current_stock_qty:n!,stock_velocity:n!,meta:j
 products|id:n!,business_id:n!,product_name:s!,category_id:n,unit_id:n,type_id:n,manufacturer_id:n,box_size_id:n,purchase_without_tax:n!,purchase_with_tax:n!,profit_percent:n!,sales_price:n!,alert_qty:n!,wholesale_price:n!,product_code:s,images:s,tax_id:n,tax_type:s!,meta:s,created_at:t!,updated_at:t!,barcode:s,name:s,price:n,stock:n!
@@ -95,7 +95,7 @@ purchase_budgets|id:n!,business_id:n!,branch_id:n,category_id:n,period:s!,budget
 purchase_details|id:n!,business_id:n!,purchase_id:n!,product_id:n!,purchase_without_tax:n!,purchase_with_tax:n!,profit_percent:n!,sales_price:n!,wholesale_price:n!,quantities:n!,batch_no:s,expire_date:t
 purchase_items|id:n!,business_id:n!,purchase_id:n!,product_id:n!,quantity:n!,unit_price:n!,tax_amount:n!,discount_amount:n!,total_amount:n!,batch_no:s,expire_date:t,created_at:t!,updated_at:t!
 purchase_order_items|id:n!,business_id:n!,purchase_order_id:n!,product_id:n!,quantity:n!,received_quantity:n!,pending_quantity:n!,unit_price:n!,discount:n!,tax:n!,total:n!,notes:s,created_at:t!,updated_at:t!
-purchase_orders|id:n!,business_id:n!,supplier_id:n,po_number:s!,status:s!,priority:s!,expected_delivery_date:t,actual_delivery_date:t,subtotal:n!,tax_amount:n!,discount_amount:n!,total_amount:n!,terms:s,internal_notes:s,notes:s,approved_at:t,sent_at:t,cancelled_at:t,rejected_at:t,rejection_reason:s,is_active:b!,created_at:t!,updated_at:t!,deleted_at:t,branch_id:n,created_by:u
+purchase_orders|id:n!,business_id:n!,supplier_id:n,po_number:s!,status:s!,priority:s!,expected_delivery_date:t,actual_delivery_date:t,subtotal:n!,tax_amount:n!,discount_amount:n!,total_amount:n!,terms:s,internal_notes:s,notes:s,approved_at:t,sent_at:t,cancelled_at:t,rejected_at:t,rejection_reason:s,is_active:b!,created_at:t!,updated_at:t!,deleted_at:t,branch_id:n,created_by:u,approved_by:u,rejected_by:u
 purchase_return_details|id:n!,business_id:n!,purchase_return_id:n!,purchase_detail_id:n!,return_amount:n!,return_qty:n!
 purchase_return_items|id:n!,business_id:n!,purchase_return_id:n!,purchase_item_id:n,product_id:n!,stock_id:n,quantity:n!,refund_amount:n!,batch_no:s,expire_date:t,created_at:t!,updated_at:t
 purchase_returns|id:n!,business_id:n!,purchase_id:n!,invoice_no:s,return_date:t,created_at:t!,updated_at:t!
@@ -126,6 +126,7 @@ stock_takes|id:n!,business_id:n!,branch_id:n,audit_number:s!,audit_type:s!,statu
 stock_transfers|id:n!,business_id:n!,from_warehouse_id:n!,to_warehouse_id:n!,product_id:n!,quantity:n!,status:s!,notes:s,user_id:u,created_at:t!,updated_at:t!,idempotency_key:s,completed_at:t
 stocks|id:n!,business_id:n!,product_id:n!,product_stock:n!,batch_no:s,expire_date:t,created_at:t!,updated_at:t!,barcode:s
 store_orders|id:n!,business_id:n!,order_number:s!,customer_name:s!,customer_phone:s,address:s,fulfillment:s!,status:s!,total:n!,items:j!,sale_id:n,delivery_id:n,notes:s,created_at:t!,updated_at:t!
+stripe_connected_accounts|id:n!,user_id:u,business_id:n,stripe_account_id:s!,display_name:s!,contact_email:s!,stripe_subscription_id:s,subscription_status:s,subscription_price_id:s,subscription_quantity:n,cancel_at_period_end:b!,pause_collection_behavior:s,pause_collection_resumes_at:t,default_payment_method_id:s,tax_ids:j,billing_metadata:j,created_at:t,updated_at:t
 subscription_invoices|id:n!,subscription_id:n!,business_id:n!,invoice_number:s!,invoice_date:t!,due_date:t!,subtotal:n!,tax:n!,total:n!,amount_paid:n!,status:s!,payment_method:s,stripe_invoice_id:s,stripe_payment_intent_id:s,notes:s,created_at:t!,updated_at:t!
 subscription_logs|id:n!,subscription_id:n!,business_id:n!,action:s!,old_data:j,new_data:j,performed_by:u,notes:s,created_at:t!,updated_at:t!
 subscription_payments|id:n!,invoice_id:n!,business_id:n!,payment_number:s!,amount:n!,currency:s!,status:s!,payment_method:s,gateway:s,gateway_transaction_id:s,gateway_response:s,paid_at:t,notes:s,created_at:t!,updated_at:t!
@@ -144,7 +145,7 @@ suppliers|id:n!,business_id:n!,name:s,email:s,phone:s,address:s,status:b,created
 taxes|id:n!,business_id:n!,name:s!,rate:n!,sub_tax:s,status:b!,created_at:t!,updated_at:t!
 tenant_payment_settings|id:n!,business_id:n,gateway_id:n,merchant_phone:s,merchant_name:s,merchant_code:s,merchant_key:s,bank_name:s,account_number:s,status:b,created_at:t!,updated_at:t!,tenant_id:n!,branch_id:n,settings:j,is_active:b!,merchant_instapay_id:s,branch_name:s
 testimonials|id:n!,text:s,star:n,client_name:s,client_image:s,work_at:s,status:b,created_at:t!,updated_at:t!
-traceability_logs|id:n!,business_id:n!,product_id:n!,batch_lot_number:s,from_warehouse_id:n,to_warehouse_id:n,type:s!,quantity:n!,notes:s,created_at:t!,updated_at:t!
+traceability_logs|id:n!,business_id:n!,product_id:n!,batch_lot_number:s,from_warehouse_id:n,to_warehouse_id:n,type:s!,quantity:n!,notes:s,created_at:t!,updated_at:t!,user_id:u
 units|id:n!,business_id:n!,unit_name:s!,status:b!,created_at:t!,updated_at:t!
 usage_records|id:n!,business_id:n!,subscription_id:n!,metric_name:s!,quantity:n!,recorded_at:t!,created_at:t!,updated_at:t!
 user_permissions|id:n!,business_id:n,user_id:u,name:s,created_at:t!,updated_at:t!

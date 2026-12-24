@@ -165,7 +165,7 @@
             });
 
             function deleteProduct(productId) {
-                fetch(`{{ route('admin.products.destroy', ':id') }}`.replace(':id', productId), {
+                fetch(`{{ route('admin.products.destroy', '__PRODUCT_ID__') }}`.replace('__PRODUCT_ID__', productId), {
                     method: 'DELETE',
                     headers: {
                         'X-CSRF-TOKEN': '{{ csrf_token() }}',

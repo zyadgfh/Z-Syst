@@ -6,7 +6,7 @@ use App\Helpers\TenantRules;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Sale;
-use App\Models\SaleDetail;
+use App\Models\SaleDetails;
 use App\Models\Party;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +22,8 @@ class SaleController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permission:sales-create')->only(['index','show']);
+        $this->middleware('permission:sales-read')->only(['index', 'show']);
+        $this->middleware('permission:sales-create')->only(['store']);
     }
 
     public function store(Request $request)
@@ -60,7 +61,7 @@ class SaleController extends Controller
                     'product_id' => (int) $item['product_id'],
                     'price' => (float) $item['price'],
                     'quantities' => (int) $item['quantity'],
-                    'purchase_price' => (float) (Product::find($item['product_id'])->purchase_with_tax ?? 0),
+                    'purchase_price' => (float) (Product::find($item['product_id'])?->purchase_with_tax ?? 0),
                 ]);
 
                 // Keep the denormalized products.stock counter in sync.

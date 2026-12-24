@@ -6,23 +6,17 @@ use App\Helpers\HasUploader;
 use App\Http\Controllers\Controller;
 use App\Models\Language;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class ZSystLanguageController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware('permission:languages-read')->only(['index','show']);
-    }
-
     use HasUploader;
 
     public function index(Request $request)
     {
-        $languages = Language::when($request->has('search'), function ($q) use ($request) {
-            $q->where(function ($query) use ($request) {
-                $query->where('name', 'like', '%'.$request->search.'%');
-            });
+        $languages = Language::when($request->filled('search'), function ($q) use ($request) {
+            $q->where('name', 'like', '%'.$request->search.'%');
         })
             ->latest();
 
@@ -46,22 +40,28 @@ class ZSystLanguageController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'status' => 'required',
-            'name' => 'required|string',
+        $validated = $request->validate([
+            'status' => 'required|boolean',
+            'name' => 'required|string|max:100',
+            'code' => 'nullable|string|max:10',
             'icon' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        Language::create([
-            'name' => $request->name,
-            'code' => $request->code ?? strtolower(substr($request->name,0,2)),
-            'status' => $request->status ? 1 : 0,
+        $payload = [
+            'name' => $validated['name'],
+            'status' => (bool) $validated['status'],
             'icon' => $request->hasFile('icon') ? $this->upload($request, 'icon') : null,
-        ]);
+        ];
+
+        if (Schema::hasColumn('languages', 'code')) {
+            $payload['code'] = $validated['code'] ?? strtolower(substr($validated['name'], 0, 2));
+        }
+
+        Language::create($payload);
 
         return response()->json([
-            'message' => __('Laguage created successfully'),
-            'redirect' => route('admin.languages.index'),
+            'message' => __('Language created successfully'),
+            'redirect' => route('admin.website-setting.languages.index'),
         ]);
     }
 
@@ -72,60 +72,83 @@ class ZSystLanguageController extends Controller
 
     public function update(Request $request, Language $language)
     {
-        $request->validate([
-            'status' => 'required',
-            'name' => 'required|string',
+        $validated = $request->validate([
+            'status' => 'required|boolean',
+            'name' => 'required|string|max:100',
+            'code' => 'nullable|string|max:10',
             'icon' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $language->update([
-            'name' => $request->name,
-            'code' => $request->code ?? $language->code,
-            'status' => $request->status ?? $language->status,
+        $payload = [
+            'name' => $validated['name'],
+            'status' => (bool) $validated['status'],
             'icon' => $request->hasFile('icon') ? $this->upload($request, 'icon', $language->icon) : $language->icon,
-        ]);
+        ];
+
+        if (Schema::hasColumn('languages', 'code')) {
+            $payload['code'] = $validated['code'] ?? $language->code;
+        }
+
+        $language->update($payload);
 
         return response()->json([
             'message' => __('Language updated successfully'),
-            'redirect' => route('admin.languages.index'),
+            'redirect' => route('admin.website-setting.languages.index'),
         ]);
     }
 
     public function destroy(Language $language)
     {
-        if (file_exists($language->icon)) {
-            Storage::delete($language->icon);
-        }
+        $this->deleteIconIfPresent($language->icon);
         $language->delete();
 
         return response()->json([
             'message' => __('Language deleted successfully'),
-            'redirect' => route('admin.languages.index'),
+            'redirect' => route('admin.website-setting.languages.index'),
         ]);
     }
 
     public function status(Request $request, $id)
     {
-        $language = Language::findOrFail($id);
-        $language->update(['status' => $request->status]);
+        $request->validate([
+            'status' => 'required|boolean',
+        ]);
 
-        return response()->json(['message' => 'Language ']);
+        $language = Language::findOrFail($id);
+        $language->update(['status' => (bool) $request->status]);
+
+        return response()->json(['message' => __('Language status updated successfully')]);
     }
 
     public function deleteAll(Request $request)
     {
+        $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|exists:languages,id',
+        ]);
+
         $languages = Language::whereIn('id', $request->ids)->get();
         foreach ($languages as $language) {
-            if (file_exists($language->icon)) {
-                Storage::delete($language->icon);
-            }
+            $this->deleteIconIfPresent($language->icon);
+            $language->delete();
         }
-
-        $languages->each->delete();
 
         return response()->json([
             'message' => __('Selected Language deleted successfully'),
-            'redirect' => route('admin.languages.index'),
+            'redirect' => route('admin.website-setting.languages.index'),
         ]);
+    }
+
+    private function deleteIconIfPresent(?string $icon): void
+    {
+        if (! $icon || str_starts_with($icon, 'http://') || str_starts_with($icon, 'https://')) {
+            return;
+        }
+
+        if (Storage::exists($icon)) {
+            Storage::delete($icon);
+        } elseif (Storage::disk('public')->exists($icon)) {
+            Storage::disk('public')->delete($icon);
+        }
     }
 }

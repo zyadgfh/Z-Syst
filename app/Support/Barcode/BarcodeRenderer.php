@@ -134,7 +134,7 @@ class BarcodeRenderer
             );
         }
 
-        $label = htmlspecialchars($data['digits'], ENT_QUOTES);
+        $label = htmlspecialchars($data['digits'], ENT_QUOTES | ENT_SUBSTITUTE | ENT_XML1, 'UTF-8');
         $text = '';
         if ($label !== '') {
             $text = sprintf(

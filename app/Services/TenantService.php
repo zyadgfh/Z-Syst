@@ -14,7 +14,7 @@ class TenantService
      */
     public function getCurrentTenant(): ?Business
     {
-        return app('current_tenant');
+        return app()->bound('current_tenant') ? app('current_tenant') : null;
     }
 
     /**
@@ -37,14 +37,18 @@ class TenantService
     public function isTenantAccessible(int $businessId): bool
     {
         $user = Auth::user();
-        
+
+        if ($user === null) {
+            return false;
+        }
+
         // Super admin can access all tenants
         if ($user->role === 'superadmin') {
             return true;
         }
 
         // Regular users can only access their own tenant
-        return $user->business_id === $businessId;
+        return (int) $user->business_id === $businessId;
     }
 
     /**

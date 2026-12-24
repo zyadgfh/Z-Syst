@@ -182,16 +182,10 @@ ACCEPTED_MISMATCHES = {
 }
 
 ACCEPTED_MIGRATION_ONLY = {
-    # Declared by a migration, absent from production, and written by no code
-    # path. A fresh deploy simply gains an unused nullable column.
-    'auto_order_suggestions.enabled': 'declared but unused; AutoOrderRule owns the live column',
-    'auto_order_suggestions.max_stock_level': 'declared but unused; AutoOrderRule owns the live column',
-    'auto_order_suggestions.min_stock_level': 'declared but unused; AutoOrderRule owns the live column',
-    'goods_received_notes.verified_by': 'declared but never written',
-    'prescriptions.reviewed_by': 'declared but never written',
-    'purchase_orders.approved_by': 'declared but never written',
-    'purchase_orders.rejected_by': 'declared but never written',
-    'traceability_logs.user_id': 'declared but never written',
+    # All 8 previously absent columns (auto_order_suggestions.{enabled,max_stock_level,min_stock_level},
+    # goods_received_notes.verified_by, prescriptions.reviewed_by, purchase_orders.{approved_by,rejected_by},
+    # traceability_logs.user_id) were added to live Z-Syst on 2026-12-24 via Supabase migration
+    # `sync_missing_laravel_columns_and_migration_ledger`.
 }
 
 ACCEPTED_PRODUCTION_ONLY = {
@@ -210,7 +204,6 @@ ACCEPTED_PRODUCTION_ONLY = {
     'insurance_coverages.coverage_name': 'not fillable, not queried',
     'inventory_turnover_reports.data': 'superseded by the typed report_* columns',
     'inventory_turnover_reports.report_date': 'superseded by period_start/period_end',
-    'languages.code': 'not fillable, not queried',
     'plans.billing_cycle': 'not fillable, not queried',
     'plans.currency': 'not fillable, not queried',
     'plans.slug': 'not fillable, not queried',
@@ -235,7 +228,14 @@ ACCEPTED_PRODUCTION_ONLY = {
 }
 
 FIXTURE = 'database/schema/production_column_types.txt'
-SKIP_TABLES = {'migrations'}
+# `migrations` is Laravel's own ledger; `sentinel_*` tables were created by Supabase's
+# `20261115135926_sentinel_security_posture_schema` migration on project `atvttthrqsybjjwrbiyl`.
+SKIP_TABLES = {
+    'migrations',
+    'sentinel_assets',
+    'sentinel_findings',
+    'sentinel_scans',
+}
 REPO_ONLY_TABLES = {'password_resets', 'password_reset_tokens', 'users'}
 
 

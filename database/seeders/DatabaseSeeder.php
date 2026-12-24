@@ -63,7 +63,7 @@ class DatabaseSeeder extends Seeder
             'products',
             'parties',
             'plan_subscribes',
-            'users',
+            'app_users',
             'businesses',
             'permissions',
             'roles',
@@ -71,9 +71,23 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($tables as $table) {
-            if (Schema::hasTable($table)) {
-                DB::table($table)->truncate();
+            if (! Schema::hasTable($table)) {
+                continue;
             }
+
+            // Never truncate a SQL VIEW (e.g. `users` view over `app_users` on Postgres).
+            $driver = DB::getDriverName();
+            if ($driver === 'pgsql') {
+                $isView = DB::selectOne(
+                    "SELECT 1 AS is_view FROM pg_views WHERE schemaname = current_schema() AND viewname = ?",
+                    [$table]
+                );
+                if ($isView) {
+                    continue;
+                }
+            }
+
+            DB::table($table)->truncate();
         }
     }
 }

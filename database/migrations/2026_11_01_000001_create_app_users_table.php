@@ -20,6 +20,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('app_users')) {
+            return;
+        }
+
         Schema::create('app_users', function (Blueprint $table) {
             // Mirrors auth.users.id (uuid) in Supabase — no default generator:
             // in production GoTrue supplies the id, in tests UserFactory sets it.

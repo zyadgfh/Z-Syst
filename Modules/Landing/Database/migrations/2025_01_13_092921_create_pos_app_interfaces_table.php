@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('pos_app_interfaces')) {
+            return;
+        }
+
         Schema::create('pos_app_interfaces', function (Blueprint $table) {
             $table->id();
             $table->string('image');

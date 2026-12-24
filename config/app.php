@@ -225,7 +225,7 @@ return [
         EventServiceProvider::class,
         RouteServiceProvider::class,
         PermissionServiceProvider::class,
-        // App\Providers\BladeServiceProvider::class,
+        App\Providers\BladeServiceProvider::class,
     ],
 
     /*
