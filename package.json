@@ -1,9 +1,5 @@
 {
   "private": true,
-  "scripts": {
-    "dev": "vite --config vite.config.vercel.js",
-    "build": "vite build --config vite.config.vercel.js"
-  },
   "devDependencies": {
     "supabase": "^2.119.0",
     "vite": "^7.3.8"
