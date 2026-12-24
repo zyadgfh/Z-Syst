@@ -1,0 +1,6 @@
+-- Baseline migration 20261031174559 (z_syst_fix_app_users_privilege_escalation_20261031)
+-- Status: already applied on the production Supabase project.
+-- Source: remote migration ledger (supabase_migrations.schema_migrations).
+-- Purpose: keep the local migration directory in sync with production history
+--          so the Supabase Preview drift check passes.
+-- Do not run this file: the schema change it represents is already live.
