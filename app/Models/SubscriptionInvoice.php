@@ -28,8 +28,6 @@ protected $table = 'subscription_invoices';
         'amount_paid',
         'status',
         'payment_method',
-        'stripe_invoice_id',
-        'stripe_payment_intent_id',
         'notes',
     ];
 

@@ -69,7 +69,7 @@ return new class extends Migration
             $table->string('currency', 3)->default('USD');
             $table->string('status')->default('pending'); // pending, processing, completed, failed, refunded
             $table->string('payment_method')->nullable();
-            $table->string('gateway')->nullable(); // stripe, paypal, local
+            $table->string('gateway')->nullable(); // paymob, fawry, instapay, cash
             $table->string('gateway_transaction_id')->nullable();
             $table->text('gateway_response')->nullable();
             $table->timestamp('paid_at')->nullable();
