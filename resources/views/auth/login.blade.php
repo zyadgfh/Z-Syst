@@ -16,6 +16,15 @@
                     <p class="auth-subtitle">{{ __('Welcome back, Please login to your account') }}</p>
                 </div>
 
+                @if (config('supabase.url'))
+                    <div class="d-grid mb-3">
+                        <a href="{{ route('auth.google.redirect') }}" class="btn btn-outline-dark">
+                            <i class="fab fa-google me-2"></i>{{ __('Continue with Google') }}
+                        </a>
+                    </div>
+                    <div class="text-center text-muted small mb-3">{{ __('or sign in with your email and password') }}</div>
+                @endif
+
                 <form method="POST" action="{{ route('login') }}" class="auth-form">
                     @csrf
                     
@@ -148,4 +157,3 @@
         });
     </script>
 @endpush
-
