@@ -7,7 +7,6 @@ use App\Models\Business;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class AuditLoggingTest extends TestCase
@@ -64,16 +63,13 @@ class AuditLoggingTest extends TestCase
 
     public function test_backup_action_is_logged_to_audit_log(): void
     {
-        if (! class_exists(Role::class)) {
-            $this->markTestSkipped('Spatie Role model not found');
-        }
-
-        Role::firstOrCreate(['name' => 'superadmin']);
         $business = Business::factory()->create();
+        // Authorisation is app_users.role (HasSupabaseRoles), not a spatie roles
+        // row: setting the column is exactly what the controller reads.
         $user = User::factory()->create([
             'business_id' => $business->id,
+            'role' => 'superadmin',
         ]);
-        $user->assignRole('superadmin');
 
         $this->actingAs($user, 'sanctum')
             ->postJson('/api/v1/backup')

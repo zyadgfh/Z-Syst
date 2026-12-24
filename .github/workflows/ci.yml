@@ -309,4 +309,3 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings || echo "::warning::flutter analyze reported issues — see log"
       - name: Run smoke tests
         run: flutter test
-

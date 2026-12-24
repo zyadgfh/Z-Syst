@@ -19,8 +19,6 @@ class SubscriptionRequest extends FormRequest
             'business_id' => 'required|exists:businesses,id',
             'plan_id' => 'required|exists:subscription_plans,id',
             'payment_method' => 'nullable|string|max:50',
-            'stripe_subscription_id' => 'nullable|string|max:255',
-            'stripe_customer_id' => 'nullable|string|max:255',
             'metadata' => 'nullable|array',
         ];
     }
