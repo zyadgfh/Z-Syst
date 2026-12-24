@@ -242,3 +242,27 @@ Executed through the Supabase connector (no runtime keys needed):
 | 2026-12-24 | `ci.yml` + `phpunit.yml` temporarily also trigger on PRs whose base is `fix/ci-schema-migrations`, so the PRs stacked on #39 run CI while `main` is red. Revert in its own commit after #39 merges | TEMPORARY |
 | 2026-12-24 | Docs PRs:
 | 2026-12-24 | Admin UI inventory re-checked: the 35 "missing" admin views listed in `docs/zsyst/24-...` now exist (grn, insurance ×3, stock-transfers, subscriptions, supplier-payments, tenant-payment-settings, warehouses, audit-logs) | STALE DOC CORRECTED |
+
+
+---
+
+## 11. Marketing page: now a Laravel route (2026-12-25)
+
+The landing page used to be a separate Vite build (`index.html` + `src/main.js` + `src/style.css`) deployed to Vercel from `vite.config.vercel.js`, with the security headers living in `vercel.json`. It is now part of the app:
+
+| Piece | Where it lives now |
+| --- | --- |
+| Markup + copy | `resources/views/web/landing.blade.php`, served at `/` (route name `home`) |
+| Stylesheet | `public/landing/style.css` |
+| Interactions (language switch, mobile menu) | `public/landing/landing.js` — no `innerHTML`, no inline script |
+| Fonts | `public/landing/fonts/` + `public/landing/fonts.css` (IBM Plex Sans Arabic, Inter — self-hosted) |
+| Security headers | `App\Http\Middleware\SecurityHeaders` — the landing route gets the strict vercel.json policy, the admin UI keeps the wider one |
+| Test | `tests/Feature/LandingPageTest` (200, landing copy, all six headers) |
+
+Consequences recorded here so they are not rediscovered:
+
+- `/` had no route before this; the admin layouts and the login page already linked to `route('home')`, which did not exist — those links were dead and now resolve to the landing page.
+- `SecurityHeadersTest` used to assert the app policy on `/`, which was a 404 at the time. It now asserts it on `/api/up`, because `/` ships the stricter landing policy.
+- The static site files (`index.html`, `src/main.js`, `src/style.css`, `vercel.json`, `vite.config.vercel.js`, `vercel-public/`) were removed in PR #52 and the CI frontend job asserts they stay gone. `vite` stays in `package.json` until a lockfile refresh drops it.
+- The Cloudflare Pages project `z-syst` (renamed from `z-syst-site`) still exists and still serves `z-syst-site.pages.dev`; its preview deployments are disabled. It is the only public copy until the app itself is hosted publicly.
+- Open: where the Laravel app is hosted publicly is still undecided (Render vs Cloudflare Containers). Cloudflare Containers would need uploads and backups moved to R2, logs to stdout, and a Cron Trigger for `schedule:run` before the container's ephemeral disk and lack of in-container cron stop mattering.
