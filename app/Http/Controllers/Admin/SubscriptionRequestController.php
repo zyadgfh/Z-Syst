@@ -21,6 +21,19 @@ use Illuminate\Support\Facades\DB;
  */
 class SubscriptionRequestController extends Controller
 {
+    /**
+     * Deciding a request is a superadmin action.
+     *
+     * Checked here on app_users.role rather than through the `role:` route
+     * middleware: that alias is spatie's RoleMiddleware, and this application
+     * authorises from app_users.role + config/supabase.php (AppUser does not use
+     * spatie's HasRoles), so spatie has no roles table to consult.
+     */
+    private function requireSuperadmin(): void
+    {
+        abort_unless((auth()->user()->role ?? null) === 'superadmin', 403);
+    }
+
     public function index()
     {
         return view('admin.subscription-requests.index', [
@@ -30,6 +43,8 @@ class SubscriptionRequestController extends Controller
 
     public function approve(int $id): RedirectResponse
     {
+        $this->requireSuperadmin();
+
         $subscriptionRequest = SubscriptionRequest::findOrFail($id);
 
         if ($subscriptionRequest->status !== SubscriptionRequest::STATUS_PENDING) {
@@ -86,6 +101,8 @@ class SubscriptionRequestController extends Controller
 
     public function reject(int $id): RedirectResponse
     {
+        $this->requireSuperadmin();
+
         $subscriptionRequest = SubscriptionRequest::findOrFail($id);
 
         if ($subscriptionRequest->status !== SubscriptionRequest::STATUS_PENDING) {
