@@ -16,7 +16,7 @@ class GatewayPaymentController extends Controller
         $this->middleware('permission:settings-update')->only('checkoutSubscription');
     }
 
-    /** Start an online payment for the tenant's subscription (Paymob/Fawry/InstaPay). */
+    /** Start an online payment for the tenant's subscription (Fawry/InstaPay). */
     public function checkoutSubscription(Request $request)
     {
         // `amount` is deliberately NOT a validation rule any more.
@@ -33,7 +33,7 @@ class GatewayPaymentController extends Controller
         // Clients that still post `amount` are unaffected — the field is simply
         // ignored, so nothing has to be released in lockstep with this change.
         $data = $request->validate([
-            'gateway' => 'required|in:paymob,fawry,instapay',
+            'gateway' => 'required|in:fawry,instapay',
             'subscription_id' => 'nullable|exists:subscriptions,id',
         ]);
 
