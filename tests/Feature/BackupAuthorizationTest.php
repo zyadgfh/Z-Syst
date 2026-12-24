@@ -20,6 +20,11 @@ class BackupAuthorizationTest extends TestCase
             ->assertStatus(403);
     }
 
+    /**
+     * Authorisation is the app_users.role column read through HasSupabaseRoles;
+     * a spatie Role row is not part of it, which is why this test no longer
+     * skips itself when that model is unavailable.
+     */
     public function test_superadmin_can_create_backup()
     {
         // Authorisation is app_users.role (HasSupabaseRoles); no spatie roles row
