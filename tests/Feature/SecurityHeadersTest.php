@@ -8,7 +8,12 @@ class SecurityHeadersTest extends TestCase
 {
     public function test_security_headers_are_present_on_homepage()
     {
-        $response = $this->get('/');
+        // `/` is the public landing page now and carries the stricter
+        // vercel.json policy (covered by LandingPageTest). This test guards the
+        // policy the rest of the app ships, so it asks for a normal web route.
+        $response = $this->get('/login');
+
+        $response->assertStatus(200);
 
         $response->assertHeader('X-Frame-Options', 'DENY');
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
