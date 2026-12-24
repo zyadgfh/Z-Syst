@@ -239,4 +239,6 @@ Executed through the Supabase connector (no runtime keys needed):
 | 2026-10-31 | GitHub account access | **BLOCKED** — connector unsupported |
 | 2026-12-24 | CI: 4 failing jobs on `main` traced to two migrations (sqlite `DROP VIEW` on a table; indexes on columns that exist nowhere) — fixed on branch `fix/ci-schema-migrations`, PR #39 | FIXED (PR open, all jobs green) |
 | 2026-12-24 | Auth: `password_min_length` 6 → 8 via dashboard (saved, re-read); HIBP attempted → 402 Pro-plan only, switch returned to off | DONE / BLOCKED (plan) |
+| 2026-12-24 | `ci.yml` + `phpunit.yml` temporarily also trigger on PRs whose base is `fix/ci-schema-migrations`, so the PRs stacked on #39 run CI while `main` is red. Revert in its own commit after #39 merges | TEMPORARY |
+| 2026-12-24 | Docs PRs:
 | 2026-12-24 | Admin UI inventory re-checked: the 35 "missing" admin views listed in `docs/zsyst/24-...` now exist (grn, insurance ×3, stock-transfers, subscriptions, supplier-payments, tenant-payment-settings, warehouses, audit-logs) | STALE DOC CORRECTED |
