@@ -17,6 +17,11 @@ use HasFactory;
      */
     protected $fillable = [
         'company_name',
+        // NOT NULL with a foreign key, and it was missing from this list, so
+        // every Business::create() dropped it and died on the constraint: both
+        // the admin business form and the paid-signup approval could never
+        // create a business at all.
+        'business_category_id',
         'address',
         'phone_number',
         'picture_url',
