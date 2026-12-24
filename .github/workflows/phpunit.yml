@@ -4,7 +4,9 @@ on:
   push:
     branches: [ main, master ]
   pull_request:
-    branches: [ main, master ]
+    # fix/ci-schema-migrations is TEMPORARY — same reason as ci.yml: the PRs
+    # stacked on #39 need this job to run. Remove it once #39 is merged.
+    branches: [ main, master, fix/ci-schema-migrations ]
 
 permissions:
   contents: read
