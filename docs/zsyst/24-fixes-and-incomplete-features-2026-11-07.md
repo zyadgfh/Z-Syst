@@ -31,6 +31,10 @@
 
 → هذه ميزات تعمل عبر API فقط؛ أي دخول لمسارها الويبي سيرمي 500 (view not found). **الأثر**: ميزات «خفية» كاملة بلا واجهة — إما بناء الواجهات أو إخفاء المسارات حتى جهوزها.
 
+> **تصحيح 2026-12-24:** الجرد أعلاه أصبح قديمًا. أُعيد فحص `resources/views/admin/` على `main` (a49b19a) والواجهات موجودة فعليًا:
+> `grn/` (create, edit, index, show) · `insurance/claims|companies|policies` (4 ملفات لكل واحدة) · `stock-transfers/` (create, index, show) · `subscriptions/` (create, index, show) · `supplier-payments/` (create, edit, index, show) · `tenant-payment-settings/` (create, edit, index) · `warehouse/index` و`warehouses/` (create, edit, index, show) · `audit-logs/` (index, show).
+> يعني بند «35 view مفقودة» اتقفل خلاص؛ اللي باقي فعلًا هو بنود (ب) و(ج) تحت.
+
 ### ب) سقالات تنتظر مفاتيح (كود مدموج، off افتراضيًا)
 Paymob · WhatsApp · ETA (ومعها TODO خريطة الوحدات الضريبية LTR/KGM) · النسخ السحابي · الرفع السحابي.
 
