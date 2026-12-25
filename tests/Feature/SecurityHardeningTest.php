@@ -467,7 +467,7 @@ class SecurityHardeningTest extends TestCase
      * creates storage/app/public/barcodes/{businessId} and the PDFs are saved
      * there via storage_path(), while the PNG/SVG labels went through this disk
      * and landed at <app root>/barcodes/{id} — the container's ephemeral
-     * filesystem on Render, where the mounted volume is /var/www/html/storage,
+     * filesystem in container deployments, where the mounted volume is /var/www/html/storage,
      * so each deploy discarded the images and kept the PDFs.
      *
      * The rest of the application was already written for the standard layout.

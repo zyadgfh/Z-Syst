@@ -33,7 +33,7 @@ paths = [
 regexes = [
     # phpunit.xml pins a fixed APP_KEY so the sqlite :memory: suite can boot
     # without a keygen step. It is a test-only key: production takes APP_KEY
-    # from the platform secret store (render.yaml sets sync: false), and
+    # from the server secret store / environment variables, and
     # .env.testing never references it.
     '''base64:2fl\+KtGpDvJW4P1H0X7cSv2pHJ7b1Xq8A3nR9kQwE5Y=''',
 ]

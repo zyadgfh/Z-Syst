@@ -53,9 +53,8 @@ return [
         | barcodeDirectory() creates storage/app/public/barcodes/{businessId} and
         | saves its PDFs there via storage_path(), but wrote the PNG/SVG labels
         | through this disk — so images landed at <app root>/barcodes/{id}
-        | instead. On Render that is the container's ephemeral filesystem: the
-        | mounted volume is /var/www/html/storage, so every deploy discarded the
-        | images while keeping the PDFs.
+        | instead. On a container deployment that is the container's ephemeral
+        | filesystem, so every deploy discarded the images while keeping the PDFs.
         |
         | Both now resolve to the same place, on the persistent disk. This is
         | safe without a migration because BarcodeController::image() already

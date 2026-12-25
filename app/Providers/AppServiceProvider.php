@@ -33,9 +33,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Every production URL this application generates must be https.
         //
-        // The container sits behind Render's proxy, which terminates TLS and
-        // forwards plain HTTP to nginx. Whether Laravel sees the request as
-        // secure therefore depends entirely on X-Forwarded-Proto being trusted
+        // When the container sits behind a reverse proxy that terminates TLS and
+        // forwards plain HTTP to nginx, whether Laravel sees the request as
+        // secure depends entirely on X-Forwarded-Proto being trusted
         // (see App\Http\Middleware\TrustProxies, which trusts private ranges
         // only — a client-supplied header must not be able to flip the scheme).
         // Forcing the scheme removes that dependency for generated URLs: no

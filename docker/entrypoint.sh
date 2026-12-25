@@ -2,11 +2,10 @@
 # Runs on EVERY container start, for both roles (web and cron), so it must stay
 # fast and idempotent.
 #
-# Why the caches are built here and not in deploy.sh: Render runs
-# `preDeployCommand` in a *separate* one-off container. Only the mounted disk
-# (/var/www/html/storage) survives from it. config:cache and package:discover
-# write to bootstrap/cache, which lives in the container filesystem, so building
-# them in preDeploy would produce a cache that the serving container never sees.
+# Why the caches are built here and not in deploy.sh: a pre-deploy hook runs
+# in a *separate* one-off container. config:cache and package:discover write
+# to bootstrap/cache, which lives in the container filesystem, so building them
+# in preDeploy would produce a cache that the serving container never sees.
 # Migrations, by contrast, write to the external database — those belong in
 # deploy.sh.
 set -eu
@@ -16,7 +15,7 @@ PORT="${PORT:-10000}"
 
 cd /var/www/html
 
-# Render mounts a persistent disk over /var/www/html/storage. A mount hides
+# A persistent volume may be mounted over /var/www/html/storage. A mount hides
 # whatever the image put at that path, so the skeleton Laravel needs has to be
 # recreated on every boot — a missing storage/framework/views is a hard 500 on
 # the first rendered page.
@@ -49,7 +48,7 @@ chown www-data:www-data storage/installed 2>/dev/null || true
 php artisan package:discover --ansi
 
 # Bake the real environment into bootstrap/cache/config.php. Safe here because
-# configuration comes from Render's environment variables, which stay readable
+# configuration comes from runtime environment variables, which stay readable
 # through env() (clear_env = no in docker/php-fpm-pool.conf, variables_order =
 # EGPCS in docker/php.ini). This matters: the codebase calls env() directly in
 # 451 places outside config/, including the admin system-settings view.
@@ -59,7 +58,7 @@ php artisan package:discover --ansi
 php artisan config:cache
 
 if [ "$APP_ROLE" = "web" ]; then
-    # Render assigns the port; nginx listens on whatever this instance got.
+    # The hosting environment assigns the port; nginx listens on whatever this instance got.
     # Only ${PORT} is substituted, leaving nginx's own variables alone.
     envsubst '${PORT}' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
     nginx -t
@@ -74,9 +73,9 @@ if [ "$APP_ROLE" = "web" ]; then
     php artisan storage:link
 fi
 
-# The scheduler is not a long-running process: render.yaml runs it as a cron
-# service that starts a container per tick, so hand over to the start command
-# and let the container exit when the tick finishes.
+# The scheduler is not a long-running process: cron mode runs `schedule:run`
+# per tick, so hand over to the start command and let the container exit when
+# the tick finishes.
 if [ "$APP_ROLE" = "cron" ]; then
     exec php artisan schedule:run
 fi

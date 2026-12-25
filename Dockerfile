@@ -2,10 +2,9 @@
 #
 # Production image for the Z-Syst Laravel API + Blade admin.
 #
-# One container runs nginx and php-fpm under supervisord, because Render gives a
-# service exactly one process to supervise. The same image also serves the
-# scheduler (render.yaml's cron service) by overriding the start command — see
-# docker/entrypoint.sh.
+# One container runs nginx and php-fpm under supervisord. The same image can also
+# run the Laravel scheduler (`APP_ROLE=cron`) by overriding the start command —
+# see docker/entrypoint.sh.
 #
 # Deliberate choices, so they are not "cleaned up" later:
 #   * No `php artisan config:cache` / `route:cache` here. Build time has no
@@ -101,7 +100,7 @@ RUN rm -f /etc/nginx/http.d/default.conf
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/99-z-syst.ini
 # Replaces the image's pool config: clear_env must be no or the workers never
-# see Render's environment variables. See the file header.
+# see runtime environment variables. See the file header.
 COPY docker/php-fpm-pool.conf /usr/local/etc/php-fpm.d/www.conf
 COPY docker/supervisord.conf /etc/supervisord.conf
 COPY docker/nginx.conf.template /etc/nginx/nginx.conf.template
@@ -121,7 +120,7 @@ RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/deploy.sh && \
              bootstrap/cache && \
     chown -R www-data:www-data storage bootstrap/cache
 
-# Render injects $PORT (10000 by default); nginx listens on it.
+# Configurable listening port (10000 by default); nginx listens on $PORT.
 ENV PORT=10000 \
     APP_ROLE=web
 
@@ -132,5 +131,5 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
-# Default: serve HTTP. render.yaml overrides this for the scheduler.
+# Default: serve HTTP. Set APP_ROLE=cron to run `php artisan schedule:run`.
 CMD ["supervisord", "-c", "/etc/supervisord.conf", "-n"]

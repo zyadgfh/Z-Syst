@@ -133,7 +133,7 @@ class SupplyChainHardeningTest extends TestCase
      * The Laravel-side vite bundle had no consumer in either deployment path.
      * Blade layouts load static files through asset('css/...') and
      * asset('assets/...') — no view calls @vite or vite(), nothing references
-     * /build/ — and `Dockerfile` has no node step, so the Render image never
+     * /build/ — and `Dockerfile` has no node step, so the container image never
      * contained the output even if something had pointed at it. The Vercel SPA
      * builds from the root index.html + src/ through vite.config.vercel.js,
      * which imports no Laravel plugin; src/ imports no npm package at all.
