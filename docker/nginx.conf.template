@@ -6,8 +6,8 @@
 # $query_string, $fastcgi_script_name, ...) survive untouched. Do not add other
 # ${VARS} here unless you also add them to that envsubst argument list.
 #
-# Render assigns the port (10000 by default) and routes external traffic to it,
-# so nothing here may hardcode :80.
+# The hosting environment assigns the port (10000 by default) and routes external
+# traffic to it, so nothing here may hardcode :80.
 
 user www-data;
 worker_processes auto;
@@ -30,7 +30,7 @@ http {
     server_tokens off;
     types_hash_max_size 2048;
 
-    # Container convention: logs go to stdout/stderr so Render captures them.
+    # Container convention: logs go to stdout/stderr so the host captures them.
     # storage/logs is for the application's own channels, not for nginx.
     access_log /dev/stdout;
 

@@ -220,35 +220,37 @@ the application writes exist after migrating.
 
 ---
 
-## 7. Deployment (Render + Supabase)
+## 7. Deployment (Render Permanently Removed + Supabase + Self-Hosted Docker / VPS)
 
-The Laravel app deploys from `render.yaml` — import it as a Render **Blueprint**
-(New + → Blueprint → this repository). `vercel.json` is *not* this app: it builds
-the separate Vite/Firebase SPA.
+**Render has been permanently removed from this repository** (`render.yaml` and
+all `onrender.com` references have been deleted). Backend data, Auth, Storage,
+and Edge Functions run on **Supabase (`Z-Syst`)**, and any optional Laravel
+API/Blade server is hosted via standard Docker (`Dockerfile` + `docker/`) on a
+VPS or any non-Render host. `vercel.json` builds the separate Vite/Firebase SPA.
 
-### What gets created
+### Optional Laravel server components (Docker / VPS)
 
-| Service | Type | Role |
+| Role | Mode | Responsibility |
 |---|---|---|
-| `z-syst-api` | web (Docker) | nginx + php-fpm under supervisord |
-| `z-syst-scheduler` | cron (Docker) | `php artisan schedule:run`, every minute |
+| `web` (`APP_ROLE=web`) | Docker / VPS | nginx + php-fpm under supervisord |
+| `cron` (`APP_ROLE=cron`) | host cron | `php artisan schedule:run`, every minute |
 
-Both build from the same `Dockerfile`. `APP_ROLE` decides the behaviour:
+Both roles build from the same generic `Dockerfile`. `APP_ROLE` decides the behaviour:
 `docker/entrypoint.sh` execs `schedule:run` for `cron` and supervisord for `web`.
 
-The scheduler is mandatory, not optional — `app/Console/Kernel.php` schedules ten
-commands (`expiry-alert:send`, `backup:database`, `doctor-attention:calculate`,
+The scheduler is mandatory whenever Laravel is deployed — `app/Console/Kernel.php`
+schedules ten commands (`expiry-alert:send`, `backup:database`, `doctor-attention:calculate`,
 `subscriptions:manage`, `forecast:generate`, `anomalies:scan`, `telegram:daily`,
 `patients:refill`, `eta:retry`, and a `queue:work --stop-when-empty` runner). None
-of them run without it. There is deliberately **no queue-worker service**: the
-code dispatches zero jobs today, and the scheduler already drains the queue.
+of them run without it. There is deliberately **no separate queue-worker service**:
+the code dispatches zero jobs today, and the scheduler already drains the queue.
 (The root `supervisor.conf` is a bare-metal VPS artefact for a redis worker at
 `/var/www/z-syst`; it is not this container's process manager.)
 
-### Secrets to fill in the dashboard
+### Secrets to fill in on the host
 
-Keys marked `sync: false` in `render.yaml` are prompted for and never written
-back into the repository: `APP_KEY`, `DB_PASSWORD`, `SUPABASE_ANON_KEY`,
+Keep production secrets strictly in the host's environment / secret store and
+never commit them to Git: `APP_KEY`, `DB_PASSWORD`, `SUPABASE_ANON_KEY`,
 `SUPABASE_JWT_SECRET`, the `MAIL_*` credentials, the `AWS_*` credentials,
 `HCAPTCHA_SITE_KEY`, `REDIS_PASSWORD`. Generate `APP_KEY` with
 `php artisan key:generate --show` and store the whole `base64:...` value;
@@ -259,15 +261,15 @@ back into the repository: `APP_KEY`, `DB_PASSWORD`, `SUPABASE_ANON_KEY`,
 
 ### What runs where — and why the split matters
 
-Render runs `preDeployCommand` in a **separate one-off container**. Only the
-mounted disk (`/var/www/html/storage`) survives from it. So:
+Run pre-deploy migrations in a **separate one-off step**. Only persistent volumes
+survive between one-off containers. So:
 
-- `docker/deploy.sh` (preDeploy) → `migrate --force --isolated` only. The
-  database is external, so its effects persist.
+- `docker/deploy.sh` (pre-deploy) → `migrate --force --isolated` only. The
+  database is external (Supabase Postgres), so its effects persist.
 - `docker/entrypoint.sh` (every boot) → storage skeleton, permissions,
   `package:discover`, `config:cache`, and for the web role nginx config,
   `view:cache` and `storage:link`. These write to `bootstrap/cache` and
-  `public/`, i.e. inside the container, so building them in preDeploy would
+  `public/`, i.e. inside the container, so building them in pre-deploy would
   produce caches the serving container never sees.
 
 ### Three traps that are already handled — do not "simplify" them away
@@ -285,7 +287,7 @@ mounted disk (`/var/www/html/storage`) survives from it. So:
    `docker/php-fpm-pool.conf` and `docker/php.ini` — rather than inherited from
    whatever the base image happens to ship.
 3. **`config:cache` is safe only because configuration comes from real
-   environment variables.** Render injects them, and `env()` reads `$_SERVER` /
+   environment variables.** The runtime injects them, and `env()` reads `$_SERVER` /
    `$_ENV`. If a deployment ever switches to a `.env` *file*, caching config
    would silently turn those 451 `env()` calls into `null`.
 
@@ -306,9 +308,9 @@ query is in that file's header.
 
 ### Health check
 
-`healthCheckPath: /api/up` → the closure route at the top of `routes/api.php`. It
+`GET /api/up` → the closure route at the top of `routes/api.php`. It
 intentionally does **not** touch the database: a Supabase pooler blip must not
-make Render restart the API in a loop.
+cause the host health checker to restart the API in a loop.
 
 ### Where state lives
 
@@ -350,28 +352,27 @@ The scheduler in `app/Console/Kernel.php` already runs
 `queue:work --stop-when-empty` every minute, so the database queue drains without
 a worker service.
 
-### Known trade-off: the persistent disk
+### Known trade-off: persistent storage
 
-`z-syst-api` mounts a 10 GB disk at `/var/www/html/storage`. It used to carry
-sessions, cache and queue as well; now it holds exactly two things:
+When `FILESYSTEM_DISK=local` is used, the container mounts a persistent volume at
+`/var/www/html/storage`. It holds exactly two things:
 
 - **uploads** — `FILESYSTEM_DISK=local` writes under `storage/app`, and the app
-  writes uploads in 10 places;
+  writes uploads in 10 places (enable Supabase Storage via `UPLOADS_CLOUD_ENABLED=true`
+  to store uploads in private bucket `uploads` instead);
 - **the application's own log files** (`LOG_CHANNEL=stack`; `config/logging.php`
   has no stdout/stderr channel).
 
-A Render disk is attached to a **single instance**: it pins the service to one
-replica and disables zero-downtime deploys. **Do not scale this service
-horizontally while the disk is mounted.**
+A local-disk volume is attached to a **single instance**: it pins the service to
+one replica and disables zero-downtime deploys. **Do not scale this service
+horizontally while local disk is used without Supabase Storage.**
 
 Getting rid of it needs two changes, both of which are code changes rather than
 configuration:
 
-- **No S3 adapter.** `league/flysystem-aws-s3-v3` is not in `composer.json`, so
-  `FILESYSTEM_DISK=s3` cannot work. `composer require
-  league/flysystem-aws-s3-v3` (and a bucket + credentials) must land first. After
-  that the disk can shrink to logs only, or disappear once logging is pointed at
-  stdout.
+- **Supabase Storage / S3 adapter.** `UPLOADS_CLOUD_ENABLED=true` with private
+  bucket `uploads` (or installing `league/flysystem-aws-s3-v3` for S3) moves
+  uploads off the container disk.
 - **No Redis client.** `composer.lock` has neither `predis/predis` nor the `redis`
   extension, so `CACHE_DRIVER=redis` still cannot work. The Dockerfile now
   installs `ext-redis`, so the image side is ready; pointing `REDIS_HOST` at a
@@ -441,11 +442,11 @@ removed in the same commit, which is what makes the removal visible in review.
 | Setup/update wizard gone, not just blocked | package removed from `composer.json`/`composer.lock`; published files deleted; `BlockInstallerRoutes` (global stack) + `docker/nginx.conf.template` + `touch storage/installed` kept as depth | `SupplyChainHardeningTest::test_the_setup_wizard_package_is_not_a_dependency`, `::test_no_published_installer_files_remain_in_the_repository`, `::test_the_route_table_contains_no_wizard_prefixes`; `SecurityHardeningTest::test_setup_wizard_routes_are_unreachable` |
 | Trusted proxies = private ranges only | `app/Http/Middleware/TrustProxies.php`, override with `TRUSTED_PROXIES` | `SecurityHardeningTest::test_trusted_proxies_*` |
 | Guest auth endpoints are rate limited | `app/Providers/RouteServiceProvider.php` (`auth-guest`, `auth-reset`) attached in `routes/auth.php`; `/login` limits itself in `LoginRequest` | `SecurityHardeningTest::test_the_guest_auth_endpoints_carry_a_throttle`, `::test_the_password_reset_request_endpoint_actually_limits` |
-| Generated URLs are https in production | `app/Providers/AppServiceProvider.php` (`URL::forceScheme`) | manual: `route()` output on Render |
+| Generated URLs are https in production | `app/Providers/AppServiceProvider.php` (`URL::forceScheme`) | manual: `route()` output in production |
 | Payment price computed server-side | `app/Http/Controllers/Admin/GatewayPaymentController.php` (client `amount` ignored, read from `subscription_plans.price`) | `SecurityHardeningTest::test_gateway_allowlist_is_closed` covers the gateway half |
 | Gateway callback hardening | `routes/web.php` (`where` + `throttle:60,1`), `GatewayWebhookController` (allowlist), `PaymentGatewayService::mode()` (unknown ⇒ `disabled`) | `SecurityHardeningTest::test_callback_for_unknown_gateway_is_not_found` |
 | A valid signature cannot buy an entitlement it does not cover | `PaymentGatewayService::handleCallback()` — reference must match and is never overwritten; no gateway is outcome-bound (`OUTCOME_BOUND_GATEWAYS` is empty), so every live callback stays `pending`; `success` defaults to false | `OperationsTest::test_replaying_a_declined_fawry_callback_with_success_true_grants_nothing`, `OperationsTest::test_paymob_is_no_longer_a_supported_gateway`, `SecurityHardeningTest::test_only_outcome_bound_gateways_are_trusted_with_the_result` |
-| Payments are manual-only, and one switch says so | `config/payments.php` → `PAYMENTS_AUTOMATIC_ENABLED` (default false, declared on both Render services). Every automatic entry point refuses: the checkout list, the checkout form, the admin checkout endpoint, `initiate()`, and the public callback (404) | `ManualPaymentsTest` — 10 tests; `OperationsTest` flips the switch on in `setUp()` to test the machinery itself |
+| Payments are manual-only, and one switch says so | `config/payments.php` → `PAYMENTS_AUTOMATIC_ENABLED` (default false, declared in `.env.production.example`). Every automatic entry point refuses: the checkout list, the checkout form, the admin checkout endpoint, `initiate()`, and the public callback (404) | `ManualPaymentsTest` — 10 tests; `OperationsTest` flips the switch on in `setUp()` to test the machinery itself |
 | Only the platform can approve a payment request | `routes/admin.php` — `role:superadmin` on `subscription-reports.{paid,reject}` and `manual-payments.{paid,reject}`. `PlanSubscribe` is `TenantScoped`, so without the gate a shop-owner's visible row is the one they submitted | `ManualPaymentsTest::test_a_tenant_owner_cannot_approve_their_own_payment_request`, `::test_a_tenant_owner_cannot_reject_requests_either`, `::test_a_superadmin_approval_activates_the_subscription_and_records_which_request_paid` |
 | An approved subscription records which request paid for it | `app/Models/Business.php` — `plan_subscribe_id` added to `$fillable`; it was dropped silently at all five write sites | `ManualPaymentsTest::test_a_superadmin_approval_activates_the_subscription_and_records_which_request_paid` |
 | Seeding gateways cannot switch on six providers | `database/seeders/GatewaySeeder.php` — `updateOrCreate()` keyed on name (was `insert()`, duplicating every row per run), automatic rows follow the switch, `Manual` always enabled | `ManualPaymentsTest::test_the_seeder_is_idempotent_and_leaves_automatic_methods_off` |
@@ -612,8 +613,8 @@ Everything above describes machinery that is **switched off**. Payments are
 manual: the customer submits a request with a receipt, and a platform superadmin
 approves or rejects it. One switch controls it —
 `config/payments.php` → `PAYMENTS_AUTOMATIC_ENABLED`, default **false** — and it
-is declared explicitly as `false` on both Render services rather than left
-implicit, so turning it back on is a visible change to `render.yaml`.
+is kept explicitly `false` in `.env.production.example` rather than left
+implicit, so turning it back on is a visible configuration change.
 
 One switch rather than per-gateway flags, because there are **two** payment
 systems here and a flag on one leaves the other open:
@@ -727,7 +728,7 @@ shared one bucket (one attacker could lock out the whole platform) and
 letting clients forge `X-Forwarded-For`. Private ranges only is the setting that
 does both.
 
-If Render's router ever connects from a public range, set `TRUSTED_PROXIES`
+If a reverse proxy ever connects from a public range, set `TRUSTED_PROXIES`
 (comma separated, `REMOTE_ADDR` means "trust the peer") rather than widening the
 default in code.
 
@@ -779,8 +780,8 @@ here is a value; names only, because this file is in a public repository.
 
 | What | Where it was | Where to revoke / rotate |
 |------|--------------|--------------------------|
-| Laravel `APP_KEY` (`base64:` + 44 chars — a real key, 2 versions) | `.env` (Jul–Aug 2026, commits `90b942be`…`a7eca878`) | Render → `z-syst-api` → Environment → `APP_KEY`: set a fresh `php artisan key:generate` value. Rotating invalidates all sessions/cookies and anything encrypted with `Crypt` — re-issue Sanctum tokens afterwards. |
-| SMTP credentials (`MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_HOST`) | `.env` | The mail provider's dashboard (API key / app password), then update `MAIL_*` on Render. |
+| Laravel `APP_KEY` (`base64:` + 44 chars — a real key, 2 versions) | `.env` (Jul–Aug 2026, commits `90b942be`…`a7eca878`) | Server `.env` / secret store: set a fresh `php artisan key:generate` value. Rotating invalidates all sessions/cookies and anything encrypted with `Crypt` — re-issue Sanctum tokens afterwards. |
+| SMTP credentials (`MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_HOST`) | `.env` | The mail provider's dashboard (API key / app password), then update `MAIL_*` on the server / Supabase Auth SMTP settings. |
 | Pusher `PUSHER_APP_ID` / `PUSHER_APP_SECRET` | `.env`, `.env.production` | Pusher → App → App keys → reset secret. Verify first whether these were placeholders. |
 | Google **service-account private key** (full JSON with a PEM block) | `Super-Admin/public/uploads/service-account-credentials.json`, project id `pospro-7a386` | Google Cloud Console → project `pospro-7a386` → IAM & Admin → Service Accounts → Keys → delete the key. If that project is not yours, it shipped inside the purchased POS Pro template — in that case the only action is to keep it out of this repository. |
 | Firebase iOS config (`API_KEY`, `CLIENT_ID`, `DATABASE_URL`, project `salespro-saas-4a6d5`) | `third_party/pospro-app-codecanyon-Codecanyon_6.1/ios/Runner/GoogleService-Info.plist` | Firebase console → project settings → API keys → restrict by bundle id / HTTP referrer. These are client identifiers, not secrets, so restriction (not rotation) is the fix. |
@@ -896,7 +897,7 @@ consumer in *either* deployment path, and that was verified rather than assumed:
 
 | Path | How assets actually load |
 |---|---|
-| Render / `Dockerfile` (Blade UI) | `asset('css/…')` and `asset('assets/…')` → static files already tracked under `public/css/` and `public/assets/`. No view calls `@vite` or `vite()`; nothing references `/build/`. The image has **no node step**, so it never contained the bundle. |
+| Docker / `Dockerfile` (Blade UI) | `asset('css/…')` and `asset('assets/…')` → static files already tracked under `public/css/` and `public/assets/`. No view calls `@vite` or `vite()`; nothing references `/build/`. The image has **no node step**, so it never contained the bundle. |
 | Vercel (SPA) | root `index.html` + `src/` through `vite.config.vercel.js`, which imports no Laravel plugin. `src/` imports **no npm package at all** — only relative modules. |
 
 So `vite.config.js`, `resources/js/` (`app.js`, `bootstrap.js`, `firebase.js`),
@@ -1019,8 +1020,8 @@ the API:
    `APP_KEY`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`,
    `MAIL_PASSWORD`, `REDIS_PASSWORD`, `PUSHER_APP_SECRET`, the `TELESCOPE_*`
    set, and the Supabase `POSTGRES_*` set. Every one of them is live exposure to
-   anyone with access to this Vercel project, for zero functionality — the
-   backend runs on Render (`z-syst-api`), which has its own copy. Remove them and
+   anyone with access to this Vercel project, for zero functionality — any
+   Laravel backend host keeps its own copy. Remove them and
    keep only what the SPA actually needs, which today is nothing beyond the
    `VITE_*` keys. **This is deliberately not done from here:** deletion is not
    reversible without re-entering each value by hand, and that is a decision to

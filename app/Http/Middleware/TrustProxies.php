@@ -10,8 +10,8 @@ use Illuminate\Http\Request;
  *
  * Why not `'*'`
  * -------------
- * The deployment is Render → nginx → php-fpm, so the socket peer is always the
- * platform's router and never the real client. Two consequences:
+ * In a reverse-proxy deployment (load balancer / nginx → php-fpm), the socket peer
+ * is the proxy and never the real client. Two consequences:
  *
  *   • Trusting nothing (the previous `protected $proxies;` = null) means
  *     `$request->ip()` is the proxy's address for every visitor, so

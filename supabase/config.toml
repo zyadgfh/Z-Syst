@@ -183,7 +183,9 @@ enable_manual_linking = false
 # Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
 minimum_password_length = 8
 # Reject known leaked passwords via HaveIBeenPwned (HIBP).
-password_hibp_enabled = true
+# Note: On live Supabase project Z-Syst (Free plan), HIBP is a Pro-plan-only feature
+# (confirmed by Supabase on 2026-12-24); keep false on Free tier unless upgraded to Pro.
+password_hibp_enabled = false
 # Passwords that do not meet the following requirements will be rejected as weak. Supported values
 # are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
 password_requirements = ""

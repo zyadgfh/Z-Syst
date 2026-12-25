@@ -2,12 +2,12 @@
 
 هذا المشروع يتحقق من Access Token الصادر من Supabase عبر middleware باسم `supabase.jwt`.
 
-## متغيرات Render
+## متغيرات بيئة خادم Laravel
 
-ضع القيم التالية في بيئة خدمة Laravel على Render، ولا تضع `SUPABASE_SERVICE_ROLE_KEY` في Vercel:
+ضع القيم التالية في بيئة خادم Laravel المستضيف للـ API، ولا تضع `SUPABASE_SERVICE_ROLE_KEY` في الواجهة الأمامية (Vercel):
 
 ```env
-APP_URL=https://z-syst-api.onrender.com
+APP_URL=https://app.z-syst.com
 CORS_ALLOWED_ORIGINS=https://app.z-syst.com
 CORS_ALLOWED_ORIGINS_PATTERNS=
 CORS_SUPPORTS_CREDENTIALS=false
@@ -21,7 +21,7 @@ SUPABASE_JWT_AUDIENCE=authenticated
 SUPABASE_JWT_LEEWAY=10
 ```
 
-`SUPABASE_JWT_SECRET` هو JWT Secret من إعدادات Supabase، وليس `anon key` ولا `service role key`. يحتفظ Render به كسر، ولا يعاد استخدامه في الواجهة الأمامية.
+`SUPABASE_JWT_SECRET` هو JWT Secret من إعدادات Supabase، وليس `anon key` ولا `service role key`. يُحفظ كسر على الخادم فقط، ولا يُعاد استخدامه في الواجهة الأمامية.
 
 ## حماية مسار
 

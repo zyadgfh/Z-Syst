@@ -65,7 +65,7 @@ supabase
 docker-compose.valkey.yml
 supervisor.conf
 
-# --- env files: configuration comes from Render's environment, never the image
+# --- env files: configuration comes from runtime environment, never the image
 .env
 .env.*
 !.env.production.example

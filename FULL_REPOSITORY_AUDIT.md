@@ -486,3 +486,14 @@
 - **تهيئة Gmail SMTP في المستودع**: تحديث `config/mail.php` (الافتراضي `smtp.gmail.com`) ومواءمة `.env.example` و `.env.production.example` و `supabase/config.toml` (بنية `[auth.email.smtp]` لـ Gmail وتفعيل `password_hibp_enabled = true` محليًا).
 - **أتمتة المهام المحجوبة شبكيًا في سكربت واحد جاهز للتنفيذ على جهازك**: إنشاء السكربت التنفيذي `supabase/apply-auth-hardening.sh` (تم التحقق منه عبر `bash -n`) لتنفيذ تفعيل HIBP ورفع `password_min_length=8` وGmail SMTP وتنزيل مصدر `z-syst-api` في أمر واحد من أي جهاز متصل بـ `api.supabase.com`.
 - **التحقق الحي من `storage.objects`**: تأكيد وجود السياسات الأربع المعزولة للمستأجرين على `uploads` وخلو `backups` من أي وصول عميل (service-role فقط).
+
+### 10.4 متابعة حية لمشروع `Z-Syst` (`atvttthrqsybjjwrbiyl`) — 2026-12-24
+- **تأكيد الإعدادات الحيّة على `Z-Syst`**: تفعيل Gmail SMTP (`smtp.gmail.com:587`، `rate_limit_email_sent = 30`) ورفع `password_min_length` إلى `8` وإنشاء المستخدم الأول في `auth.users` (`38e5cdcc-d28e-4487-a7e1-e37cf006943c`، `zyadgamal796@gmail.com`).
+- **تفعيل HIBP (`password_hibp_enabled`)**: مؤكَّد من Supabase نفسها أن الميزة مقتصرة على **Pro Plan** فقط ومرفوضة على الخطة المجانية الحالية لمشروع `Z-Syst` (تم تحديث التعليق في `supabase/config.toml` بعدم طلب تفعيله مجددًا ما لم تتم الترقية إلى Pro).
+- **إنشاء حساب `superadmin` فقط (بطلب المستخدم)**: إدراج المستخدم `38e5cdcc-d28e-4487-a7e1-e37cf006943c` في `public.app_users` بدور `superadmin` وحالة `active` ولغة `ar` و `business_id = NULL` وبدون حفظ كلمة مرور (`password = NULL`) ودون إنشاء أي سجل في `businesses` (`businesses = 0`). اجتاز فحص `zsyst_qa.rls_audit()` (الفحوصات `4/5/6/7` ناجحة بالكامل).
+
+### 10.5 Permanent Removal of Render (`render.yaml` and `onrender.com`)
+
+- **Deleted `render.yaml`** completely from the repository root (removing the Render Blueprint, `z-syst-api` web service, `z-syst-scheduler` cron service, Render persistent disk configuration, and `https://z-syst-api.onrender.com`).
+- **Purged every `onrender.com` URL and Render-specific reference** across `.env.production.example`, `docs/supabase-jwt-cors.md`, `RUNBOOK.md` (§7 updated to document permanent Render removal + Supabase + generic Docker/VPS), `Dockerfile`, `docker/deploy.sh`, `docker/entrypoint.sh`, `docker/nginx.conf.template`, `docker/php-fpm-pool.conf`, `docker/php.ini`, `docker/supervisord.conf`, `.dockerignore`, `.gitleaks.toml`, `routes/api.php`, `app/Http/Middleware/TrustProxies.php`, `app/Providers/AppServiceProvider.php`, and `config/filesystems.php`.
+- **Verified zero Render / `onrender.com` references remain** across tracked source/config/docs, zero Flutter files touched, and no tests or CI workflows broken.

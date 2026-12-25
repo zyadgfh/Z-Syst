@@ -1,7 +1,6 @@
 #!/bin/sh
-# One-shot deploy work, run by render.yaml's preDeployCommand in a separate
-# container BEFORE the new release takes traffic. If any step fails, Render
-# aborts the deploy and the previous release keeps serving.
+# One-shot deploy/migration work, run before a new release takes traffic.
+# If any step fails, abort the deploy and keep the previous release serving.
 #
 # Only put work here whose effects live OUTSIDE this container — i.e. the
 # external database. Anything written to bootstrap/cache or public/ happens in
@@ -18,7 +17,7 @@ php artisan --version
 # encrypted casts, so every authenticated request fails in a confusing way.
 # Fail the deploy instead of shipping that.
 if [ -z "${APP_KEY:-}" ]; then
-    echo "FATAL: APP_KEY is empty. Set it on the Render service:" >&2
+    echo "FATAL: APP_KEY is empty. Set it in the server environment:" >&2
     echo "       php artisan key:generate --show   (store the base64: value)" >&2
     exit 1
 fi
@@ -31,8 +30,8 @@ echo "== deploy: migrations =="
 # --isolated takes a cache lock so two instances cannot migrate concurrently.
 # With CACHE_DRIVER=database that lock is a row in public.cache_locks — i.e.
 # genuinely shared across every instance and every container, not per-filesystem
-# as it would be with CACHE_DRIVER=file. This is why the driver choice in
-# render.yaml matters for deploy safety, not only for runtime.
+# as it would be with CACHE_DRIVER=file. This is why choosing CACHE_DRIVER=database
+# matters for deploy safety, not only for runtime.
 php artisan migrate --force --isolated
 
 echo "== deploy: ready =="
