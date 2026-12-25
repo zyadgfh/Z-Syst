@@ -46,7 +46,7 @@
 **Domain coverage (88 tables):** sales/POS (`sales`, `sale_items`, `sale_details`, `sale_returns`, `cash_registers`, `cash_register_transactions`, `coupons`, `loyalty_*`) · purchasing (`purchases`, `purchase_items`, `purchase_orders`, `goods_received_notes`, `grn_items`, `supplier_invoices`, `supplier_payments`) · inventory (`stocks`, `warehouse_stocks`, `warehouse_stock_batches`, `batch_lots`, `stock_movements`, `stock_transfers`, `stock_takes`, `stock_audits`, `fefo_*`) · pharma-specific (`batch_lots`, `controlled_substances_log`, `recall_events`, `traceability_logs`, `drug_interactions`, `prescriptions`, `prescription_refills`, `insurance_*`, `doctor_attention_*`) · finance (`financial_transactions`, `financial_audit_logs`, `expenses`, `incomes`, `payment_schedules`, `aging_reports`, `budget_*`) · SaaS billing (`subscription_plans`, `subscriptions`, `subscription_invoices`, `subscription_payments`, `subscription_logs`, `usage_records`, `coupons`, `coupon_redemptions`).
 
 **Auth (after this session):** `site_url = https://app.z-syst.com`, allow-list = `app.z-syst.com`, `*.z-syst.com`, `*.vercel.app`, `localhost:3000`; email+password only; email confirmation required (`mailer_autoconfirm = false`); no OAuth providers; anonymous sign-ins disabled; refresh-token rotation on.
-**Not yet configurable through the connector (dashboard/SQL only):** `password_min_length` (still 6), leaked-password protection `hibp` (off), CAPTCHA (off).
+**Not yet configurable through the connector (dashboard/SQL only):** `password_min_length` is **8** (raised 2026-12-24 via the dashboard, saved and re-read); leaked-password protection `hibp` is **off and cannot be enabled on the Free plan** — Supabase returns `402 entitlement_required` ("available on Pro Plans and up"); CAPTCHA protection is **ON** since 2026-12-25 (provider hCaptcha, secret in the Instinct vault as "Z-Syst hCaptcha SECRET KEY", public site key `8aa8c008-619c-4396-9434-1ee67bc88296`); the app-side env is still unset because nothing is deployed.
 
 **Storage:** 0 buckets — nothing stored, no upload path exists yet.
 **Realtime:** 0 tables in the `supabase_realtime` publication — needs enabling if the POS wants live updates.
@@ -61,7 +61,7 @@
 | S1 | 🔴 High | `warehouse_stock_batches_tenant_policy` was `FOR ALL TO public` (includes `anon`) + anon held full table grants | ✅ **FIXED** — policy scoped to `authenticated`, anon grants revoked (migration `z_syst_restrict_anon_access_20261031`) |
 | S2 | 🟠 Medium | `anon` held blanket grants (incl. `TRUNCATE`) on `financial_transactions` | ✅ **FIXED** in same migration — `anon_grants_left = 0` verified |
 | S3 | 🟠 Medium | Auth `site_url` pointed at `http://localhost:3000` with empty redirect allow-list | ✅ **FIXED** |
-| S4 | 🟡 Low | `password_min_length = 6`, HIBP off | RECOMMENDED (dashboard only) |
+| S4 | 🟡 Low | `password_min_length = 8` (raised 2026-12-24), HIBP off | PARTLY DONE — HIBP needs a Pro plan (402 `entitlement_required`) |
 | S5 | 🟡 Low | No realtime tables published, no storage buckets | RECOMMENDED (feature gap, not a vuln) |
 | S6 | 🟠 Medium | `jobscope-research` → `research-control` edge function has **`verify_jwt = false`** (publicly callable) | REQUIRES APPROVAL (different project; unknown contract) |
 | S7 | 🔴 Critical | Laravel app: unauthenticated `GET /update` runs `migrate`/`seed` (`routes/web.php:53-68`) | OPEN |
@@ -99,7 +99,7 @@ Owner chose **Path B** («B اولا»). Delivered in `zs-repo` (see `zsyst-fix/
 - **RBAC shim**: `app/Models/Concerns/HasSupabaseRoles.php` maps `app_users.role` → `config/supabase.php` permissions; 87 Blade `@can(...)` call sites resolved via `Gate::before`.
 - **Security**: `GET /update` route DELETED · `CheckToken` middleware + import removed · backup→`pg_dump` · queue default `pgsql`.
 
-**Known gaps:** `app_users` has no email (email lives in `auth.users`); 10+ legacy `App\Models\User` references unresolved (original models absent from this copy); runtime connection untested — blocked on `SUPABASE_ANON_KEY` / `SUPABASE_DB_PASSWORD` (connector returns secrets hashed only).
+**Known gaps:** `app_users` has no email (email lives in `auth.users`); `App\Models\User` **exists** (`app/Models/User.php`, verified 2026-12-24) and is still referenced by legacy code paths; runtime connection untested — blocked on `SUPABASE_ANON_KEY` / `SUPABASE_DB_PASSWORD` (connector returns secrets hashed only).
 
 ## 5c. Tenant isolation: the audit that found a real hole (2026-10-31)
 
@@ -121,8 +121,8 @@ Full write-up: `zsyst-fix/09-rls-audit-qa.md` · runnable harness: `zs-repo/tool
 - Audit function now at 7 checks (all ✅), incl. `4_every_insert_policy_scopes_business_id` and `6_app_users_self_edit_is_guarded` (`z_syst_rls_audit_per_policy_scope_20261031`, `..._final_shape_...`).
 - **Test data fully removed** (0 app_users / 0 businesses / 0 products / 0 auth.users, 6 plans); `mailer_autoconfirm` temporarily `true` for the test, then restored to `false`.
 - **Hardening applied:** `disable_signup=true` (verified: signup -> `422 signup_disabled`; admin/dashboard user creation still works). See `zsyst-fix/12-security-decisions-applied.md`.
-- **CAPTCHA client side ready:** `SupabaseAuthClient::signInWithPassword()` accepts `captcha_token`; `LoginRequest` requires and forwards it only when `SUPABASE_CAPTCHA_ENABLED=true`; login view renders the hCaptcha widget with single-use-token reset. Secret verified via `api.hcaptcha.com/siteverify` (`invalid-input-response`, not `invalid-input-secret`). **Blocked on:** public hCaptcha site key + enabling it in the dashboard (see `zsyst-fix/13-hcaptcha-wiring.md` for the mandatory rollout order - client first, dashboard second, or every login breaks).
-- **Still owner-side:** `password_min_length` (currently 6) and CAPTCHA are **not exposed by the connector** - allowed keys are only `disable_signup`, `external_email_enabled`, `external_phone_enabled`, `jwt_exp`, `mailer_autoconfirm`, `security_refresh_token_reuse_interval`, `security_refresh_token_rotation_enabled`, `site_url`, `sms_autoconfirm`, `uri_allow_list`. Both need the dashboard or an `sbp_` personal access token. `research-control`/`jobscope-probe` **do not exist** (404); the only deployed function is `z-syst-api` with `verify_jwt=true`.
+- **CAPTCHA is ON (2026-12-25):** the hCaptcha account secret was rotated and stored in the Instinct vault ("Z-Syst hCaptcha SECRET KEY"), and *Authentication -> Attack Protection -> Enable Captcha protection* is enabled with the hCaptcha provider. `SupabaseAuthClient` sends the token as `{"gotrue_meta_security":{"captcha_token":...}}` on `/token` and `/recover` (GoTrue ignores a top-level `captcha_token`); `LoginRequest` and `PasswordResetLinkController` require it while `SUPABASE_CAPTCHA_ENABLED=true`; both auth views render the widget. Verified live against the project: top-level token -> `no captcha_token found`, nested token -> `invalid-input-response`, hCaptcha's published test token -> reaches the credential check. **Deploy requirement:** set `SUPABASE_CAPTCHA_ENABLED=true` and `HCAPTCHA_SITE_KEY` or every login fails with the CAPTCHA error.
+- **Still owner-side:** CAPTCHA and `hibp` are **not exposed by the connector** (`password_min_length` was raised to 8 in the dashboard on 2026-12-24; `hibp` is Pro-plan only and returns 402) - allowed keys are only `disable_signup`, `external_email_enabled`, `external_phone_enabled`, `jwt_exp`, `mailer_autoconfirm`, `security_refresh_token_reuse_interval`, `security_refresh_token_rotation_enabled`, `site_url`, `sms_autoconfirm`, `uri_allow_list`. Both need the dashboard or an `sbp_` personal access token. `research-control`/`jobscope-probe` **do not exist** (404); the only deployed function is `z-syst-api` with `verify_jwt=true`.
 - **Warning:** `update_auth_config` resets unspecified Auth fields to defaults (it nulled `security_captcha_provider`, `sms_provider`, `rate_limit_email_sent`). Re-read the full config after every call.
 
 ## 5d. CI pipeline restored + live RLS audit 7/7 (2026-11-01)
@@ -160,8 +160,8 @@ phpunit.xml is PHPUnit 11-valid, sqlite connection exists. The real causes were 
   policies, all INSERT policies scoped to business_id, self-edit guard trigger present, 84/84
   tenant tables scoped.
 - Auth config re-verified: `disable_signup=true`, `site_url=app.z-syst.com`, refresh-token
-  rotation on, jwt_exp 3600. Still dashboard-only: `password_min_length=6`, HIBP off,
-  CAPTCHA off (client wiring ready, needs public site key).
+  rotation on, jwt_exp 3600. `password_min_length=8` since 2026-12-24. Still open: HIBP
+  (Pro plan only, 402 `entitlement_required`), CAPTCHA is on since 2026-12-25 (hCaptcha, secret in the Instinct vault, verified end to end).
 - Edge function `z-syst-api`: verify_jwt=true (only deployed function).
 - Vercel `z-syst-site`: production READY/PROMOTED, SSO-protected — no changes required.
 
@@ -197,7 +197,7 @@ Executed through the Supabase connector (no runtime keys needed):
 
 **P2 — Verification**
 7. ✅ Tenant isolation proven at runtime 2026-10-31 (`zsyst_qa.rls_audit()` + impersonation tests — see §5c). pgTAP itself still unused; the SQL harness in `tools/rls-audit.sql` is the checking mechanism until pgTAP tests exist.
-8. Enable password hardening + CAPTCHA in the dashboard.
+8. ✅ Password hardening + CAPTCHA enabled in the dashboard (CAPTCHA 2026-12-25).
 
 **P3 — Product**
 9. XPay checkout → `subscription_payments` → webhook → activate `subscriptions`.
@@ -237,3 +237,33 @@ Executed through the Supabase connector (no runtime keys needed):
 | 2026-10-31 | Vercel: `z-syst-site` deployed (6 Arabic pages) | COMPLETED (SSO-protected) |
 | 2026-10-31 | Vercel: diagnosed `zyad` `NEXT_NO_VERSION` build error | COMPLETED (diagnosis; repo fix blocked) |
 | 2026-10-31 | GitHub account access | **BLOCKED** — connector unsupported |
+| 2026-12-24 | CI: 4 failing jobs on `main` traced to two migrations (sqlite `DROP VIEW` on a table; indexes on columns that exist nowhere) — fixed on branch `fix/ci-schema-migrations`, PR #39 | FIXED (PR open, all jobs green) |
+| 2026-12-24 | Auth: `password_min_length` 6 → 8 via dashboard (saved, re-read); HIBP attempted → 402 Pro-plan only, switch returned to off | DONE / BLOCKED (plan) |
+| 2026-12-24 | `ci.yml` + `phpunit.yml` temporarily also trigger on PRs whose base is `fix/ci-schema-migrations`, so the PRs stacked on #39 run CI while `main` is red. Revert in its own commit after #39 merges | TEMPORARY |
+| 2026-12-24 | Docs PRs:
+| 2026-12-24 | Admin UI inventory re-checked: the 35 "missing" admin views listed in `docs/zsyst/24-...` now exist (grn, insurance ×3, stock-transfers, subscriptions, supplier-payments, tenant-payment-settings, warehouses, audit-logs) | STALE DOC CORRECTED |
+| 2026-12-25 | CAPTCHA finished end to end: hCaptcha secret rotated and vaulted, Captcha protection enabled in Supabase, token shape fixed to `gotrue_meta_security.captcha_token` and the forgot-password form wired (`/recover` is captcha-protected too) - PR #53; live verification: top-level token refused, nested token refused by hCaptcha, test-secret token reached the credential check | COMPLETED |
+
+
+---
+
+## 11. Marketing page: now a Laravel route (2026-12-25)
+
+The landing page used to be a separate Vite build (`index.html` + `src/main.js` + `src/style.css`) deployed to Vercel from `vite.config.vercel.js`, with the security headers living in `vercel.json`. It is now part of the app:
+
+| Piece | Where it lives now |
+| --- | --- |
+| Markup + copy | `resources/views/web/landing.blade.php`, served at `/` (route name `home`) |
+| Stylesheet | `public/landing/style.css` |
+| Interactions (language switch, mobile menu) | `public/landing/landing.js` — no `innerHTML`, no inline script |
+| Fonts | `public/landing/fonts/` + `public/landing/fonts.css` (IBM Plex Sans Arabic, Inter — self-hosted) |
+| Security headers | `App\Http\Middleware\SecurityHeaders` — the landing route gets the strict vercel.json policy, the admin UI keeps the wider one |
+| Test | `tests/Feature/LandingPageTest` (200, landing copy, all six headers) |
+
+Consequences recorded here so they are not rediscovered:
+
+- `/` had no route before this; the admin layouts and the login page already linked to `route('home')`, which did not exist — those links were dead and now resolve to the landing page.
+- `SecurityHeadersTest` used to assert the app policy on `/`, which was a 404 at the time. It now asserts it on `/api/up`, because `/` ships the stricter landing policy.
+- The static site files (`index.html`, `src/main.js`, `src/style.css`, `vercel.json`, `vite.config.vercel.js`, `vercel-public/`) were removed in PR #52 and the CI frontend job asserts they stay gone. `vite` stays in `package.json` until a lockfile refresh drops it.
+- The Cloudflare Pages project `z-syst` (renamed from `z-syst-site`) still exists and still serves `z-syst-site.pages.dev`; its preview deployments are disabled. It is the only public copy until the app itself is hosted publicly.
+- Open: where the Laravel app is hosted publicly is still undecided (Cloudflare Containers or a self-hosted Docker/VPS host; Render was permanently removed). Cloudflare Containers would need uploads and backups moved to R2, logs to stdout, and a Cron Trigger for `schedule:run` before the container's ephemeral disk and lack of in-container cron stop mattering.

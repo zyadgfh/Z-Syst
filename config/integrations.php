@@ -13,22 +13,6 @@ return [
 
     'http_timeout' => env('INTEGRATIONS_HTTP_TIMEOUT', 15),
 
-    'paymob' => [
-        'enabled' => env('PAYMOB_ENABLED', false),
-        'base_url' => env('PAYMOB_BASE_URL', 'https://accept.paymob.com/api'),
-        'api_key' => env('PAYMOB_API_KEY'),
-        'integration_id' => env('PAYMOB_INTEGRATION_ID'),
-        'iframe_id' => env('PAYMOB_IFRAME_ID'),
-        'hmac_secret' => env('PAYMOB_HMAC_SECRET'),
-        'currency' => env('PAYMOB_CURRENCY', 'EGP'),
-        'hmac_keys' => [
-            'amount_cents', 'created_at', 'currency', 'error_occured', 'has_parent_transaction',
-            'id', 'integration_id', 'is_3d_secure', 'is_auth', 'is_capture', 'is_refunded',
-            'is_standalone_payment', 'is_voided', 'order.id', 'owner', 'pending',
-            'source_data.pan', 'source_data.sub_type', 'source_data.type', 'success',
-        ],
-    ],
-
     'whatsapp' => [
         'enabled' => env('WHATSAPP_ENABLED', false),
         'version' => env('WHATSAPP_VERSION', 'v21.0'),

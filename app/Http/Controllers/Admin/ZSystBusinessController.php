@@ -105,16 +105,29 @@ class ZSystBusinessController extends Controller
                 'user_id' => $user->id,
             ]);
 
-            User::create([
+            // Provision the owner's app_users row. In production the email and
+            // the password live in auth.users (GoTrue), and App\Models\User
+            // throws on either setter by design — writing them here used to make
+            // this whole endpoint fail with "Something went wrong." after the
+            // business had already been created. Only the local fallback mode
+            // stores them on the row.
+            $owner = [
+                'id' => (string) \Illuminate\Support\Str::uuid(),
                 'business_id' => $business->id,
                 'name' => $request->companyName,
-                'email' => $request->email,
                 'phone' => $request->phoneNumber,
                 'image' => $request->pictureUrl ? $this->upload($request, 'picture_url') : null,
-                'password' => Hash::make($request->password),
-                'user_id' => $user->id,
+                'role' => 'shop-owner',
+                'status' => 'active',
                 'lang' => 'en',
-            ]);
+            ];
+
+            if (config('supabase.fallback_eloquent')) {
+                $owner['email'] = $request->email;
+                $owner['password'] = Hash::make($request->password);
+            }
+
+            User::create($owner);
 
             if ($request->plan_subscribe_id) {
                 $plan = Plan::findOrFail($request->plan_subscribe_id);

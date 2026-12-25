@@ -1,0 +1,6 @@
+-- Baseline migration 20261112133904 (align_approval_templates_steps_config_with_json_declaration)
+-- Status: already applied on the production Supabase project.
+-- Source: remote migration ledger (supabase_migrations.schema_migrations).
+-- Purpose: keep the local migration directory in sync with production history
+--          so the Supabase Preview drift check passes.
+-- Do not run this file: the schema change it represents is already live.

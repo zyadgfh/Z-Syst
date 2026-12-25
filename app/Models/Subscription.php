@@ -25,8 +25,6 @@ protected $table = 'subscriptions';
         'ends_at',
         'cancelled_at',
         'payment_method',
-        'stripe_subscription_id',
-        'stripe_customer_id',
         'metadata',
     ];
 

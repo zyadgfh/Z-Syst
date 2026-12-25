@@ -11,6 +11,13 @@ class SecurityHeaders
     {
         $response = $next($request);
 
+        // The public landing page can live with a much stricter policy than the
+        // admin UI (no inline script, no third-party origin), so it keeps the
+        // exact headers the static marketing site used to ship from vercel.json.
+        if ($request->routeIs('home')) {
+            return $this->landing($response);
+        }
+
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -39,6 +46,33 @@ class SecurityHeaders
             ."base-uri 'self'; "
             ."frame-ancestors 'none'; "
             ."form-action 'self';"
+        );
+
+        return $response;
+    }
+
+    /**
+     * Strict policy for the public landing page (was vercel.json).
+     */
+    protected function landing($response)
+    {
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('X-Frame-Options', 'DENY');
+        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+        $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+        $response->headers->set(
+            'Content-Security-Policy',
+            "default-src 'self'; "
+            ."script-src 'self'; "
+            ."style-src 'self' 'unsafe-inline'; "
+            ."img-src 'self' data:; "
+            ."font-src 'self' data:; "
+            ."connect-src 'self'; "
+            ."object-src 'none'; "
+            ."base-uri 'self'; "
+            ."frame-ancestors 'none'; "
+            ."form-action 'self'"
         );
 
         return $response;

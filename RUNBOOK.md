@@ -445,7 +445,7 @@ removed in the same commit, which is what makes the removal visible in review.
 | Generated URLs are https in production | `app/Providers/AppServiceProvider.php` (`URL::forceScheme`) | manual: `route()` output in production |
 | Payment price computed server-side | `app/Http/Controllers/Admin/GatewayPaymentController.php` (client `amount` ignored, read from `subscription_plans.price`) | `SecurityHardeningTest::test_gateway_allowlist_is_closed` covers the gateway half |
 | Gateway callback hardening | `routes/web.php` (`where` + `throttle:60,1`), `GatewayWebhookController` (allowlist), `PaymentGatewayService::mode()` (unknown ⇒ `disabled`) | `SecurityHardeningTest::test_callback_for_unknown_gateway_is_not_found` |
-| A valid signature cannot buy an entitlement it does not cover | `PaymentGatewayService::handleCallback()` — reference must match and is never overwritten; gateways outside `OUTCOME_BOUND_GATEWAYS` (fawry, instapay) stay `pending`; `success` defaults to false | `OperationsTest::test_replaying_a_declined_fawry_callback_with_success_true_grants_nothing`, `::test_paymob_live_callback_is_paid_because_its_hmac_covers_the_outcome`, `SecurityHardeningTest::test_only_outcome_bound_gateways_are_trusted_with_the_result` |
+| A valid signature cannot buy an entitlement it does not cover | `PaymentGatewayService::handleCallback()` — reference must match and is never overwritten; no gateway is outcome-bound (`OUTCOME_BOUND_GATEWAYS` is empty), so every live callback stays `pending`; `success` defaults to false | `OperationsTest::test_replaying_a_declined_fawry_callback_with_success_true_grants_nothing`, `OperationsTest::test_paymob_is_no_longer_a_supported_gateway`, `SecurityHardeningTest::test_only_outcome_bound_gateways_are_trusted_with_the_result` |
 | Payments are manual-only, and one switch says so | `config/payments.php` → `PAYMENTS_AUTOMATIC_ENABLED` (default false, declared in `.env.production.example`). Every automatic entry point refuses: the checkout list, the checkout form, the admin checkout endpoint, `initiate()`, and the public callback (404) | `ManualPaymentsTest` — 10 tests; `OperationsTest` flips the switch on in `setUp()` to test the machinery itself |
 | Only the platform can approve a payment request | `routes/admin.php` — `role:superadmin` on `subscription-reports.{paid,reject}` and `manual-payments.{paid,reject}`. `PlanSubscribe` is `TenantScoped`, so without the gate a shop-owner's visible row is the one they submitted | `ManualPaymentsTest::test_a_tenant_owner_cannot_approve_their_own_payment_request`, `::test_a_tenant_owner_cannot_reject_requests_either`, `::test_a_superadmin_approval_activates_the_subscription_and_records_which_request_paid` |
 | An approved subscription records which request paid for it | `app/Models/Business.php` — `plan_subscribe_id` added to `$fillable`; it was dropped silently at all five write sites | `ManualPaymentsTest::test_a_superadmin_approval_activates_the_subscription_and_records_which_request_paid` |
@@ -551,13 +551,13 @@ select count(*) from <table> where <column>::text like '%uploads/%'
 * `StorefrontController::checkout()` already computed totals from
   `products.sales_price` — unchanged, and the reference implementation.
 
-**A valid signature is not the same as a paid invoice.** The two schemes are not
-equivalent, and treating them as if they were is what made this the highest-value
-payment finding in the review:
+**A valid signature is not the same as a paid invoice.** The scheme does not cover
+the outcome, and treating it as if it did is what made this the highest-value
+payment finding in the review. Paymob, the only gateway whose signature did cover
+it, has since been removed:
 
 | Gateway | Signature | Covers `success`? |
 |---------|-----------|-------------------|
-| paymob | HMAC-SHA512 over `PAYMOB_HMAC_FIELDS`, which includes `success` | **yes** |
 | fawry / instapay | `sha256(merchantCode + reference + amount + secret)` | **no** |
 
 Every input to the fawry/instapay hash is a value the application already holds.
@@ -578,7 +578,7 @@ What `handleCallback()` does now:
    signature, so letting the callback redefine it would corrupt every later
    verification.
 2. **Outcome binding** (`PaymentGatewayService::signatureCoversOutcome()`,
-   `OUTCOME_BOUND_GATEWAYS = ['paymob']`). In live mode, a gateway whose
+   which is empty since Paymob was removed). In live mode, a gateway whose
    signature does not cover the outcome does **not** get its `success` flag
    believed: the transaction is left `pending` with reason
    `outcome_not_bound_to_signature` and a `Log::warning`, and no entitlement is
@@ -601,8 +601,8 @@ missing corroboration loud at integration time instead of quiet at attack time.
 Wire the query into the `outcome_not_bound_to_signature` branch.
 
 Guards: `OperationsTest::test_replaying_a_declined_fawry_callback_with_success_true_grants_nothing`
-(the replay), `::test_paymob_live_callback_is_paid_because_its_hmac_covers_the_outcome`
-(the counter-example, so fail-closed is per gateway and not a blanket refusal),
+(the replay), `::test_paymob_is_no_longer_a_supported_gateway`
+(the removal itself),
 `::test_gateway_rejects_unsigned_callback_in_live_mode` (forged signature, and
 the reference rules), and
 `SecurityHardeningTest::test_only_outcome_bound_gateways_are_trusted_with_the_result`
@@ -715,7 +715,7 @@ refusal, the callback 404, the admin 403, the filtered checkout list, the posted
 automatic gateway that never reaches a provider, the tenant owner refused on both
 approve and reject on both screens, and the superadmin approval that activates
 the subscription *and* records which request paid for it.
-(the map itself, including that `success` is still in `PAYMOB_HMAC_FIELDS`).
+(the map itself: it is empty, so no gateway's `success` flag is believed).
 
 ### 10.5 Rate limiting and client IPs
 
@@ -780,7 +780,7 @@ here is a value; names only, because this file is in a public repository.
 
 | What | Where it was | Where to revoke / rotate |
 |------|--------------|--------------------------|
-| Laravel `APP_KEY` (`base64:` + 44 chars — a real key, 2 versions) | `.env` (Jul–Aug 2026, commits `90b942be`…`a7eca878`) | Server `.env` / secret store: set a fresh `php artisan key:generate` value. Rotating invalidates all sessions/cookies and anything encrypted with `Crypt` — re-issue Sanctum tokens afterwards. (Also revoke/delete any old Render service that held it.) |
+| Laravel `APP_KEY` (`base64:` + 44 chars — a real key, 2 versions) | `.env` (Jul–Aug 2026, commits `90b942be`…`a7eca878`) | Server `.env` / secret store: set a fresh `php artisan key:generate` value. Rotating invalidates all sessions/cookies and anything encrypted with `Crypt` — re-issue Sanctum tokens afterwards. |
 | SMTP credentials (`MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_HOST`) | `.env` | The mail provider's dashboard (API key / app password), then update `MAIL_*` on the server / Supabase Auth SMTP settings. |
 | Pusher `PUSHER_APP_ID` / `PUSHER_APP_SECRET` | `.env`, `.env.production` | Pusher → App → App keys → reset secret. Verify first whether these were placeholders. |
 | Google **service-account private key** (full JSON with a PEM block) | `Super-Admin/public/uploads/service-account-credentials.json`, project id `pospro-7a386` | Google Cloud Console → project `pospro-7a386` → IAM & Admin → Service Accounts → Keys → delete the key. If that project is not yours, it shipped inside the purchased POS Pro template — in that case the only action is to keep it out of this repository. |

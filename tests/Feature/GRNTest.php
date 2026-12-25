@@ -124,6 +124,7 @@ class GRNTest extends TestCase
     {
         $grn = GoodsReceivedNote::factory()
             ->has(GRNItem::factory()->state([
+                'received_quantity' => 50,
                 'accepted_quantity' => 40,
                 'rejected_quantity' => 10,
             ]), 'items')

@@ -7,7 +7,6 @@
             <div class="card"><div class="card-body" x-data="subPay()">
                 <h5>💳 {{ __('دفع الاشتراك أونلاين') }}</h5>
                 <div class="d-grid gap-2">
-                    <button class="btn btn-success" @click="pay('paymob')">Paymob</button>
                     <button class="btn btn-outline-primary" @click="pay('fawry')">Fawry</button>
                     <button class="btn btn-outline-dark" @click="pay('instapay')">InstaPay</button>
                 </div>

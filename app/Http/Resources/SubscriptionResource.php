@@ -37,8 +37,6 @@ class SubscriptionResource extends JsonResource
             'ends_at' => $this->ends_at?->format('Y-m-d H:i:s'),
             'cancelled_at' => $this->cancelled_at?->format('Y-m-d H:i:s'),
             'payment_method' => $this->payment_method,
-            'stripe_subscription_id' => $this->stripe_subscription_id,
-            'stripe_customer_id' => $this->stripe_customer_id,
             'metadata' => $this->metadata,
             'is_trial' => $this->isTrial(),
             'is_active' => $this->isActive(),

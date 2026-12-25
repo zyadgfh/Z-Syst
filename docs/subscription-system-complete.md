@@ -2,6 +2,9 @@
 
 ## 🎉 SUBSCRIPTION SYSTEM - 100% COMPLETE
 
+
+> **2026-12-24 — Stripe removed.** The Stripe Connect integration (routes, controllers, service, model, config, views and tests) has been deleted. Subscriptions are billed through the gateway path in `Web\PaymentController` (`PaymentGatewayService::SUPPORTED_GATEWAYS` = `paymob, fawry, instapay`) or the cash/manual flows. The `stripe_*` examples below are kept only as historical context; nothing in the application reads them.
+
 ---
 
 ## ✅ WHAT WAS IMPLEMENTED

@@ -1,0 +1,6 @@
+-- Baseline migration 20260919100056 (z_syst_unified_financial_cash_flows_20260919214000)
+-- Status: already applied on the production Supabase project.
+-- Source: remote migration ledger (supabase_migrations.schema_migrations).
+-- Purpose: keep the local migration directory in sync with production history
+--          so the Supabase Preview drift check passes.
+-- Do not run this file: the schema change it represents is already live.

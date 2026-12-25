@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\FefoSetting;
 use App\Models\Product;
+use App\Queries\LowStockProducts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,13 +18,13 @@ class StockController extends Controller
         $fefoEnabled = FefoSetting::getForBusiness($business_id)->fefo_enabled;
 
         $products_count = Product::where('business_id', $business_id)->count();
-        $low_stock_count = DB::table('products')
-            ->where('products.business_id', $business_id)
-            ->join('stocks', 'products.id', '=', 'stocks.product_id')
-            ->select('products.id', 'products.alert_qty', DB::raw('SUM(stocks.product_stock) as totalStock'))
-            ->groupBy('products.id', 'products.alert_qty')
-            ->havingRaw('totalStock < alert_qty')
-            ->count();
+        // HAVING cannot reference a SELECT alias on PostgreSQL (MySQL and
+        // sqlite accept it), so LowStockProducts spells the comparison out.
+        $low_stock_query = LowStockProducts::forBusiness((int) $business_id);
+
+        // count() on a grouped query counts the rows of the first group; the
+        // sub-select counts the groups, which is what "low stock products" means.
+        $low_stock_count = DB::query()->fromSub($low_stock_query, 'low_stock')->count();
 
         $total_stock_value = DB::table('products')
             ->where('products.business_id', $business_id)

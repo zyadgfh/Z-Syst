@@ -26,7 +26,7 @@ use Tests\TestCase;
  *
  *   * the `gateways` table drives /payments-gateways, where `is_manual = 1` takes
  *     the manual branch and a `namespace` calls App\Library\*::make_payment();
- *   * PaymentGatewayService (paymob / fawry / instapay) is automatic-only, entered
+ *   * PaymentGatewayService (fawry / instapay) is automatic-only, entered
  *     from the admin checkout endpoint and settled by the public callback route.
  *
  * The last two tests cover the manual side, which is the half that has to keep
@@ -164,7 +164,7 @@ class ManualPaymentsTest extends TestCase
         $service = app(PaymentGatewayService::class);
 
         try {
-            $service->initiate((int) $business->id, 'paymob', 'subscription', null, 500);
+            $service->initiate((int) $business->id, 'fawry', 'subscription', null, 500);
             $this->fail('initiate() must refuse while automatic payments are off');
         } catch (HttpException $e) {
             $this->assertSame(403, $e->getStatusCode());
@@ -188,7 +188,7 @@ class ManualPaymentsTest extends TestCase
         // Created directly, because initiate() correctly refuses to.
         $tx = GatewayTransaction::create([
             'business_id' => $business->id,
-            'gateway' => 'paymob',
+            'gateway' => 'fawry',
             'purpose' => 'subscription',
             'amount' => 500,
             'currency' => 'EGP',
@@ -197,7 +197,7 @@ class ManualPaymentsTest extends TestCase
             'payload' => ['mode' => 'live'],
         ]);
 
-        $response = $this->getJson(route('web.gateway.callback', ['paymob', $tx->id], false).'?success=true');
+        $response = $this->getJson(route('web.gateway.callback', ['fawry', $tx->id], false).'?success=true');
 
         $response->assertNotFound();
         $this->assertDatabaseHas('gateway_transactions', [
@@ -222,7 +222,7 @@ class ManualPaymentsTest extends TestCase
         $admin = User::factory()->superAdmin()->create();
 
         $response = $this->actingAs($admin)->postJson(route('admin.subscription.pay'), [
-            'gateway' => 'paymob',
+            'gateway' => 'fawry',
         ]);
 
         $response->assertStatus(403)->assertJson(['success' => false]);
@@ -353,6 +353,73 @@ class ManualPaymentsTest extends TestCase
             (int) $business->plan_subscribe_id,
             'the business must record which payment request activated it'
         );
+    }
+
+    /**
+     * The manual-payments screen is the other door into the same decision, and
+     * it is the one the platform actually collects money through. It carries the
+     * same `role:superadmin` gate as subscription-reports, so a superadmin must
+     * get through it and the same audit trail must be written.
+     */
+    public function test_a_superadmin_can_approve_through_the_manual_payments_screen(): void
+    {
+        $owner = User::factory()->create(['role' => 'shop-owner']);
+        $business = Business::findOrFail($owner->business_id);
+        $plan = Plan::factory()->create(['duration' => 365, 'subscriptionPrice' => 900]);
+        $request = PlanSubscribe::factory()->unpaid()->create([
+            'business_id' => $business->id,
+            'plan_id' => $plan->id,
+            'duration' => $plan->duration,
+            'price' => $plan->subscriptionPrice,
+            'gateway_id' => $this->manualGateway()->id,
+        ]);
+
+        $admin = User::factory()->superAdmin()->create();
+
+        $response = $this->actingAs($admin)->postJson(route('admin.manual-payments.paid', $request->id), [
+            'notes' => 'InstaPay transfer confirmed against the statement',
+        ]);
+
+        $response->assertOk();
+
+        $this->assertDatabaseHas('plan_subscribes', ['id' => $request->id, 'payment_status' => 'paid']);
+
+        $business->refresh();
+        $this->assertNotNull($business->will_expire, 'the subscription must be extended');
+        $this->assertSame(
+            $request->id,
+            (int) $business->plan_subscribe_id,
+            'the business must record which payment request activated it'
+        );
+    }
+
+    /**
+     * Rejecting through the manual-payments screen writes the decision and
+     * grants nothing.
+     */
+    public function test_a_superadmin_can_reject_through_the_manual_payments_screen(): void
+    {
+        $owner = User::factory()->create(['role' => 'shop-owner']);
+        $business = Business::findOrFail($owner->business_id);
+        $plan = Plan::factory()->create(['duration' => 365, 'subscriptionPrice' => 900]);
+        $request = PlanSubscribe::factory()->unpaid()->create([
+            'business_id' => $business->id,
+            'plan_id' => $plan->id,
+            'duration' => $plan->duration,
+            'price' => $plan->subscriptionPrice,
+            'gateway_id' => $this->manualGateway()->id,
+        ]);
+
+        $admin = User::factory()->superAdmin()->create();
+
+        $response = $this->actingAs($admin)->postJson(route('admin.manual-payments.reject', $request->id), [
+            'notes' => 'No transfer found for this reference',
+        ]);
+
+        $response->assertOk();
+
+        $this->assertDatabaseHas('plan_subscribes', ['id' => $request->id, 'payment_status' => 'rejected']);
+        $this->assertNull($business->fresh()->plan_subscribe_id);
     }
 
     /**

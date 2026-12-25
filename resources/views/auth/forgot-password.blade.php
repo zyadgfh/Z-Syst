@@ -26,6 +26,45 @@
                             <input type="email" name="email" class="form-control" placeholder="{{ __('Enter your Email') }}">
                         </div>
 
+                        {{-- GoTrue puts /recover behind the same CAPTCHA middleware as
+                             /token: with CAPTCHA protection on, a recovery request
+                             without a verified token is refused and no email is sent. --}}
+                        @if (config('supabase.captcha.enabled'))
+                            <div class="form-group mb-3">
+                                <input type="hidden" name="captcha_token" id="forgot_captcha_token" value="{{ old('captcha_token') }}">
+                                <div class="h-captcha"
+                                     data-sitekey="{{ config('supabase.captcha.site_key') }}"
+                                     data-callback="zsystForgotCaptchaDone"
+                                     data-expired-callback="zsystForgotCaptchaExpired"></div>
+                                @error('captcha_token')
+                                    <small class="text-danger">{{ $message }}</small>
+                                @enderror
+                                <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+                                <script>
+                                    function zsystForgotCaptchaDone(token) {
+                                        document.getElementById('forgot_captcha_token').value = token;
+                                    }
+
+                                    function zsystForgotCaptchaExpired() {
+                                        document.getElementById('forgot_captcha_token').value = '';
+                                    }
+
+                                    // Tokens are single-use: after a failed attempt the
+                                    // widget must be reset or the next submit is refused.
+                                    document.addEventListener('DOMContentLoaded', function () {
+                                        var form = document.querySelector('form.ajaxform');
+                                        if (form) {
+                                            form.addEventListener('submit', function () {
+                                                setTimeout(function () {
+                                                    try { if (window.hcaptcha) hcaptcha.reset(); } catch (e) {}
+                                                }, 0);
+                                            });
+                                        }
+                                    });
+                                </script>
+                            </div>
+                        @endif
+
                         <button type="submit" class="btn login-btn submit-btn">{{ __('Continue') }}</button>
                     </form>
                     <div class="back-to-login">
@@ -38,4 +77,3 @@
     </div>
 </div>
 @endsection
-

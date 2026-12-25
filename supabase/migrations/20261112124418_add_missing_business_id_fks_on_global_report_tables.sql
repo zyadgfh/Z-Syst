@@ -1,0 +1,6 @@
+-- Baseline migration 20261112124418 (add_missing_business_id_fks_on_global_report_tables)
+-- Status: already applied on the production Supabase project.
+-- Source: remote migration ledger (supabase_migrations.schema_migrations).
+-- Purpose: keep the local migration directory in sync with production history
+--          so the Supabase Preview drift check passes.
+-- Do not run this file: the schema change it represents is already live.

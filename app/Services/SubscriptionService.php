@@ -26,8 +26,6 @@ class SubscriptionService
                 'starts_at' => now(),
                 'ends_at' => $plan->billing_cycle === 'monthly' ? now()->addMonth() : now()->addYear(),
                 'payment_method' => $data['payment_method'] ?? null,
-                'stripe_subscription_id' => $data['stripe_subscription_id'] ?? null,
-                'stripe_customer_id' => $data['stripe_customer_id'] ?? null,
                 'metadata' => $data['metadata'] ?? [],
             ]);
 

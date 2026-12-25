@@ -27,12 +27,27 @@ class PasswordResetLinkController extends Controller
 
     public function store(Request $request): JsonResponse|\Illuminate\Http\RedirectResponse
     {
-        $request->validate([
+        $rules = [
             'email' => ['required', 'email'],
-        ]);
+        ];
+
+        // GoTrue puts /recover behind the same CAPTCHA middleware as /token, so
+        // once the project enables CAPTCHA protection a recovery request with no
+        // verified token is refused and no email goes out. The field is only
+        // required while the feature is on, exactly like LoginRequest.
+        if (config('supabase.captcha.enabled')) {
+            $rules['captcha_token'] = ['required', 'string'];
+        } else {
+            $rules['captcha_token'] = ['nullable', 'string'];
+        }
+
+        $request->validate($rules);
 
         try {
-            $this->supabase->recover((string) $request->input('email'));
+            $this->supabase->recover(
+                (string) $request->input('email'),
+                config('supabase.captcha.enabled') ? (string) $request->input('captcha_token') : null
+            );
         } catch (Throwable $e) {
             // Never reveal whether the address exists, and never fail loudly
             // on a mail-side error.

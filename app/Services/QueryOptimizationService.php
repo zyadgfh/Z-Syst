@@ -106,6 +106,12 @@ class QueryOptimizationService
      */
     public function withIndexHint(Builder $query, string $index): Builder
     {
+        // USE INDEX is MySQL syntax: PostgreSQL and sqlite reject it outright,
+        // and an index hint is an optimisation, never a correctness requirement.
+        if (DB::connection()->getDriverName() !== 'mysql') {
+            return $query;
+        }
+
         return $query->from(DB::raw("{$query->from()} USE INDEX ({$index})"));
     }
 

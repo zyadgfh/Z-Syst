@@ -278,16 +278,16 @@ class OperationsTest extends TestCase
     public function test_gateway_simulation_flow_initiates_and_marks_paid()
     {
         $service = app(PaymentGatewayService::class);
-        $tx = $service->initiate($this->businessId, 'paymob', 'subscription', null, 500);
+        $tx = $service->initiate($this->businessId, 'fawry', 'subscription', null, 500);
         $this->assertEquals('pending', $tx->status);
         $this->assertEquals('simulation', $tx->payload['mode']);
 
-        $paid = $service->handleCallback('paymob', $tx->id, ['success' => 'true']);
+        $paid = $service->handleCallback('fawry', $tx->id, ['success' => 'true']);
         $this->assertEquals('paid', $paid->status);
         $this->assertNotNull($paid->paid_at);
 
         // replay is idempotent
-        $again = $service->handleCallback('paymob', $tx->id, ['success' => 'true']);
+        $again = $service->handleCallback('fawry', $tx->id, ['success' => 'true']);
         $this->assertEquals('paid', $again->status);
     }
 
@@ -374,74 +374,24 @@ class OperationsTest extends TestCase
     }
 
     /**
-     * The counter-example that keeps the rule above honest: paymob's HMAC really
-     * does cover `success`, so a live paymob callback marks the transaction paid
-     * and tampering with the outcome invalidates the signature. Fail-closed is
-     * applied per gateway, not as a blanket refusal.
+     * Paymob has been removed from the product. It is no longer a gateway this
+     * service knows, so initiate() refuses it before any transaction row exists
+     * and the public callback route no longer accepts the name.
      */
-    public function test_paymob_live_callback_is_paid_because_its_hmac_covers_the_outcome()
+    public function test_paymob_is_no_longer_a_supported_gateway()
     {
-        BusinessSetting::put($this->businessId, 'paymob_api_key', 'live-key');
-        BusinessSetting::put($this->businessId, 'paymob_hmac_secret', 'hmac-secret-value');
+        $this->assertFalse(PaymentGatewayService::isSupported('paymob'));
 
         $service = app(PaymentGatewayService::class);
-        $tx = $service->initiate($this->businessId, 'paymob', 'subscription', null, 500);
 
-        $params = [
-            'amount_cents' => '50000',
-            'created_at' => '2026-11-14T10:00:00.000Z',
-            'currency' => 'EGP',
-            'error_occured' => 'false',
-            'has_parent_transaction' => 'false',
-            'id' => '777',
-            'integration_id' => '55',
-            'is_3d_secure' => 'false',
-            'is_auth' => 'false',
-            'is_capture' => 'true',
-            'is_refunded' => 'false',
-            'is_standalone_payment' => 'true',
-            'is_voided' => 'false',
-            'order' => ['id' => '999'],
-            'owner' => 'z-syst',
-            'pending' => 'false',
-            'source_data' => ['pan' => '424242xxxxxx4242', 'sub_type' => 'MASTERCARD', 'type' => 'CARD'],
-            'success' => 'true',
-        ];
-        $params['hmac'] = $this->paymobHmac($params, 'hmac-secret-value');
+        try {
+            $service->initiate($this->businessId, 'paymob', 'subscription', null, 500);
+            $this->fail('initiate() must refuse a gateway that is no longer supported');
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            $this->assertEquals(404, $e->getStatusCode());
+        }
 
-        $paid = $service->handleCallback('paymob', $tx->id, $params);
-        $this->assertEquals('paid', $paid->status);
-        $this->assertNotNull($paid->paid_at);
-
-        // Flip the outcome, keep the signature: verification fails, so the
-        // transaction is refused rather than trusted. This is exactly the
-        // property fawry's scheme lacks.
-        $tampered = $params;
-        $tampered['success'] = 'false';
-        $other = $service->initiate($this->businessId, 'paymob', 'subscription', null, 500);
-        $this->assertEquals('failed', $service->handleCallback('paymob', $other->id, $tampered)->status);
-
-        // An absent outcome field must not mean "paid" — it used to.
-        $noFlag = $params;
-        unset($noFlag['success']);
-        $noFlag['hmac'] = $this->paymobHmac($noFlag, 'hmac-secret-value');
-        $third = $service->initiate($this->businessId, 'paymob', 'subscription', null, 500);
-        $this->assertEquals('failed', $service->handleCallback('paymob', $third->id, $noFlag)->status);
-    }
-
-    /**
-     * Build a paymob HMAC the way the service verifies it, from the published
-     * field list rather than a copy of it.
-     *
-     * @param  array<string, mixed>  $params
-     */
-    private function paymobHmac(array $params, string $secret): string
-    {
-        $concat = collect(PaymentGatewayService::PAYMOB_HMAC_FIELDS)
-            ->map(fn ($k) => (string) data_get($params, $k, ''))
-            ->implode('');
-
-        return hash_hmac('sha512', $concat, $secret);
+        $this->assertDatabaseMissing('gateway_transactions', ['gateway' => 'paymob']);
     }
 
     // ── Storefront ──────────────────────────────────────────────────────
@@ -455,9 +405,16 @@ class OperationsTest extends TestCase
         }
 
         $slug = 'test-pharm';
+
+        // A 404 here used to be swallowed by markTestSkipped(), so a broken
+        // storefront route or a missing tenant row looked green. Assert the two
+        // things that can produce it, and dump the response if it still 404s.
+        $this->assertTrue(\Illuminate\Support\Facades\Route::has('store.show'), 'the store.show route is not registered');
+        $this->assertDatabaseHas('businesses', ['id' => $this->business->id, 'store_slug' => $slug]);
+
         $show = $this->get("/store/{$slug}");
         if ($show->isNotFound()) {
-            $this->markTestSkipped('tenant business not on this slug');
+            $show->dump();
         }
         $show->assertOk();
 

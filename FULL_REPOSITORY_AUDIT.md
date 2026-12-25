@@ -112,7 +112,6 @@
 6. **6 خدمات يتيمة (0 مراجع خارجية في الكود):**
    - `app/Services/IntegrationService.php`
    - `app/Services/Integrations/EtaService.php`
-   - `app/Services/Integrations/PaymobService.php`
    - `app/Services/Integrations/WhatsAppService.php`
    - `app/Services/PurchaseReportService.php`
    - `app/Services/TenantService.php`
