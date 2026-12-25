@@ -686,6 +686,13 @@ body {
     z-index: 1000;
 }
 
+/* Bootstrap shows a modal by adding .show. Without this, the flex display above
+   keeps every closed modal invisible-but-on-top of the page (opacity 0 from
+   .fade) and it swallows clicks aimed at the page underneath. */
+.modal:not(.show) {
+    display: none;
+}
+
 .modal-content {
     background-color: var(--color-bg-primary);
     border-radius: var(--radius-lg);
