@@ -57,10 +57,15 @@ return [
     'captcha' => [
         'enabled' => (bool) env('SUPABASE_CAPTCHA_ENABLED', false),
         'provider' => env('SUPABASE_CAPTCHA_PROVIDER', 'hcaptcha'),
-        // Public key rendered into the login form.
+        // Public key rendered into the login and forgot-password forms.
         'site_key' => env('HCAPTCHA_SITE_KEY'),
-        // Where GoTrue looks for the token in the password-grant body.
-        'token_field' => 'captcha_token',
+        // GoTrue does not read a top-level `captcha_token`. Its middleware
+        // unmarshals the body as {"gotrue_meta_security": {"captcha_token": …}}
+        // and refuses anything else with "no captcha_token found", which with
+        // CAPTCHA protection on means every login and every recovery request
+        // fails. SupabaseAuthClient::withCaptcha() builds that nested shape for
+        // /token and /recover; this key records the dotted path for readers.
+        'token_field' => 'gotrue_meta_security.captcha_token',
     ],
 
     /*
