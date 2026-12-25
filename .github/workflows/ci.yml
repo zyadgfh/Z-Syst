@@ -165,7 +165,11 @@ jobs:
           SESSION_DRIVER: array
         run: |
           php artisan migrate:fresh --force
-          vendor/bin/phpunit --colors=never --filter 'SchemaDriftTest|MigrationTypeContractTest'
+          # SqlPortabilityTest is the regression guard for dialect-only SQL:
+          # MONTHNAME(), DATE_FORMAT(), YEAR() and a MySQL-style HAVING alias all
+          # reached production and returned 500 here, on Postgres, while the
+          # sqlite suite stayed green. MySqlOnlySqlTest is its static companion.
+          vendor/bin/phpunit --colors=never --filter 'SchemaDriftTest|MigrationTypeContractTest|SqlPortabilityTest|MySqlOnlySqlTest'
 
   # ------------------------------------------------------------------
   # Test suite — informational while the Path B runtime is being
