@@ -79,24 +79,24 @@
                                                                             </div>
 
                                                                             <div class="col-12 mb-2">
-                                                                                <label>{{ __('PAYMENT NAME') }}</label>
-                                                                                <input type="text" name="name"
+                                                                                <label for="f-index-1">{{ __('PAYMENT NAME') }}</label>
+                                                                                <input id="f-index-1" type="text" name="name"
                                                                                     value="{{ $gateway->name }}" required
                                                                                     class="form-control">
                                                                             </div>
 
                                                                             <div class="col-12 mb-2">
-                                                                                <label>{{ __('Payment Charge') }}</label>
-                                                                                <input type="number" step="any"
+                                                                                <label for="f-index-2">{{ __('Payment Charge') }}</label>
+                                                                                <input id="f-index-2" type="number" step="any"
                                                                                     name="charge"
                                                                                     value="{{ $gateway->charge }}"
                                                                                     class="form-control">
                                                                             </div>
 
                                                                             <div class="col-12 mb-2">
-                                                                                <label>{{ __('Payment Currency') }}</label>
+                                                                                <label for="f-index-3">{{ __('Payment Currency') }}</label>
                                                                                 <div class="gpt-up-down-arrow position-relative">
-                                                                                <select class="form-control" required
+                                                                                <select id="f-index-3" class="form-control" required
                                                                                     name="currency_id">
                                                                                     @foreach ($currencies as $currency)
                                                                                         <option @selected($gateway->currency_id == $currency->id)
@@ -109,9 +109,9 @@
                                                                             </div>
 
                                                                             <div class="col-12 mb-2">
-                                                                                <label>{{ __('Status') }}</label>
+                                                                                <label for="f-index-4">{{ __('Status') }}</label>
                                                                                 <div class="gpt-up-down-arrow position-relative">
-                                                                                <select class="form-control" required
+                                                                                <select id="f-index-4" class="form-control" required
                                                                                     name="status">
                                                                                     <option @selected($gateway->status == 1)
                                                                                         value="1">{{ __('Active') }}
@@ -126,9 +126,9 @@
 
                                                                             @if ($gateway->is_manual)
                                                                             <div class="col-12 mb-2">
-                                                                                <label>{{ __('Accept Image') }}</label>
+                                                                                <label for="f-index-5">{{ __('Accept Image') }}</label>
                                                                                 <div class="gpt-up-down-arrow position-relative">
-                                                                                <select class="form-control" required
+                                                                                <select id="f-index-5" class="form-control" required
                                                                                     name="accept_img">
                                                                                     <option @selected($gateway->accept_img == 1)
                                                                                         value="1">{{ __('Yes') }}

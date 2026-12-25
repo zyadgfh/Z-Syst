@@ -55,23 +55,23 @@
                                                 <div class="tab-content no-padding">
                                                     <div class="tab-pane fade show active" id="app">
                                                         <div class="form-group">
-                                                            <label>{{ __('APP_NAME') }}</label>
-                                                            <input type="text" name="APP_NAME" value="{{ env('APP_NAME') ?? '' }}"  required class="form-control">
+                                                            <label for="f-system-1">{{ __('APP_NAME') }}</label>
+                                                            <input id="f-system-1" type="text" name="APP_NAME" value="{{ env('APP_NAME') ?? '' }}"  required class="form-control">
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('APP_KEY') }}</label>
-                                                            <input type="text" name="APP_KEY" value="{{ env('APP_KEY') ?? '' }}" required  class="form-control" readonly>
+                                                            <label for="f-system-2">{{ __('APP_KEY') }}</label>
+                                                            <input id="f-system-2" type="text" name="APP_KEY" value="{{ env('APP_KEY') ?? '' }}" required  class="form-control" readonly>
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('APP_DEBUG') }}</label>
-                                                            <select class="form-control" required name="APP_DEBUG">
+                                                            <label for="f-system-3">{{ __('APP_DEBUG') }}</label>
+                                                            <select id="f-system-3" class="form-control" required name="APP_DEBUG">
                                                                 <option value="true" @selected(env('APP_DEBUG') == true)>{{ __('true (Developers Only)') }}</option>
                                                                 <option value="false" @selected(env('APP_DEBUG') == false)>{{ __('false') }}</option>
                                                             </select>
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('APP_URL') }}</label>
-                                                            <input type="text" name="APP_URL" value="{{ env('APP_URL') ?? '' }}" required class="form-control">
+                                                            <label for="f-system-4">{{ __('APP_URL') }}</label>
+                                                            <input id="f-system-4" type="text" name="APP_URL" value="{{ env('APP_URL') ?? '' }}" required class="form-control">
                                                         </div>
                                                         <div class="form-group">
                                                             <label>{{ __('Firebase Service Account JSON') }}</label>
@@ -99,7 +99,7 @@
                                                             </div>
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('MAIL_DRIVER_TYPE') }}</label>
+                                                            <label for="mail-driver-type-select">{{ __('MAIL_DRIVER_TYPE') }}</label>
                                                             <div class="gpt-up-down-arrow position-relative">
                                                                 <select name="MAIL_DRIVER_TYPE" class="form-control" id="mail-driver-type-select">
                                                                     <option value="MAIL_MAILER" @selected(env('MAIL_DRIVER_TYPE') == 'MAIL_MAILER' ? 'selected' : '')>{{ __('MAIL MAILER') }}</option>
@@ -109,42 +109,42 @@
                                                             </div>
                                                         </div>
                                                         <div class="form-group">
-                                                            <label id="mail-driver-label">{{ __('MAIL DRIVER') }}</label>
-                                                            <select name="MAIL_DRIVER" class="form-control">
+                                                            <label id="mail-driver-label" for="f-system-5">{{ __('MAIL DRIVER') }}</label>
+                                                            <select id="f-system-5" name="MAIL_DRIVER" class="form-control">
                                                                 <option @selected(env('MAIL_DRIVER') == 'sendmail') value="sendmail">{{ __('sendmail') }}</option>
                                                                 <option @selected(env('MAIL_DRIVER') == 'smtp') value="smtp">{{ __('smtp') }}</option>
                                                             </select>
                                                         </div>
 
                                                         <div class="form-group">
-                                                            <label>{{ __('MAIL_HOST') }}</label>
-                                                            <input type="text"  name="MAIL_HOST" value="{{ env('MAIL_HOST') ?? '' }}" class="form-control" >
+                                                            <label for="f-system-6">{{ __('MAIL_HOST') }}</label>
+                                                            <input id="f-system-6" type="text"  name="MAIL_HOST" value="{{ env('MAIL_HOST') ?? '' }}" class="form-control" >
                                                         </div>
 
                                                         <div class="form-group">
-                                                            <label>{{ __('MAIL_PORT') }}</label>
-                                                            <input type="text"  name="MAIL_PORT" value="{{ env('MAIL_PORT') ?? '' }}" class="form-control" >
+                                                            <label for="f-system-7">{{ __('MAIL_PORT') }}</label>
+                                                            <input id="f-system-7" type="text"  name="MAIL_PORT" value="{{ env('MAIL_PORT') ?? '' }}" class="form-control" >
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('MAIL_USERNAME') }}</label>
-                                                            <input type="text"   name="MAIL_USERNAME" value="{{ env('MAIL_USERNAME') ?? '' }}" class="form-control" >
+                                                            <label for="f-system-8">{{ __('MAIL_USERNAME') }}</label>
+                                                            <input id="f-system-8" type="text"   name="MAIL_USERNAME" value="{{ env('MAIL_USERNAME') ?? '' }}" class="form-control" >
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('MAIL_PASSWORD') }}</label>
-                                                            <input type="text" name="MAIL_PASSWORD" value="{{ env('DEMO_MODE') ? '....' : env('MAIL_PASSWORD') }}" class="form-control" >
+                                                            <label for="f-system-9">{{ __('MAIL_PASSWORD') }}</label>
+                                                            <input id="f-system-9" type="text" name="MAIL_PASSWORD" value="{{ env('DEMO_MODE') ? '....' : env('MAIL_PASSWORD') }}" class="form-control" >
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('MAIL_ENCRYPTION') }}</label>
-                                                            <input type="text"   name="MAIL_ENCRYPTION" value="{{ env('MAIL_ENCRYPTION') ?? '' }}" class="form-control" >
+                                                            <label for="f-system-10">{{ __('MAIL_ENCRYPTION') }}</label>
+                                                            <input id="f-system-10" type="text"   name="MAIL_ENCRYPTION" value="{{ env('MAIL_ENCRYPTION') ?? '' }}" class="form-control" >
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('MAIL_FROM_ADDRESS') }}</label>
-                                                            <input type="text"   name="MAIL_FROM_ADDRESS" value="{{ env('MAIL_FROM_ADDRESS') ?? '' }}" class="form-control" >
+                                                            <label for="f-system-11">{{ __('MAIL_FROM_ADDRESS') }}</label>
+                                                            <input id="f-system-11" type="text"   name="MAIL_FROM_ADDRESS" value="{{ env('MAIL_FROM_ADDRESS') ?? '' }}" class="form-control" >
                                                         </div>
 
                                                         <div class="form-group">
-                                                            <label>{{ __('MAIL_FROM_NAME') }}</label>
-                                                            <input type="text"   name="MAIL_FROM_NAME" value="{{ env('MAIL_FROM_NAME') ?? '' }}" class="form-control" >
+                                                            <label for="f-system-12">{{ __('MAIL_FROM_NAME') }}</label>
+                                                            <input id="f-system-12" type="text"   name="MAIL_FROM_NAME" value="{{ env('MAIL_FROM_NAME') ?? '' }}" class="form-control" >
                                                         </div>
 
                                                         <span>{{ __('Note :') }} <span class="text-danger">{{ __('If you are using MAIL QUEUE after Changing The Mail Settings You Need To Restart Your Supervisor From Your Server') }}</span></span><br>
@@ -176,16 +176,16 @@
                                                             <small class="text-danger">{{ __('Recommended') }} <strong>{{ __('Memcached or Redis') }}</strong>{{ __('Cache Driver For Height Performance Application And Optimize Call Database Query') }} </small>
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('QUEUE_CONNECTION') }}</label>
-                                                            <input type="text" required="" name="QUEUE_CONNECTION" class="form-control" value="{{ env('QUEUE_CONNECTION') ?? 'database' }}">
+                                                            <label for="f-system-13">{{ __('QUEUE_CONNECTION') }}</label>
+                                                            <input id="f-system-13" type="text" required="" name="QUEUE_CONNECTION" class="form-control" value="{{ env('QUEUE_CONNECTION') ?? 'database' }}">
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('SESSION_DRIVER') }}</label>
-                                                            <input type="text" required="" name="SESSION_DRIVER" class="form-control" value="{{ env('SESSION_DRIVER') ?? 'file' }}">
+                                                            <label for="f-system-14">{{ __('SESSION_DRIVER') }}</label>
+                                                            <input id="f-system-14" type="text" required="" name="SESSION_DRIVER" class="form-control" value="{{ env('SESSION_DRIVER') ?? 'file' }}">
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('SESSION_LIFETIME') }}</label>
-                                                            <input type="number" required="" name="SESSION_LIFETIME" class="form-control" value="{{ env('SESSION_LIFETIME') ?? 200 }}">
+                                                            <label for="f-system-15">{{ __('SESSION_LIFETIME') }}</label>
+                                                            <input id="f-system-15" type="number" required="" name="SESSION_LIFETIME" class="form-control" value="{{ env('SESSION_LIFETIME') ?? 200 }}">
                                                         </div>
 
                                                         <div class="row">
@@ -200,27 +200,27 @@
 
                                                     <div class="tab-pane fade" id="redis_method">
                                                         <div class="form-group">
-                                                            <label>{{ __('REDIS_PORT') }}</label>
-                                                            <input type="text"  name="REDIS_PORT" class="form-control" value="6379">
+                                                            <label for="f-system-16">{{ __('REDIS_PORT') }}</label>
+                                                            <input id="f-system-16" type="text"  name="REDIS_PORT" class="form-control" value="6379">
                                                         </div>
 
                                                         <div class="form-group">
-                                                            <label>{{ __('REDIS_URL') }}</label>
-                                                            <input type="text"  name="REDIS_URL" class="form-control" value="">
+                                                            <label for="f-system-17">{{ __('REDIS_URL') }}</label>
+                                                            <input id="f-system-17" type="text"  name="REDIS_URL" class="form-control" value="">
                                                         </div>
 
                                                         <div class="form-group">
-                                                            <label>{{ __('REDIS_PASSWORD') }}</label>
-                                                            <input type="text"  name="REDIS_PASSWORD" class="form-control" value="">
+                                                            <label for="f-system-18">{{ __('REDIS_PASSWORD') }}</label>
+                                                            <input id="f-system-18" type="text"  name="REDIS_PASSWORD" class="form-control" value="">
                                                         </div>
                                                     </div>
 
                                                     <div class="tab-pane fade" id="storage">
                                                         <h6>{{ __('Storage Settings') }}</h6>
                                                         <div class="form-group">
-                                                            <label>{{ __('Storage Method') }}</label>
+                                                            <label for="f-system-19">{{ __('Storage Method') }}</label>
                                                             <div class="gpt-up-down-arrow position-relative">
-                                                            <select class="form-control" name="FILESYSTEM_DISK">
+                                                            <select id="f-system-19" class="form-control" name="FILESYSTEM_DISK">
                                                                 <option @selected(env('FILESYSTEM_DISK') == 'public') value="public">{{ __('public (uploads folder)') }}</option>
                                                                 <option @selected(env('FILESYSTEM_DISK') == 's3') value="s3">{{ __('AWS S3 Storage Bucket') }}</option>
                                                                 <option @selected(env('FILESYSTEM_DISK') == 'wasabi') value="wasabi">{{ __('Wasabi Storage Bucket') }}</option>
@@ -232,42 +232,42 @@
                                                         <hr>
                                                         <p class="custom-warning">{{ __('Fill up this credentials if you want to use AWS S3 Storage Bucket') }}</p>
                                                         <div class="form-group">
-                                                            <label>{{ __('AWS_ACCESS_KEY_ID') }}</label>
-                                                            <input type="text"  name="AWS_ACCESS_KEY_ID" class="form-control" value="">
+                                                            <label for="f-system-20">{{ __('AWS_ACCESS_KEY_ID') }}</label>
+                                                            <input id="f-system-20" type="text"  name="AWS_ACCESS_KEY_ID" class="form-control" value="">
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('AWS_SECRET_ACCESS_KEY') }}</label>
-                                                            <input type="text"  name="AWS_SECRET_ACCESS_KEY" class="form-control" value="">
+                                                            <label for="f-system-21">{{ __('AWS_SECRET_ACCESS_KEY') }}</label>
+                                                            <input id="f-system-21" type="text"  name="AWS_SECRET_ACCESS_KEY" class="form-control" value="">
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('AWS_DEFAULT_REGION') }}</label>
-                                                            <input type="text"  name="AWS_DEFAULT_REGION" class="form-control" value="">
+                                                            <label for="f-system-22">{{ __('AWS_DEFAULT_REGION') }}</label>
+                                                            <input id="f-system-22" type="text"  name="AWS_DEFAULT_REGION" class="form-control" value="">
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('AWS_BUCKET') }}</label>
-                                                            <input type="text"  name="AWS_BUCKET" class="form-control" value="">
+                                                            <label for="f-system-23">{{ __('AWS_BUCKET') }}</label>
+                                                            <input id="f-system-23" type="text"  name="AWS_BUCKET" class="form-control" value="">
                                                         </div>
                                                         <hr>
                                                         <p class="custom-warning">{{ __('Fill up this credentials if you want to use Wasabi Storage Bucket') }}</p>
                                                         <div class="form-group">
-                                                            <label>{{ __('WAS_ACCESS_KEY_ID') }}</label>
-                                                            <input type="text"  name="WAS_ACCESS_KEY_ID" class="form-control" value="">
+                                                            <label for="f-system-24">{{ __('WAS_ACCESS_KEY_ID') }}</label>
+                                                            <input id="f-system-24" type="text"  name="WAS_ACCESS_KEY_ID" class="form-control" value="">
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('WAS_SECRET_ACCESS_KEY') }}</label>
-                                                            <input type="text"  name="WAS_SECRET_ACCESS_KEY" class="form-control" value="">
+                                                            <label for="f-system-25">{{ __('WAS_SECRET_ACCESS_KEY') }}</label>
+                                                            <input id="f-system-25" type="text"  name="WAS_SECRET_ACCESS_KEY" class="form-control" value="">
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('WAS_DEFAULT_REGION') }}</label>
-                                                            <input type="text"  name="WAS_DEFAULT_REGION" class="form-control" value="">
+                                                            <label for="f-system-26">{{ __('WAS_DEFAULT_REGION') }}</label>
+                                                            <input id="f-system-26" type="text"  name="WAS_DEFAULT_REGION" class="form-control" value="">
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('WAS_BUCKET') }}</label>
-                                                            <input type="text"  name="WAS_BUCKET" class="form-control" value="">
+                                                            <label for="f-system-27">{{ __('WAS_BUCKET') }}</label>
+                                                            <input id="f-system-27" type="text"  name="WAS_BUCKET" class="form-control" value="">
                                                         </div>
                                                         <div class="form-group">
-                                                            <label>{{ __('WAS_ENDPOINT') }}</label>
-                                                            <input type="text"  name="WAS_ENDPOINT" class="form-control" value="">
+                                                            <label for="f-system-28">{{ __('WAS_ENDPOINT') }}</label>
+                                                            <input id="f-system-28" type="text"  name="WAS_ENDPOINT" class="form-control" value="">
                                                         </div>
                                                         <div class="row">
                                                             <div class="col-lg-12">
@@ -281,8 +281,8 @@
                                                     <div class="tab-pane fade" id="other">
                                                         <div class="">
                                                             <div class="form-group">
-                                                                <label>{{ __('CACHE_LIFETIME') }}</label>
-                                                                <input type="text"  name="CACHE_LIFETIME" class="form-control" value="{{ env('CACHE_LIFETIME') ?? '' }}">
+                                                                <label for="f-system-29">{{ __('CACHE_LIFETIME') }}</label>
+                                                                <input id="f-system-29" type="text"  name="CACHE_LIFETIME" class="form-control" value="{{ env('CACHE_LIFETIME') ?? '' }}">
                                                             </div>
 
                                                             <div class="form-group">

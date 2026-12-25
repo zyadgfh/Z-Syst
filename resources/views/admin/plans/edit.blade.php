@@ -22,23 +22,23 @@
                             <div class="add-suplier-modal-wrapper d-block">
                                 <div class="row">
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Package Name') }}</label>
-                                        <input value="{{$plan->subscriptionName}}" type="text" name="subscriptionName" required class="form-control" placeholder="{{ __('Enter Package Name') }}">
+                                        <label for="f-edit-1">{{ __('Package Name') }}</label>
+                                        <input id="f-edit-1" value="{{$plan->subscriptionName}}" type="text" name="subscriptionName" required class="form-control" placeholder="{{ __('Enter Package Name') }}">
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Duration in Days') }}</label>
-                                        <input value="{{$plan->duration}}" type="number" step="any" name="duration" required class="form-control" placeholder="{{ __('Enter Duration Days') }}">
+                                        <label for="f-edit-2">{{ __('Duration in Days') }}</label>
+                                        <input id="f-edit-2" value="{{$plan->duration}}" type="number" step="any" name="duration" required class="form-control" placeholder="{{ __('Enter Duration Days') }}">
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Offer Price') }}</label>
-                                        <input value="{{$plan->offerPrice}}" type="number" step="any" name="offerPrice" class="form-control price" placeholder="{{ __('Enter Plan Price') }}">
+                                        <label for="f-edit-3">{{ __('Offer Price') }}</label>
+                                        <input id="f-edit-3" value="{{$plan->offerPrice}}" type="number" step="any" name="offerPrice" class="form-control price" placeholder="{{ __('Enter Plan Price') }}">
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Subscription Price') }}</label>
-                                        <input value="{{$plan->subscriptionPrice}}" type="number" step="any" name="subscriptionPrice" required class="form-control" placeholder="{{ __('Enter Subscription Price') }}">
+                                        <label for="f-edit-4">{{ __('Subscription Price') }}</label>
+                                        <input id="f-edit-4" value="{{$plan->subscriptionPrice}}" type="number" step="any" name="subscriptionPrice" required class="form-control" placeholder="{{ __('Enter Subscription Price') }}">
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
@@ -53,9 +53,9 @@
                                     </div>
 
                                     <div class="col-lg-6">
-                                        <label>{{ __('Add New Features') }}</label>
+                                        <label for="f-edit-5">{{ __('Add New Features') }}</label>
                                         <div class="input-group">
-                                            <input type="text" class="form-control add-feature border-0 bg-transparent" placeholder="{{ __('Enter features') }}">
+                                            <input id="f-edit-5" type="text" class="form-control add-feature border-0 bg-transparent" placeholder="{{ __('Enter features') }}">
                                             <button class="feature-btn" id="feature-btn">{{ __('Save') }}</button>
                                         </div>
                                     </div>

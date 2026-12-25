@@ -26,15 +26,15 @@
                                 <div class="row">
 
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Business Name') }}</label>
-                                        <input type="text" name="companyName" value="{{ $business->company_name }}"
+                                        <label for="f-edit-1">{{ __('Business Name') }}</label>
+                                        <input id="f-edit-1" type="text" name="companyName" value="{{ $business->company_name }}"
                                             required class="form-control" placeholder="{{ __('Enter Company Name') }}">
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Business Category') }}</label>
+                                        <label for="f-edit-2">{{ __('Business Category') }}</label>
                                         <div class="gpt-up-down-arrow position-relative">
-                                            <select name="business_category_id" required
+                                            <select id="f-edit-2" name="business_category_id" required
                                                 class="form-control table-select w-100 role">
                                                 <option value=""> {{ __('Select Business Category') }}</option>
                                                 @foreach ($categories as $category)
@@ -47,9 +47,9 @@
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Subscription Plan') }}</label>
+                                        <label for="f-edit-3">{{ __('Subscription Plan') }}</label>
                                         <div class="gpt-up-down-arrow position-relative">
-                                            <select name="plan_subscribe_id" class="form-control table-select w-100 role">
+                                            <select id="f-edit-3" name="plan_subscribe_id" class="form-control table-select w-100 role">
                                                 <option value="">{{ __('Select One') }}</option>
                                                 @foreach ($plans as $plan)
                                                     <option @selected($plan->id == $business->plan_subscribe_id) value="{{ $plan->id }}">
@@ -62,34 +62,34 @@
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Phone') }}</label>
-                                        <input type="text" name="phoneNumber" value="{{ $business->phone_number }}"
+                                        <label for="f-edit-4">{{ __('Phone') }}</label>
+                                        <input id="f-edit-4" type="text" name="phoneNumber" value="{{ $business->phone_number }}"
                                             required class="form-control" placeholder="{{ __('Enter Phone Number') }}">
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Email') }}</label>
-                                        <input type="email" name="email" value="{{ $user->email }}"
+                                        <label for="f-edit-5">{{ __('Email') }}</label>
+                                        <input id="f-edit-5" type="email" name="email" value="{{ $user->email }}"
                                             class="form-control" placeholder="{{ __('Enter Email') }}">
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Shop Opening Balance') }}</label>
-                                        <input type="number" name="shopOpeningBalance"
+                                        <label for="f-edit-6">{{ __('Shop Opening Balance') }}</label>
+                                        <input id="f-edit-6" type="number" name="shopOpeningBalance"
                                             value="{{ $business->shop_opening_balance }}" required class="form-control"
                                             placeholder="{{ __('Enter Balance') }}">
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Address') }}</label>
-                                        <input type="text" name="address" value="{{ $business->address }}" required
+                                        <label for="f-edit-7">{{ __('Address') }}</label>
+                                        <input id="f-edit-7" type="text" name="address" value="{{ $business->address }}" required
                                             class="form-control" placeholder="{{ __('Enter Address') }}">
                                     </div>
 
                                     <div class="col-lg-6">
-                                        <label>{{__('Password')}}</label>
+                                        <label for="f-edit-8">{{__('Password')}}</label>
                                         <div class="pass-field">
-                                            <input type="password" name="password" required class="form-control" placeholder="{{ __('Enter Password') }}">
+                                            <input id="f-edit-8" type="password" name="password" required class="form-control" placeholder="{{ __('Enter Password') }}">
                                             <i class="far fa-eye eye-btn"></i>
                                         </div>
                                     </div>

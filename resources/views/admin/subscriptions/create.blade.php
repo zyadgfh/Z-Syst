@@ -14,8 +14,8 @@
     @csrf
     
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Business') }}</label>
-                    <select name="business_id" class="form-select" required>
+                    <label class="form-label" for="f-create-1">{{ __('Business') }}</label>
+                    <select id="f-create-1" name="business_id" class="form-select" required>
                         <option value="">--</option>
                         @foreach($businesses as $item)
                             <option value="{{ $item->id }}" >{{ $item->company_name ?? $item->name }}</option>
@@ -23,8 +23,8 @@
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Plan') }}</label>
-                    <select name="plan_id" class="form-select" required>
+                    <label class="form-label" for="f-create-2">{{ __('Plan') }}</label>
+                    <select id="f-create-2" name="plan_id" class="form-select" required>
                         <option value="">--</option>
                         @foreach($plans as $item)
                             <option value="{{ $item->id }}" >{{ $item->name ?? $item->id }}</option>
@@ -32,8 +32,8 @@
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Payment method') }}</label>
-                    <input type="text" name="payment_method" value="{{ old('payment_method') }}" class="form-control">
+                    <label class="form-label" for="f-create-3">{{ __('Payment method') }}</label>
+                    <input id="f-create-3" type="text" name="payment_method" value="{{ old('payment_method') }}" class="form-control">
                 </div>
                 <div class="col-12">
                     <button type="submit" class="btn btn-primary">{{ __('Create') }}</button>

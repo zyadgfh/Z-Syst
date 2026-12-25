@@ -3,14 +3,14 @@
     height: 18px;
     border-radius: 6px;
     border: 1px solid #d0d5dd !important;
-    background: #00987f !important;
+    background: #0066cc !important;
     margin-right: 5px;
     margin-top: -1px;
 }
 
 .text-custom-primary,
 .text-custom-primary:hover {
-    color: #00987f;
+    color: #0066cc;
     font-weight: bold;
 }
 
@@ -86,7 +86,7 @@
 
 .btn-custom-warning {
     background-color: #fff !important;
-    color: #00987f;
+    color: #0066cc;
     border: 1px solid #fff !important;
 }
 .btn-custom-warning:hover {
@@ -96,7 +96,7 @@
 }
 
 .custom-warning-color {
-    color: #00987f;
+    color: #0066cc;
 }
 
 .roles-permissions table td {
@@ -283,7 +283,7 @@
 .add-feature-btn {
     min-height: 30px;
     padding: 4px 20px;
-    background: #00987f !important;
+    background: #0066cc !important;
     border: none !important;
     color: #ffffff !important;
     border-radius: 5px;
@@ -294,7 +294,7 @@
 }
 .remove-list .remove-one {
     background: transparent !important;
-    /* background: linear-gradient(90deg, #00987f 0%, #00987f 100%) !important; */
+    /* background: linear-gradient(90deg, #0066cc 0%, #0066cc 100%) !important; */
     color: #fff !important;
     height: 50px;
     width: 50px;
@@ -364,7 +364,7 @@
 }
 
 .custom-primary {
-    color: #00987f;
+    color: #0066cc;
 }
 
 .table-hidden-checkbox {
@@ -397,7 +397,7 @@
 
 /* Style the checkmark when checked */
 .table-hidden-checkbox:checked + .table-custom-checkmark {
-    background: linear-gradient(261.7deg, #14b8a6 2.74%, #00987f 99.02%);
+    background: linear-gradient(261.7deg, #3388ee 2.74%, #0066cc 99.02%);
     border-color: #2196f3;
 }
 
@@ -454,7 +454,7 @@
 
 /* UI/UX Pro Max Overrides */
 :root {
-    --primary-color: #00987f;
+    --primary-color: #0066cc;
     --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     --hover-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
     --border-radius: 12px;
@@ -467,7 +467,7 @@ body {
 .card {
     border-radius: var(--border-radius) !important;
     box-shadow: var(--card-shadow) !important;
-    transition: all 0.3s ease;
+    transition: box-shadow 0.3s ease, opacity 0.3s ease;
 }
 
 .card:hover {

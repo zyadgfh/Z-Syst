@@ -15,8 +15,8 @@
     @method('PUT')
     
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Tenant (business)') }}</label>
-                    <select name="tenant_id" class="form-select" required>
+                    <label class="form-label" for="f-edit-1">{{ __('Tenant (business)') }}</label>
+                    <select id="f-edit-1" name="tenant_id" class="form-select" required>
                         <option value="">--</option>
                         @foreach($tenants as $item)
                             <option value="{{ $item->id }}" @selected($setting && $setting->tenant_id == $item->id)>{{ $item->company_name ?? $item->name }}</option>
@@ -24,8 +24,8 @@
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Gateway') }}</label>
-                    <select name="gateway_id" class="form-select" required>
+                    <label class="form-label" for="f-edit-2">{{ __('Gateway') }}</label>
+                    <select id="f-edit-2" name="gateway_id" class="form-select" required>
                         <option value="">--</option>
                         @foreach($gateways as $item)
                             <option value="{{ $item->id }}" @selected($setting && $setting->gateway_id == $item->id)>{{ $item->title ?? $item->name }}</option>
@@ -33,8 +33,8 @@
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Merchant phone') }}</label>
-                    <input type="text" name="merchant_phone" value="{{ old('merchant_phone', $setting ? $setting->merchant_phone : '') }}" class="form-control">
+                    <label class="form-label" for="f-edit-3">{{ __('Merchant phone') }}</label>
+                    <input id="f-edit-3" type="text" name="merchant_phone" value="{{ old('merchant_phone', $setting ? $setting->merchant_phone : '') }}" class="form-control">
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label">{{ __('Merchant name') }}</label>

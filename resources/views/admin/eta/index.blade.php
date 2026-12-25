@@ -8,8 +8,8 @@
             <h5>🧾 {{ __('إعدادات منظومة الضرائب') }}</h5>
             <template x-if="s">
             <div>
-                <label class="form-label">{{ __('الوضع') }}</label>
-                <select x-model="s.eta_driver" class="form-select mb-2">
+                <label class="form-label" for="f-index-1">{{ __('الوضع') }}</label>
+                <select id="f-index-1" x-model="s.eta_driver" class="form-select mb-2">
                     <option value="simulation">{{ __('محاكاة (بدون بيانات دخول)') }}</option>
                     <option value="api">{{ __('اتصال حقيقي بـ ETA') }}</option>
                 </select>

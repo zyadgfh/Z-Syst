@@ -7,7 +7,8 @@
 @section('main_content')
     <div class="error-page-content">
         <img src="{{ asset('assets/images/errors/404.svg') }}" alt="404"/>
-        <h4>{{ __('Oopps, Page Not Found...') }}</h4>
+        <h4>{{ __('This page does not exist') }}</h4>
+        <p class="text-muted">{{ __('The link may be outdated, or the page was moved.') }}</p>
         <a href="{{ url('/') }}">
             <svg
                 width="25"

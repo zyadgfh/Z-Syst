@@ -9,7 +9,7 @@
         <div class="gpt-dashboard-card counter-grid-6 mt-30 mb-30">
             <div class="couter-box">
                 <div class="content-side">
-                    <h5 id="total_businesses">0</h5>
+                    <h5 id="total_businesses" class="counter-loading" aria-live="polite">—</h5>
                     <p>{{ __('Total Shop') }}</p>
                 </div>
                 <div class="icons">
@@ -19,7 +19,7 @@
             </div>
             <div class="couter-box">
                 <div class="content-side">
-                    <h5 id="expired_businesses">0</h5>
+                    <h5 id="expired_businesses" class="counter-loading" aria-live="polite">—</h5>
                     <p>{{ __('Expired Businesses') }}</p>
                 </div>
                 <div class="icons">
@@ -29,7 +29,7 @@
             </div>
             <div class="couter-box">
                 <div class="content-side">
-                    <h5 id="plan_subscribes">0</h5>
+                    <h5 id="plan_subscribes" class="counter-loading" aria-live="polite">—</h5>
                     <p>{{ __('Plan Subscribes') }}</p>
                 </div>
                 <div class="icons">
@@ -38,7 +38,7 @@
             </div>
             <div class="couter-box">
                 <div class="content-side">
-                    <h5 id="business_categories">0</h5>
+                    <h5 id="business_categories" class="counter-loading" aria-live="polite">—</h5>
                     <p>{{ __('Total Categories') }}</p>
                 </div>
                 <div class="icons">
@@ -47,7 +47,7 @@
             </div>
             <div class="couter-box">
                 <div class="content-side">
-                    <h5 id="total_plans">0</h5>
+                    <h5 id="total_plans" class="counter-loading" aria-live="polite">—</h5>
                     <p>{{ __('Total Plans') }}</p>
                 </div>
                 <div class="icons">
@@ -103,7 +103,7 @@
                     <div class="card-body pt-0">
                         <div class="d-flex align-items-center justify-content-center gap-2 pt-2 pb-2">
                             <div class="green-circle"></div>
-                            <p>{{ __('Total Subscription Amount:') }} <strong>$0</strong></p>
+                            <p>{{ __('Total Subscription Amount:') }} <strong id="total_subscription_amount">{{ currency_format(0) }}</strong></p>
                         </div>
 
                         <div class="content">

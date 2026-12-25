@@ -28,18 +28,18 @@
                                     <div class="add-suplier-modal-wrapper">
                                         <div class="row">
                                             <div class="col-lg-6 mt-2">
-                                                <label>{{ __('Full Name') }}</label>
-                                                <input type="text" name="name" value="{{ $user->name }}" required class="form-control" placeholder="{{ __('Enter Name') }}" >
+                                                <label for="f-edit-1">{{ __('Full Name') }}</label>
+                                                <input id="f-edit-1" type="text" name="name" value="{{ $user->name }}" required class="form-control" placeholder="{{ __('Enter Name') }}" >
                                             </div>
 
                                             <div class="col-lg-6 mt-2">
-                                                <label>{{__('Email')}}</label>
-                                                <input type="text" name="email" value="{{ $user->email }}" required class="form-control" placeholder="{{ __('Enter Email Address') }}" >
+                                                <label for="f-edit-2">{{__('Email')}}</label>
+                                                <input id="f-edit-2" type="text" name="email" value="{{ $user->email }}" required class="form-control" placeholder="{{ __('Enter Email Address') }}" >
                                             </div>
 
                                             <div class="col-lg-6 mt-2">
-                                                <label>{{__('Phone')}}</label>
-                                                <input type="text" name="phone" value="{{ $user->phone }}" class="form-control" placeholder="{{ __('Enter Phone Number') }}" >
+                                                <label for="f-edit-3">{{__('Phone')}}</label>
+                                                <input id="f-edit-3" type="text" name="phone" value="{{ $user->phone }}" class="form-control" placeholder="{{ __('Enter Phone Number') }}" >
                                             </div>
 
                                             <div class="col-lg-6 ">
@@ -49,17 +49,17 @@
                                                         <input type="file" accept="image/*" name="image" class="form-control w-100 file-input-change" data-id="image">
                                                     </div>
                                                     <div class="img-wrp">
-                                                        <img src="{{ asset('assets/images/icons/empty-img.svg') }}" alt="user"
+                                                        <img src="{{ asset('assets/images/icons/empty-img.svg') }}" alt=""
                                                         id="image" class="table-img">
                                                     </div>
                                                 </div>
                                             </div>
 
                                             <div class="col-lg-6 mt-2">
-                                                <label>{{__('Role')}}</label>
+                                                <label for="f-edit-4">{{__('Role')}}</label>
                                                 <div>
                                                     <div class="gpt-up-down-arrow position-relative">
-                                                    <select name="role" required class="select-2 form-control w-100" >
+                                                    <select id="f-edit-4" name="role" required class="select-2 form-control w-100" >
                                                         <option value=""> {{__('Select a role')}}</option>
                                                         @foreach ($roles as $role)
                                                         <option value="{{ $role->name }}" @selected($user->role == $role->name)> {{ ucfirst($role->name) }} </option>
@@ -71,9 +71,9 @@
                                             </div>
 
                                             <div class="col-lg-6 mt-2">
-                                                <label>{{ __('Status') }}</label>
+                                                <label for="f-edit-5">{{ __('Status') }}</label>
                                                 <div class="gpt-up-down-arrow position-relative">
-                                                    <select name="status" required class="select-2 form-control w-100">
+                                                    <select id="f-edit-5" name="status" required class="select-2 form-control w-100">
                                                         <option value=""> {{ __('Select Status') }}</option>
                                                         <option value="active" @selected($user->status == 'active')> {{ __('Active') }}</option>
                                                         <option value="pending" @selected($user->status == 'pending')> {{ __('Pending') }}</option>
@@ -83,18 +83,18 @@
                                             </div>
 
                                             <div class="col-lg-6 mt-2">
-                                                <label>{{__('Password')}}</label>
+                                                <label for="f-edit-6">{{__('Password')}}</label>
                                                 <div class="pass-field">
-                                                    <input type="password" name="password" class="form-control" placeholder="{{ __('Enter Password') }}">
+                                                    <input id="f-edit-6" type="password" name="password" class="form-control" placeholder="{{ __('Enter Password') }}">
                                                     <i class="far fa-eye eye-btn"></i>
                                                 </div>
                                             </div>
 
 
                                             <div class="col-lg-6 mt-2">
-                                                <label>{{__('Confirm Password')}}</label>
+                                                <label for="f-edit-7">{{__('Confirm Password')}}</label>
                                                 <div class="pass-field">
-                                                    <input type="password" name="password_confirmation" class="form-control" placeholder="{{ __('Enter Confirm password') }}">
+                                                    <input id="f-edit-7" type="password" name="password_confirmation" class="form-control" placeholder="{{ __('Enter Confirm password') }}">
                                                     <i class="far fa-eye eye-btn"></i>
                                                 </div>
                                             </div>

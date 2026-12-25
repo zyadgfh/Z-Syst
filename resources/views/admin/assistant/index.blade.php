@@ -3,7 +3,7 @@
 @section('main_content')
 <div class="container-fluid" style="max-width: 760px" x-data="chat()">
     <div class="card"><div class="card-body">
-        <h5>🤖 {{ __('اسأل عن مبيعاتك ومخزونك بالعربي') }}</h5>
+        <h5><i class="fas fa-robot me-1" aria-hidden="true"></i>{{ __('اسأل عن مبيعاتك ومخزونك بالعربي') }}</h5>
         <div class="border rounded p-3 mb-3" style="min-height: 260px; max-height: 420px; overflow-y: auto">
             <template x-for="(m, i) in messages" :key="i">
                 <div class="mb-2" :class="m.me ? 'text-end' : ''">
@@ -17,14 +17,14 @@
             <button class="btn btn-primary">{{ __('اسأل') }}</button>
         </form>
         <div class="mt-2 small text-muted">
-            جرّب: «كام بيعت النهاردة؟» · «عدد فواتير امبارح» · «الربح الشهر ده» · «مخزون فيتامين سي» · «ناقص مخزون» · «أعلى الأصناف مبيعًا»
+            جرّب: «كام بيعت النهاردة؟»، «عدد فواتير امبارح»، «الربح الشهر ده»، «مخزون فيتامين سي»، «ناقص مخزون»، «أعلى الأصناف مبيعًا»
         </div>
     </div></div>
 </div>
 <script>
 function chat() {
     return {
-        messages: [{me: false, text: 'أهلاً 👋 اسألني عن المبيعات أو المخزون.'}],
+        messages: [{me: false, text: 'أهلاً! اسألني عن المبيعات أو المخزون.'}],
         q: '',
         async ask() {
             const text = this.q.trim();

@@ -20,7 +20,7 @@
                     <div class="row">
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Supplier</label>
+                                <label for="filter-supplier">Supplier</label>
                                 <select class="form-control" id="filter-supplier">
                                     <option value="">All Suppliers</option>
                                 </select>
@@ -28,7 +28,7 @@
                         </div>
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Status</label>
+                                <label for="filter-status">Status</label>
                                 <select class="form-control" id="filter-status">
                                     <option value="">All Status</option>
                                     <option value="draft">Draft</option>
@@ -43,7 +43,7 @@
                         </div>
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Priority</label>
+                                <label for="filter-priority">Priority</label>
                                 <select class="form-control" id="filter-priority">
                                     <option value="">All Priorities</option>
                                     <option value="low">Low</option>
@@ -55,7 +55,7 @@
                         </div>
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Search</label>
+                                <label for="search">Search</label>
                                 <input type="text" class="form-control" id="search" placeholder="Search PO number...">
                             </div>
                         </div>

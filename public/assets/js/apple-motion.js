@@ -83,6 +83,7 @@
     }, { passive: true });
 
     /* ---- reveal choreography ---------------------------------------------- */
+    document.documentElement.classList.add('js');
     function initReveals() {
         var items = document.querySelectorAll('.ap-reveal');
         if (!items.length) return;

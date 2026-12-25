@@ -2,7 +2,7 @@
     <header class="main-header-section">
         <div class="header-wrapper">
             <div class="header-left">
-                <div class="sidebar-opener"><i class="fal fa-bars" aria-hidden="true"></i></div>
+                <button type="button" class="sidebar-opener" aria-label="{{ __('Open menu') }}"><i class="fal fa-bars" aria-hidden="true"></i></button>
                 <a target="_blank" class="view-website" href="{{ route('home') }}">
                     {{ __('View Website') }}
                     <i class="fas fa-chevron-double-right"></i>
@@ -14,7 +14,7 @@
                 <div class="language-change">
                     <div class="dropdown">
                         <button class="btn language-dropdown dropdown-toggle language-btn border-0" type="button" data-bs-toggle="dropdown"
-                            aria-expanded="false">
+                            aria-expanded="false" aria-label="{{ __('Change language') }}">
                             <img src="{{ asset('flags/' . languages()[app()->getLocale()]['flag'] . '.svg') }}" alt="" class="flag-icon">
                         </button>
                         <ul class="dropdown-menu dropdown-menu-scroll">
@@ -38,7 +38,7 @@
                 <div class="d-flex align-items-center justify-content-center h-100">
                     @if (auth()->user()->role == 'superadmin')
                         <div class="notifications dropdown">
-                            <a href="#" class="drop-notification-controller mt-1 me-3" data-bs-toggle="dropdown">
+                            <a href="#" class="drop-notification-controller mt-1 me-3" data-bs-toggle="dropdown" role="button" aria-label="{{ __('Notifications') }}">
                                 <i>
                                     <svg width="24" height="24" viewBox="0 0 21 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path fill-rule="evenodd" clip-rule="evenodd"

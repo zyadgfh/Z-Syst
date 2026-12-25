@@ -30,34 +30,34 @@
                                         
                                         <div class="row">
                                             <div class="col-md-6 mb-3">
-                                                <label class="form-label">{{ __('Product Name') }} <span class="text-danger">*</span></label>
-                                                <input type="text" class="form-control" name="name" required value="{{ old('name') }}">
+                                                <label class="form-label" for="f-create-1">{{ __('Product Name') }} <span class="text-danger">*</span></label>
+                                                <input id="f-create-1" type="text" class="form-control" name="name" required value="{{ old('name') }}">
                                                 @error('name')
                                                     <small class="text-danger">{{ $message }}</small>
                                                 @enderror
                                             </div>
                                             
                                             <div class="col-md-6 mb-3">
-                                                <label class="form-label">{{ __('Generic Name') }}</label>
-                                                <input type="text" class="form-control" name="generic_name" value="{{ old('generic_name') }}">
+                                                <label class="form-label" for="f-create-2">{{ __('Generic Name') }}</label>
+                                                <input id="f-create-2" type="text" class="form-control" name="generic_name" value="{{ old('generic_name') }}">
                                             </div>
                                             
                                             <div class="col-md-6 mb-3">
-                                                <label class="form-label">{{ __('Barcode') }}</label>
-                                                <input type="text" class="form-control" name="barcode" value="{{ old('barcode') }}">
+                                                <label class="form-label" for="f-create-3">{{ __('Barcode') }}</label>
+                                                <input id="f-create-3" type="text" class="form-control" name="barcode" value="{{ old('barcode') }}">
                                             </div>
                                             
                                             <div class="col-md-6 mb-3">
-                                                <label class="form-label">{{ __('SKU') }} <span class="text-danger">*</span></label>
-                                                <input type="text" class="form-control" name="sku" required value="{{ old('sku') }}">
+                                                <label class="form-label" for="f-create-4">{{ __('SKU') }} <span class="text-danger">*</span></label>
+                                                <input id="f-create-4" type="text" class="form-control" name="sku" required value="{{ old('sku') }}">
                                                 @error('sku')
                                                     <small class="text-danger">{{ $message }}</small>
                                                 @enderror
                                             </div>
                                             
                                             <div class="col-md-6 mb-3">
-                                                <label class="form-label">{{ __('Category') }} <span class="text-danger">*</span></label>
-                                                <select class="form-select" name="category_id" required>
+                                                <label class="form-label" for="f-create-5">{{ __('Category') }} <span class="text-danger">*</span></label>
+                                                <select id="f-create-5" class="form-select" name="category_id" required>
                                                     <option value="">{{ __('Select Category') }}</option>
                                                     @foreach ($categories as $category)
                                                         <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
@@ -71,8 +71,8 @@
                                             </div>
                                             
                                             <div class="col-md-6 mb-3">
-                                                <label class="form-label">{{ __('Manufacturer') }}</label>
-                                                <select class="form-select" name="manufacturer_id">
+                                                <label class="form-label" for="f-create-6">{{ __('Manufacturer') }}</label>
+                                                <select id="f-create-6" class="form-select" name="manufacturer_id">
                                                     <option value="">{{ __('Select Manufacturer') }}</option>
                                                     @foreach ($manufacturers as $manufacturer)
                                                         <option value="{{ $manufacturer->id }}" {{ old('manufacturer_id') == $manufacturer->id ? 'selected' : '' }}>
@@ -90,24 +90,24 @@
                                         
                                         <div class="row">
                                             <div class="col-md-4 mb-3">
-                                                <label class="form-label">{{ __('Purchase Price') }} <span class="text-danger">*</span></label>
-                                                <input type="number" step="0.01" class="form-control" name="purchase_price" required value="{{ old('purchase_price') }}">
+                                                <label class="form-label" for="f-create-7">{{ __('Purchase Price') }} <span class="text-danger">*</span></label>
+                                                <input id="f-create-7" type="number" step="0.01" class="form-control" name="purchase_price" required value="{{ old('purchase_price') }}">
                                                 @error('purchase_price')
                                                     <small class="text-danger">{{ $message }}</small>
                                                 @enderror
                                             </div>
                                             
                                             <div class="col-md-4 mb-3">
-                                                <label class="form-label">{{ __('Selling Price') }} <span class="text-danger">*</span></label>
-                                                <input type="number" step="0.01" class="form-control" name="selling_price" required value="{{ old('selling_price') }}">
+                                                <label class="form-label" for="f-create-8">{{ __('Selling Price') }} <span class="text-danger">*</span></label>
+                                                <input id="f-create-8" type="number" step="0.01" class="form-control" name="selling_price" required value="{{ old('selling_price') }}">
                                                 @error('selling_price')
                                                     <small class="text-danger">{{ $message }}</small>
                                                 @enderror
                                             </div>
                                             
                                             <div class="col-md-4 mb-3">
-                                                <label class="form-label">{{ __('Tax (%)') }}</label>
-                                                <input type="number" step="0.01" class="form-control" name="tax_rate" value="{{ old('tax_rate', 0) }}">
+                                                <label class="form-label" for="f-create-9">{{ __('Tax (%)') }}</label>
+                                                <input id="f-create-9" type="number" step="0.01" class="form-control" name="tax_rate" value="{{ old('tax_rate', 0) }}">
                                             </div>
                                         </div>
                                     </div>
@@ -118,13 +118,13 @@
                                         
                                         <div class="row">
                                             <div class="col-md-4 mb-3">
-                                                <label class="form-label">{{ __('Reorder Level') }}</label>
-                                                <input type="number" class="form-control" name="reorder_level" value="{{ old('reorder_level', 10) }}">
+                                                <label class="form-label" for="f-create-10">{{ __('Reorder Level') }}</label>
+                                                <input id="f-create-10" type="number" class="form-control" name="reorder_level" value="{{ old('reorder_level', 10) }}">
                                             </div>
                                             
                                             <div class="col-md-4 mb-3">
-                                                <label class="form-label">{{ __('Unit') }}</label>
-                                                <select class="form-select" name="unit">
+                                                <label class="form-label" for="f-create-11">{{ __('Unit') }}</label>
+                                                <select id="f-create-11" class="form-select" name="unit">
                                                     <option value="pcs" {{ old('unit') == 'pcs' ? 'selected' : '' }}>{{ __('Pieces') }}</option>
                                                     <option value="box" {{ old('unit') == 'box' ? 'selected' : '' }}>{{ __('Box') }}</option>
                                                     <option value="bottle" {{ old('unit') == 'bottle' ? 'selected' : '' }}>{{ __('Bottle') }}</option>
@@ -134,8 +134,8 @@
                                             </div>
                                             
                                             <div class="col-md-4 mb-3">
-                                                <label class="form-label">{{ __('Storage Location') }}</label>
-                                                <input type="text" class="form-control" name="storage_location" value="{{ old('storage_location') }}">
+                                                <label class="form-label" for="f-create-12">{{ __('Storage Location') }}</label>
+                                                <input id="f-create-12" type="text" class="form-control" name="storage_location" value="{{ old('storage_location') }}">
                                             </div>
                                         </div>
                                     </div>

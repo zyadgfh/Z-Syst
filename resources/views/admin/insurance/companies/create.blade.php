@@ -14,8 +14,8 @@
     @csrf
     
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Name') }}</label>
-                    <input type="text" name="name" value="{{ old('name') }}" class="form-control">
+                    <label class="form-label" for="f-create-1">{{ __('Name') }}</label>
+                    <input id="f-create-1" type="text" name="name" value="{{ old('name') }}" class="form-control">
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label">{{ __('Code') }}</label>

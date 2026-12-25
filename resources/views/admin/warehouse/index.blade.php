@@ -120,7 +120,7 @@
                                                     {{ $batch->quantity }}
                                                 </span>
                                             </td>
-                                            <td class="table-single-content">{{ format_currency($batch->purchase_price) }}</td>
+                                            <td class="table-single-content">{{ currency_format($batch->purchase_price) }}</td>
                                             <td class="table-single-content">
                                                 @if($batch->expiry_date)
                                                     <span class="badge @if($batch->expiry_date < now()) expired @elseif($batch->expiry_date <= now()->addDays(30)) expiry-soon @else badge-soft-success @endif">
@@ -195,8 +195,8 @@
                         </div>
                         
                         <div class="mb-3">
-                            <label class="form-label">{{ __('Quantity') }}</label>
-                            <input type="number" class="form-control" name="quantity" required min="1">
+                            <label class="form-label" for="f-index-1">{{ __('Quantity') }}</label>
+                            <input id="f-index-1" type="number" class="form-control" name="quantity" required min="1">
                         </div>
                         
                         <div class="mb-3">
@@ -218,7 +218,7 @@
             document.addEventListener('DOMContentLoaded', function() {
                 // Initialize counters
                 animateCounter('total_items', {{ $totalItems ?? 0 }});
-                document.getElementById('total_value').textContent = '{{ format_currency($totalValue ?? 0) }}';
+                document.getElementById('total_value').textContent = '{{ currency_format($totalValue ?? 0) }}';
                 animateCounter('low_stock_items', {{ $lowStockItems ?? 0 }});
                 animateCounter('expired_items', {{ $expiredItems ?? 0 }});
 
@@ -292,7 +292,7 @@
                     }
                 })
                 .catch(error => {
-                    toastr.error('{{ __("An error occurred") }}');
+                    toastr.error('{{ __("The request failed. Check your connection and try again.") }}');
                 });
             }
 

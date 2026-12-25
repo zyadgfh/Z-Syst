@@ -11,8 +11,8 @@
                     @csrf
 
                     <div class="mt-3">
-                        <label>{{ __('Advertising Name') }}</label>
-                        <input type="text" name="name" required class="form-control" placeholder="{{ __('Enter Name') }}">
+                        <label for="f-create-1">{{ __('Advertising Name') }}</label>
+                        <input id="f-create-1" type="text" name="name" required class="form-control" placeholder="{{ __('Enter Name') }}">
                     </div>
 
                     <div class="mt-3">
@@ -35,7 +35,7 @@
                                     data-preview="#profile-img"
                                     accept="image/*">
                                 <div class="img-wrp">
-                                    <img src="{{ asset('assets/images/icons/empty-img.svg') }}" alt="user"
+                                    <img src="{{ asset('assets/images/icons/empty-img.svg') }}" alt=""
                                         id="profile-img">
                                 </div>
                             </label>

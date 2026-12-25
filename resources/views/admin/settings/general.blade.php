@@ -19,28 +19,28 @@
                             
                             <div class="row">
                                 <div class="col-lg-12 mb-3">
-                                    <label class="form-label">{{ __('Title') }} <span class="text-danger">*</span></label>
-                                    <input type="text" name="title" value="{{ $general->value['title'] ?? '' }}" required class="form-control" placeholder="{{ __('Enter Title') }}">
+                                    <label class="form-label" for="f-general-1">{{ __('Title') }} <span class="text-danger">*</span></label>
+                                    <input id="f-general-1" type="text" name="title" value="{{ $general->value['title'] ?? '' }}" required class="form-control" placeholder="{{ __('Enter Title') }}">
                                 </div>
                                 
                                 <div class="col-lg-12 mb-3">
-                                    <label class="form-label">{{ __('Copy Right') }} <span class="text-danger">*</span></label>
-                                    <input type="text" name="copy_right" value="{{ $general->value['copy_right'] ?? '' }}" required class="form-control" placeholder="{{ __('Enter Copyright Text') }}">
+                                    <label class="form-label" for="f-general-2">{{ __('Copy Right') }} <span class="text-danger">*</span></label>
+                                    <input id="f-general-2" type="text" name="copy_right" value="{{ $general->value['copy_right'] ?? '' }}" required class="form-control" placeholder="{{ __('Enter Copyright Text') }}">
                                 </div>
 
                                 <div class="col-lg-12 mb-3">
-                                    <label class="form-label">{{ __('Admin Footer Text') }} <span class="text-danger">*</span></label>
-                                    <input type="text" name="admin_footer_text" value="{{ $general->value['admin_footer_text'] ?? '' }}" required class="form-control" placeholder="{{ __('Enter Footer Text') }}">
+                                    <label class="form-label" for="f-general-3">{{ __('Admin Footer Text') }} <span class="text-danger">*</span></label>
+                                    <input id="f-general-3" type="text" name="admin_footer_text" value="{{ $general->value['admin_footer_text'] ?? '' }}" required class="form-control" placeholder="{{ __('Enter Footer Text') }}">
                                 </div>
 
                                 <div class="col-lg-6 mb-3">
-                                    <label class="form-label">{{ __('Admin Footer Link Text') }} <span class="text-danger">*</span></label>
-                                    <input type="text" name="admin_footer_link_text" value="{{ $general->value['admin_footer_link_text'] ?? '' }}" required class="form-control" placeholder="{{ __('Enter Link Text') }}">
+                                    <label class="form-label" for="f-general-4">{{ __('Admin Footer Link Text') }} <span class="text-danger">*</span></label>
+                                    <input id="f-general-4" type="text" name="admin_footer_link_text" value="{{ $general->value['admin_footer_link_text'] ?? '' }}" required class="form-control" placeholder="{{ __('Enter Link Text') }}">
                                 </div>
 
                                 <div class="col-lg-6 mb-3">
-                                    <label class="form-label">{{ __('Admin Footer Link') }} <span class="text-danger">*</span></label>
-                                    <input type="text" name="admin_footer_link" value="{{ $general->value['admin_footer_link'] ?? '' }}" required class="form-control" placeholder="{{ __('Enter Link URL') }}">
+                                    <label class="form-label" for="f-general-5">{{ __('Admin Footer Link') }} <span class="text-danger">*</span></label>
+                                    <input id="f-general-5" type="text" name="admin_footer_link" value="{{ $general->value['admin_footer_link'] ?? '' }}" required class="form-control" placeholder="{{ __('Enter Link URL') }}">
                                 </div>
 
                                 <div class="col-lg-6 mb-3">

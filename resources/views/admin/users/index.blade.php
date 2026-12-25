@@ -51,15 +51,15 @@
 
                         <div class="d-flex align-items-center gap-3 d-print-none margin-top-print">
                             <a href="{{ route('admin.users.csv') }}">
-                                <img src="{{ asset('assets/images/icons/cvg.svg') }}" alt="user" id="">
+                                <img src="{{ asset('assets/images/icons/cvg.svg') }}" alt="{{ __('Export CSV') }}" id="">
                             </a>
                             <a href="{{ route('admin.users.excel') }}">
-                                <img src="{{ asset('assets/images/icons/exel.svg') }}" alt="user" id="">
+                                <img src="{{ asset('assets/images/icons/exel.svg') }}" alt="{{ __('Export Excel') }}" id="">
                             </a>
 
-                            <a  class="print-window">
-                                <img src="{{ asset('assets/images/icons/print.svg') }}" alt="user" id="">
-                            </a>
+                            <button type="button" class="print-window" aria-label="{{ __('Print') }}">
+                                <img src="{{ asset('assets/images/icons/print.svg') }}" alt="{{ __('Print') }}" id="">
+                            </button>
                         </div>
                     </div>
 

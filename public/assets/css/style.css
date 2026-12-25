@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&family=Roboto:wght@100;300;400;500;700;900&display=swap");
 
 :root {
-    --clr-primary: #00987f;
+    --clr-primary: #0066cc;
     --clr-white: #fff;
     --clr-white2: #f9f9f9;
     --clr-white3: #f3f7ff;
@@ -25,7 +25,7 @@
 }
 
 .primary {
-    color: #00987f;
+    color: #0066cc;
 }
 .card-light-shadow {
     box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.01) !important;
@@ -337,7 +337,7 @@ svg {
     overflow-x: hidden;
     opacity: 1;
     visibility: visible;
-    background: #00987f;
+    background: #0066cc;
     -webkit-box-shadow: 0px 0px 5px rgba(45, 51, 103, 0.15);
     box-shadow: 0px 0px 5px rgba(45, 51, 103, 0.15);
     -webkit-transition: all 0.4s ease;
@@ -433,7 +433,7 @@ svg {
 }
 .multiple-button-group .multi-delete-btn,
 .multiple-button-group .multi-delete-btn {
-    background: #00987f !important;
+    background: #0066cc !important;
     color: #fff !important;
     min-width: 110px !important;
     font-size: 14px !important;
@@ -582,7 +582,7 @@ svg {
 }
 
 .side-bar-manu li .dropdown-menu li a.active {
-    color: #00987f !important;
+    color: #0066cc !important;
 }
 
 .side-bar-manu li .dropdown-menu li li:hover:before,
@@ -593,7 +593,7 @@ svg {
 
 .side-bar-manu li .dropdown-menu li li:hover > a,
 .side-bar-manu li .dropdown-menu li li.active > a {
-    background-color: #00987f;
+    background-color: #0066cc;
     color: #fff !important;
 }
 
@@ -630,7 +630,7 @@ svg {
 
 .side-bar.active .side-bar-manu .dropdown::before {
     /* opacity: 0; */
-    color: #00987f !important;
+    color: #0066cc !important;
 }
 
 .side-bar.active .side-bar-manu li a .sidebar-icon {
@@ -672,14 +672,14 @@ svg {
 
 .nav-pills .nav-link.active,
 .nav-pills .show > .nav-link {
-    background-color: #00987f !important;
+    background-color: #0066cc !important;
 }
 .nav-pills .nav-link:hover {
-    background-color: #00987f25;
+    background-color: #0066cc25;
 }
 
 .nav-link {
-    color: #00987f;
+    color: #0066cc;
 }
 .show-btn {
     color: var(--clr-primary);
@@ -696,7 +696,7 @@ svg {
 
 .main-header-section {
     padding: 14px 20px;
-    background: linear-gradient(261.7deg, #14b8a6 2.74%, #00987f 99.02%);
+    background: linear-gradient(261.7deg, #3388ee 2.74%, #0066cc 99.02%);
     box-shadow: 8px 10px 80px rgba(0, 15, 55, 0.04);
     border-left: 1px solid #ffffff4d;
 }
@@ -980,6 +980,11 @@ svg {
     margin: 12px;
     border: 1px solid #e8e9f2;
     border-radius: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.table-container table {
+    min-width: 100%;
 }
 .table-content {
     border-top: 1px solid #e8e9f2;
@@ -1057,11 +1062,14 @@ svg {
     background: yellow;
 }
 
-.sidebar-opner {
+.sidebar-opener {
     cursor: pointer;
     font-size: 20px;
     color: #ffffff;
     margin-right: 20px;
+    background: none;
+    border: 0;
+    padding: 0;
 }
 
 .header-middle input {
@@ -1071,7 +1079,7 @@ svg {
 }
 
 .search-btn {
-    background: #00987f !important;
+    background: #0066cc !important;
     color: #fff !important;
 }
 
@@ -1423,7 +1431,7 @@ svg {
 }
 
 .table-header .button-group {
-    border-bottom: 1px solid #00987f;
+    border-bottom: 1px solid #0066cc;
 }
 
 .table-header .button-group a {
@@ -1433,21 +1441,21 @@ svg {
 }
 
 .table-header .button-group a.active {
-    background: #00987f !important;
+    background: #0066cc !important;
     color: #fff !important;
 }
 .erp-table-section .searchResults .w-60 {
     text-align: left !important;
 }
 .header-bg {
-    background-color: #00987f;
+    background-color: #0066cc;
     z-index: 50;
 }
 .add-order-btn {
     background: linear-gradient(
         261.7deg,
-        #14b8a6 2.74%,
-        #00987f 99.02%
+        #3388ee 2.74%,
+        #0066cc 99.02%
     ) !important;
     color: #fff !important;
     font-size: 16px;
@@ -1469,7 +1477,7 @@ svg {
 }
 
 .view-btn {
-    color: #00987f;
+    color: #0066cc;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -2037,13 +2045,13 @@ svg {
     line-height: 1;
 }
 .add-new-tag {
-    color: #00987f;
+    color: #0066cc;
     display: flex;
     gap: 6px;
     align-items: center;
 }
 .add-new-tag:hover {
-    color: #00987f;
+    color: #0066cc;
 }
 .role-bg {
     background-image: url("../images/role/rolebg.svg");
@@ -2055,7 +2063,7 @@ svg {
 }
 
 .admin-manage-bg {
-    background-color: #00987f1a !important;
+    background-color: #0066cc1a !important;
     border-radius: 6px;
 }
 .modal-body label {
@@ -2263,11 +2271,11 @@ svg {
 }
 
 .add-color-btn {
-    border: 1px solid #00987f;
+    border: 1px solid #0066cc;
     border-radius: 3px;
     padding: 2px 8px;
     font-size: 10px;
-    color: #00987f;
+    color: #0066cc;
     cursor: pointer;
     display: inline-block;
     line-height: 1.6;
@@ -2283,8 +2291,8 @@ input[type="date"] {
     min-width: 134px;
     background: linear-gradient(
         261.7deg,
-        #14b8a6 2.74%,
-        #00987f 99.02%
+        #3388ee 2.74%,
+        #0066cc 99.02%
     ) !important;
     border-radius: 8px;
     color: #fff;
@@ -2297,10 +2305,10 @@ input[type="date"] {
 }
 
 .border-btn {
-    border: 1px solid #00987f;
+    border: 1px solid #0066cc;
     border-radius: 8px;
     background: none !important;
-    color: #00987f;
+    color: #0066cc;
 }
 
 .table-title {
@@ -2413,8 +2421,8 @@ strong {
 }
 
 .theme-border {
-    border-color: #00987f;
-    color: #00987f;
+    border-color: #0066cc;
+    color: #0066cc;
 }
 
 .title-four {
@@ -2466,8 +2474,8 @@ strong {
     border-radius: 4px;
     background: linear-gradient(
         261.7deg,
-        #14b8a6 2.74%,
-        #00987f 99.02%
+        #3388ee 2.74%,
+        #0066cc 99.02%
     ) !important;
     padding: 0 15px;
     color: #fff !important;
@@ -2597,13 +2605,13 @@ label.upload-img-label {
 /* role-reset-btn */
 .role-reset-btn {
     font-weight: bold;
-    color: #00987f;
-    border: 1px solid #00987f;
+    color: #0066cc;
+    border: 1px solid #0066cc;
     padding: 0.2rem 0.5rem !important;
 }
 .role-reset-btn:hover {
     color: #fff !important;
-    background-color: #00987f;
+    background-color: #0066cc;
     border: 1px solid transparent;
 }
 .costing-price-wrapper {
@@ -3138,7 +3146,7 @@ input:checked + .slider:before {
     font-weight: 600;
     line-height: 24px;
     color: #fff !important;
-    background: linear-gradient(261.7deg, #14b8a6 2.74%, #00987f 99.02%);
+    background: linear-gradient(261.7deg, #3388ee 2.74%, #0066cc 99.02%);
     border-radius: 8px;
     padding: 12px 20px;
     width: 100%;
@@ -3152,15 +3160,15 @@ input:checked + .slider:before {
     padding: 14px;
     border-radius: 8px;
     margin: 16px 16px 0;
-    background-color: #00987f1c;
-    border: 1px solid #00987f;
+    background-color: #0066cc1c;
+    border: 1px solid #0066cc;
 }
 .multi-delete-container h6 {
     font-weight: 700;
-    color: #00987f;
+    color: #0066cc;
 }
 .multi-delete-container button {
-    background-color: #00987f;
+    background-color: #0066cc;
     border: none;
     outline: none;
     padding: 6px 12px;
@@ -3179,7 +3187,7 @@ input:checked + .slider:before {
 }
 
 .mybazar-login-wrapper .input-group input:focus-visible {
-    border: 1px solid #00987f !important;
+    border: 1px solid #0066cc !important;
 }
 
 .mybazar-login-section .button-group {
@@ -3305,7 +3313,7 @@ input:checked + .slider:before {
     overflow: hidden;
     margin: 0 auto;
     margin-top: -40px;
-    border: 2px solid #00987f;
+    border: 2px solid #0066cc;
 }
 
 .erp-dashboard-profile-section {
@@ -3395,7 +3403,7 @@ input:checked + .slider:before {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
     color: #fff !important;
-    background: #00987f;
+    background: #0066cc;
 }
 
 .input-group .form-control {
@@ -3534,7 +3542,7 @@ input:checked + .slider:before {
 }
 
 .service-btn-possition {
-    background: #00987f !important;
+    background: #0066cc !important;
     color: #fff !important;
     font-size: 20px;
     height: 40px;
@@ -3647,7 +3655,7 @@ select {
 }
 
 .form-switch .form-check-input:checked {
-    background-color: #00987f;
+    background-color: #0066cc;
 }
 
 .commercial-invoice tr,
@@ -4871,7 +4879,7 @@ tr.position-relative td {
 .table-search button {
     width: 29px;
     border-radius: 6px;
-    background: #00987f;
+    background: #0066cc;
     color: #fff;
     position: absolute;
     top: 3px;
@@ -5043,10 +5051,10 @@ tr.position-relative td {
     padding-top: 15px;
 }
 .footer-container {
-    background-color: #00987f;
+    background-color: #0066cc;
 }
 .text-ancor {
-    color: #00987f;
+    color: #0066cc;
 }
 .footer-content {
     background-color: #f4f4f4;
@@ -5422,7 +5430,7 @@ tr.position-relative td {
     font-size: 30px;
     font-weight: 600;
     color: white;
-    background-color: #00987f;
+    background-color: #0066cc;
     right: 0px;
     top: 100px;
     padding: 8px 18px;
@@ -5442,7 +5450,7 @@ tr.position-relative td {
     padding: 0px;
 }
 .in-table-row-bottom .total-amound {
-    background-color: #00987f;
+    background-color: #0066cc;
     color: white;
     padding: 3px;
 }
@@ -5454,7 +5462,7 @@ tr.position-relative td {
     border: 1px solid gray;
 }
 .in-table-header .head-black {
-    background-color: #00987f !important;
+    background-color: #0066cc !important;
     color: white;
     padding: 12px 14px;
     font-weight: 800;
@@ -5484,7 +5492,7 @@ tr.position-relative td {
 .in-footer {
     bottom: 0px;
     left: 0;
-    background-color: #00987f;
+    background-color: #0066cc;
     width: 100%;
     display: flex;
     align-items: center;
@@ -5625,3 +5633,18 @@ input[type="number"] {
     border-radius: 50%;
 }
 /* Plan Indicator end*/
+
+/* Icon-only print controls are real buttons now; reset their native chrome.
+   Invoice buttons keep their own .print-btn-2 styling. */
+button.print-window:not([class*="print-btn"]) {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+/* Stock and expiry states: each one has a word and a color, never color alone. */
+.badge.out-of-stock, .badge.expired { background: #fde8e8; color: #b42318; }
+.badge.low-stock, .badge.expiry-soon { background: #fff4e5; color: #9a5b00; }
+.badge.badge-soft-success { background: #e6f7ee; color: #137a3e; }
+.badge.badge-soft-danger { background: #fde8e8; color: #b42318; }

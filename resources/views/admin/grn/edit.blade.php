@@ -15,8 +15,8 @@
     @method('PUT')
     
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Received date') }}</label>
-                    <input type="date" name="received_date" value="{{ old('received_date', $grn ? $grn->received_date : '') }}" class="form-control">
+                    <label class="form-label" for="f-edit-1">{{ __('Received date') }}</label>
+                    <input id="f-edit-1" type="date" name="received_date" value="{{ old('received_date', $grn ? $grn->received_date : '') }}" class="form-control">
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label">{{ __('Location') }}</label>

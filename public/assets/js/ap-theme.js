@@ -71,7 +71,7 @@
 
         const host = document.querySelector('.ap-theme-toggle-mount');
         if (host) host.appendChild(btn);
-        else document.body.appendChild(btn);
+        else if (document.body.classList.contains('ap-theme')) document.body.appendChild(btn);
     }
 
     if (document.readyState === 'loading') {

@@ -13,7 +13,7 @@
                     @method('put')
 
                     <div class="mt-3">
-                        <label>{{ __('Customer') }} ({{ __('Optional') }})</label>
+                        <label for="edit-party_id">{{ __('Customer') }} ({{ __('Optional') }})</label>
                         <select name="party_id" class="form-control" id="edit-party_id">
                             <option value="">{{ __('Select Customer') }}</option>
                             @foreach ($parties as $party)
@@ -23,7 +23,7 @@
                     </div>
 
                     <div class="mt-3">
-                        <label>{{ __('Prescription Number') }}</label>
+                        <label for="edit-prescription-number">{{ __('Prescription Number') }}</label>
                         <input type="text" name="prescription_number" class="form-control" id="edit-prescription-number">
                     </div>
 
@@ -52,7 +52,7 @@
                     </div>
 
                     <div class="mt-3">
-                        <label>{{ __('Review Notes') }}</label>
+                        <label for="edit-review-notes">{{ __('Review Notes') }}</label>
                         <textarea name="review_notes" class="form-control" id="edit-review-notes" rows="3"></textarea>
                     </div>
 
@@ -66,7 +66,7 @@
                         <div class="upload-img-v2 chosen-img">
                             <label class="upload-v4 d-flex align-items-center justify-content-center">
                                 <div class="img-wrp">
-                                    <img src="{{ asset('assets/images/icons/upload-icon.svg') }}" alt="user"
+                                    <img src="{{ asset('assets/images/icons/upload-icon.svg') }}" alt="{{ __('Upload') }}"
                                         id="edit-prescription-image">
                                 </div>
                                 <input type="file" name="image" class="d-none"
@@ -77,7 +77,7 @@
                     </div>
 
                     <div class="mt-3">
-                        <label>{{ __('Status') }}</label>
+                        <label for="edit-status">{{ __('Status') }}</label>
                         <select name="status" class="form-control" id="edit-status">
                             <option value="pending">{{ __('Pending') }}</option>
                             <option value="used">{{ __('Used') }}</option>

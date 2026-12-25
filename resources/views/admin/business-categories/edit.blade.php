@@ -23,8 +23,8 @@
                         <div class="add-suplier-modal-wrapper d-block">
                             <div class="row">
                                 <div class="col-lg-6 mb-2">
-                                    <label>{{ __('Buisness Name') }}</label>
-                                    <input type="text" value="{{ $category->name }}" name="name" required class="form-control" placeholder="{{ __('Enter Buisness Name') }}">
+                                    <label for="f-edit-1">{{ __('Buisness Name') }}</label>
+                                    <input id="f-edit-1" type="text" value="{{ $category->name }}" name="name" required class="form-control" placeholder="{{ __('Enter Buisness Name') }}">
                                 </div>
 
                                 <div class="col-lg-6 mb-2">
@@ -39,8 +39,8 @@
                                 </div>
 
                                 <div class="col-lg-12 mb-2">
-                                    <label>{{ __('Description') }}</label>
-                                    <textarea type="text" name="description" class="form-control" placeholder="{{ __('Enter Description') }}">{{ $category->description }}</textarea>
+                                    <label for="f-edit-2">{{ __('Description') }}</label>
+                                    <textarea id="f-edit-2" type="text" name="description" class="form-control" placeholder="{{ __('Enter Description') }}">{{ $category->description }}</textarea>
                                 </div>
 
                                 <div class="col-lg-12">

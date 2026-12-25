@@ -22,8 +22,8 @@
                             <div class="row">
 
                                 <div class="col-lg-6 mb-2">
-                                    <label>{{ __('Business Name') }}</label>
-                                    <input type="text" name="companyName" required class="form-control" placeholder="{{ __('Enter Company Name') }}">
+                                    <label for="f-create-1">{{ __('Business Name') }}</label>
+                                    <input id="f-create-1" type="text" name="companyName" required class="form-control" placeholder="{{ __('Enter Company Name') }}">
                                 </div>
 
                                 <div class="col-lg-6 mb-2">
@@ -41,9 +41,9 @@
                                 </div>
 
                                 <div class="col-lg-6 mb-2">
-                                    <label>{{__('Subscription Plan')}}</label>
+                                    <label for="f-create-2">{{__('Subscription Plan')}}</label>
                                     <div class="gpt-up-down-arrow position-relative">
-                                        <select name="plan_subscribe_id"
+                                        <select id="f-create-2" name="plan_subscribe_id"
                                                 class="form-control table-select w-100 role">
                                             <option value=""> {{__('Select Plan')}}</option>
                                             @foreach ($plans as $plan)
@@ -55,8 +55,8 @@
                                 </div>
 
                                 <div class="col-lg-6 mb-2">
-                                    <label>{{ __('Phone') }}</label>
-                                    <input type="text" name="phoneNumber" required class="form-control" placeholder="{{ __('Enter Phone Number') }}">
+                                    <label for="f-create-3">{{ __('Phone') }}</label>
+                                    <input id="f-create-3" type="text" name="phoneNumber" required class="form-control" placeholder="{{ __('Enter Phone Number') }}">
                                 </div>
 
                                 <div class="col-lg-6 mb-2">
@@ -70,8 +70,8 @@
                                 </div>
 
                                 <div class="col-lg-6 mb-2">
-                                    <label>{{ __('Address') }}</label>
-                                    <input type="text" name="address" required class="form-control" placeholder="{{ __('Enter Address') }}">
+                                    <label for="f-create-4">{{ __('Address') }}</label>
+                                    <input id="f-create-4" type="text" name="address" required class="form-control" placeholder="{{ __('Enter Address') }}">
                                 </div>
 
                                 <div class="col-lg-6">
@@ -90,7 +90,7 @@
                                             <input type="file" accept="image/*" name="pictureUrl" class="form-control w-100 file-input-change" data-id="image">
                                         </div>
                                         <div class="img-wrp">
-                                            <img src="{{ asset('assets/images/icons/empty-img.svg') }}" alt="user"
+                                            <img src="{{ asset('assets/images/icons/empty-img.svg') }}" alt=""
                                             id="image" class="table-img">
                                         </div>
                                     </div>
