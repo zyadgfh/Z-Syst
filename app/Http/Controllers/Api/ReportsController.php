@@ -15,6 +15,7 @@ use App\Models\Sale;
 use App\Models\SaleReturn;
 use App\Models\SaleReturnDetails;
 use App\Models\StockAudit;
+use App\Queries\LowStockProducts;
 use Illuminate\Support\Facades\DB;
 
 class ReportsController extends Controller
@@ -242,12 +243,13 @@ class ReportsController extends Controller
 
     public function lowStockReport(ReportRequest $request)
     {
-        $query = DB::table('products')
-            ->where('products.business_id', auth()->user()->business_id)
-            ->join('stocks', 'products.id', '=', 'stocks.product_id')
+        // HAVING cannot reference a SELECT alias on PostgreSQL (MySQL and
+        // sqlite accept it), so LowStockProducts spells the comparison out. The
+        // extra grouped columns are PostgreSQL's rule that every non-aggregated
+        // selected column appears in GROUP BY.
+        $query = LowStockProducts::forBusiness((int) auth()->user()->business_id)
             ->select('products.id', 'products.product_name', 'products.product_code', 'products.alert_qty', 'products.sales_price', DB::raw('SUM(stocks.product_stock) as totalStock'))
-            ->groupBy('products.id', 'products.product_name', 'products.product_code', 'products.alert_qty', 'products.sales_price')
-            ->havingRaw('totalStock < alert_qty')
+            ->groupBy('products.product_name', 'products.product_code', 'products.sales_price')
             ->when($request->filled('search'), function ($query) use ($request) {
                 $term = '%'.$request->input('search').'%';
                 // DB::table() applies no global scopes, so the explicit
@@ -260,7 +262,9 @@ class ReportsController extends Controller
             });
 
         $data = (clone $query)->paginate($request->input('per_page', 10));
-        $total_item = (clone $query)->count();
+        // count() on a grouped query counts the rows of the first group; the
+        // sub-select counts the groups, which is what the report total means.
+        $total_item = DB::query()->fromSub(clone $query, 'low_stock')->count();
 
         return response()->json([
             'message' => __('Data fetched successfully.'),

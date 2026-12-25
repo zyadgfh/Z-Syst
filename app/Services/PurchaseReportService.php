@@ -55,7 +55,10 @@ class PurchaseReportService
                 'quantity' => $item->quantity,
                 'total' => $item->total,
                 'po_number' => $item->purchaseOrder->po_number,
-                'po_date' => $item->purchaseOrder->order_date,
+                // purchase_orders has no order_date column (neither the
+                // migrations nor the model declare one), so this read always
+                // returned null. created_at is the row's order timestamp.
+                'po_date' => $item->purchaseOrder->created_at,
             ];
         })->toArray();
     }
@@ -64,14 +67,24 @@ class PurchaseReportService
     {
         $query = PurchaseOrder::forBusiness($businessId);
 
-        if ($period === 'monthly') {
-            $query->selectRaw(\App\Support\SqlDate::format('order_date', '%Y-%m') . ' as period, COUNT(*) as total, SUM(total_amount) as amount')
-                ->groupBy('period')
-                ->orderBy('period');
-        } elseif ($period === 'yearly') {
-            $query->selectRaw('YEAR(order_date) as period, COUNT(*) as total, SUM(total_amount) as amount')
-                ->groupBy('period')
-                ->orderBy('period');
+        // The bucket expression is dialect-specific (DATE_FORMAT / to_char /
+        // strftime, and YEAR() / EXTRACT), so it comes from SqlDate. Repeating
+        // it in GROUP BY and ORDER BY instead of naming the alias keeps this
+        // identical on MySQL, sqlite and PostgreSQL.
+        //
+        // The bucket is created_at, not order_date: purchase_orders has no
+        // order_date column in the migrations or on the model, so both branches
+        // of this query used to fail with an unknown column on every driver.
+        $bucket = match ($period) {
+            'monthly' => \App\Support\SqlDate::format('created_at', '%Y-%m'),
+            'yearly' => \App\Support\SqlDate::year('created_at'),
+            default => null,
+        };
+
+        if ($bucket !== null) {
+            $query->selectRaw($bucket.' as period, COUNT(*) as total, SUM(total_amount) as amount')
+                ->groupByRaw($bucket)
+                ->orderByRaw($bucket);
         }
 
         return $query->get()->toArray();

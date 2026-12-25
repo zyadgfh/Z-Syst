@@ -8,6 +8,7 @@ use App\Models\BusinessCategory;
 use App\Models\Plan;
 use App\Models\PlanSubscribe;
 use App\Models\User;
+use App\Support\SqlDate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -56,11 +57,20 @@ class DashboardController extends Controller
     {
         $year = $request->input('year', date('Y'));
 
-        $subscriptions = PlanSubscribe::whereYear('created_at', request('year') ?? date('Y'))
-            ->selectRaw('MONTHNAME(created_at) as month, SUM(price) as total_amount')
-            ->whereYear('created_at', $year)
-            ->groupBy('month')
-            ->get();
+        // MONTHNAME() is MySQL-only: PostgreSQL has to_char() and sqlite has no
+        // month names at all. Group the month number in SQL, resolve the name in
+        // PHP, and the payload keeps its {month, total_amount} shape.
+        $month = SqlDate::month('created_at');
+
+        $subscriptions = PlanSubscribe::whereYear('created_at', $year)
+            ->selectRaw($month.' as month_number, SUM(price) as total_amount')
+            ->groupByRaw($month)
+            ->orderByRaw($month)
+            ->get()
+            ->map(fn ($row) => [
+                'month' => SqlDate::monthName((int) $row->month_number),
+                'total_amount' => $row->total_amount,
+            ]);
 
         return response()->json($subscriptions);
     }

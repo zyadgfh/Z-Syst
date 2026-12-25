@@ -85,9 +85,14 @@ class ForecastService
             ->where('sales.business_id', $businessId)
             ->where('sales.sale_date', '>=', now()->subDays(56)->toDateString())
             ->groupBy('dow')
-            ->selectRaw(DB::connection()->getDriverName() === 'sqlite'
-                ? "CAST(strftime('%w', sales.sale_date) AS INTEGER) dow, SUM(sale_details.quantities) qty"
-                : 'EXTRACT(DOW FROM sales.sale_date) dow, SUM(sale_details.quantities) qty')
+            // Sunday = 0 on all three dialects, so the weekday factors line up
+            // whichever database serves the request. DAYOFWEEK() is MySQL's and
+            // is 1-based from Sunday, hence the -1.
+            ->selectRaw(match (DB::connection()->getDriverName()) {
+                'sqlite' => "CAST(strftime('%w', sales.sale_date) AS INTEGER) dow, SUM(sale_details.quantities) qty",
+                'pgsql' => 'EXTRACT(DOW FROM sales.sale_date)::int dow, SUM(sale_details.quantities) qty',
+                default => '(DAYOFWEEK(sales.sale_date) - 1) dow, SUM(sale_details.quantities) qty',
+            })
             ->pluck('qty', 'dow');
 
         $avg = max(1, (float) $rows->avg());
