@@ -37,14 +37,10 @@ class SupabaseAuthClient
             'password' => $password,
         ];
 
-        // When CAPTCHA protection is enabled on the Supabase project, GoTrue
-        // refuses the grant unless a token verified by the configured provider
-        // (hCaptcha / Turnstile) is present.
-        if ($captchaToken !== null && $captchaToken !== '') {
-            $payload[(string) config('supabase.captcha.token_field', 'captcha_token')] = $captchaToken;
-        }
-
-        $response = $this->request()->post($this->endpoint('token').'?grant_type=password', $payload);
+        $response = $this->request()->post(
+            $this->endpoint('token').'?grant_type=password',
+            $this->withCaptcha($payload, $captchaToken)
+        );
 
         if (! $response->successful()) {
             throw new RuntimeException(
@@ -77,12 +73,16 @@ class SupabaseAuthClient
      * Trigger a password-recovery email. GoTrue owns the token; the link lands
      * on SITE_URL with the recovery token, which NewPasswordController then
      * exchanges for a new password.
+     *
+     * /recover sits behind the same CAPTCHA middleware as /token, so with
+     * CAPTCHA protection on this call needs a verified token too — otherwise
+     * GoTrue refuses it and no recovery email is sent.
      */
-    public function recover(string $email): bool
+    public function recover(string $email, ?string $captchaToken = null): bool
     {
-        $response = $this->request()->post($this->endpoint('recover'), [
+        $response = $this->request()->post($this->endpoint('recover'), $this->withCaptcha([
             'email' => $email,
-        ]);
+        ], $captchaToken));
 
         return $response->successful();
     }
@@ -112,6 +112,29 @@ class SupabaseAuthClient
         $response = $this->request($accessToken)->get($this->endpoint('user'));
 
         return $response->successful() ? $response->json() : null;
+    }
+
+    /**
+     * Attach a CAPTCHA token in the shape GoTrue actually reads.
+     *
+     * GoTrue's captcha middleware unmarshals the request body as
+     * {"gotrue_meta_security": {"captcha_token": "..."}} and refuses anything
+     * else. A top-level captcha_token is ignored, so with CAPTCHA protection
+     * enabled the request is rejected with "no captcha_token found" — the
+     * total-lockout failure this wiring exists to prevent.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    protected function withCaptcha(array $payload, ?string $captchaToken): array
+    {
+        if ($captchaToken === null || $captchaToken === '') {
+            return $payload;
+        }
+
+        $payload['gotrue_meta_security'] = ['captcha_token' => $captchaToken];
+
+        return $payload;
     }
 
     protected function request(?string $accessToken = null): PendingRequest

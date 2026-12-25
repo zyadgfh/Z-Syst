@@ -74,3 +74,23 @@
 ## ٧. ملاحظة على الأولوية
 
 بعد إغلاق التسجيل الذاتي (`disable_signup=true`)، صار CAPTCHA يحمي فقط: تسجيل الدخول وإعادة تعيين كلمة المرور. الحماية الأهم الآن هي **طول كلمة المرور** (ما زالت 6)، لأنها الضعف الفعلي في مواجهة التخمين — وCAPTCHA لا تحمي من كلمة مرور ضعيفة. أنصح بإتمام الاثنين معًا قبل أول عميل حقيقي.
+
+---
+
+## ٨. تصحيح 2026-12-25 — شكل التوكن، و`/recover`
+
+قراءة كود GoTrue نفسه (`internal/api/middleware.go`، `internal/api/api.go`) أظهرت خطأين في التوصيل السابق:
+
+**أ) الشكل الصحيح للتوكن.** وسيط `verifyCaptcha` يقرأ الجسم ككائن **متداخل**:
+
+```json
+{"gotrue_meta_security": {"captcha_token": "..."}}
+```
+
+ولا يقرأ `captcha_token` على المستوى الأعلى إطلاقًا. النسخة السابقة كانت ترسله مسطّحًا، ومعناه أن أول لحظة يُشغَّل فيها CAPTCHA في Supabase كان **كل** دخول سيُرفض بـ `captcha protection: request disallowed (no captcha_token found)` — القفل نفسه الذي حذّرت منه الوثيقة، لكن من سبب مختلف. صُحّح في `SupabaseAuthClient::withCaptcha()`.
+
+**ب) `/recover` محمي أيضًا.** `api.go` يضع `verifyCaptcha` على `/token` و`/recover` و`/signup` و`/resend` و`/magiclink` و`/otp` (ما عدا `grant_type` من نوع pkce وrefresh_token وid_token). لذلك نموذج «نسيت كلمة المرور» يحتاج الودجت كذلك، وإلا توقفت إعادة تعيين كلمة المرور لحظة التفعيل. أُضيف الودجت إلى `auth/forgot-password.blade.php` وتمرير التوكن إلى `recover()`.
+
+**ج) استثناءان:** الطلب الذي يحمل توكن خدمة بدور admin يتجاوز الفحص (`requireAdminCredentials`)، و`grant_type=refresh_token` لا يخضع للفحص.
+
+**د) الاختبارات:** `tests/Feature/HcaptchaWiringTest.php` تثبّت الشكل المتداخل على `/token` و`/recover`، وتثبت أن النموذجين يرسمان الودجت عند التفعيل فقط.
