@@ -208,6 +208,15 @@
 }
 .ap-theme .dropdown-item:hover { background: rgba(0, 113, 227, 0.08); }
 
+/* The admin sidebar owns its submenu surface: transparent over the coloured
+   rail, white links. The themed white surface above would put white text on
+   white for every item except the active one. */
+.ap-theme .side-bar .dropdown-menu {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
 /* ---- Progress / spinners -------------------------------------------------------- */
 .ap-theme .progress { background: var(--ap-bg); border-radius: 980px; }
 .ap-theme .progress-bar { background: var(--ap-accent); border-radius: 980px; }

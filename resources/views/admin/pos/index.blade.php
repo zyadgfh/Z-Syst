@@ -12,10 +12,10 @@
         <div class="col-12">
             <div class="card"><div class="card-body py-2 d-flex flex-wrap align-items-center gap-3">
                 <span class="badge {{ $shiftOpen ? 'bg-success' : 'bg-secondary' }} p-2" id="shiftBadge">
-                    {{ $shiftOpen ? '💰 '.__('وردية مفتوحة: ').$shiftNumber : '💰 '.__('لا وردية مفتوحة — افتحها من الورديات') }}
+                    <i class="fas fa-cash-register me-1" aria-hidden="true"></i>{{ $shiftOpen ? __('وردية مفتوحة: ').$shiftNumber : __('لا وردية مفتوحة — افتحها من الورديات') }}
                 </span>
                 <span class="badge bg-secondary p-2" id="netBadge">…</span>
-                <input id="couponCode" class="form-control form-control-sm d-inline-block" style="width: 160px" placeholder="{{ __('كوبون خصم (اختياري)') }}">
+                <input id="couponCode" class="form-control form-control-sm d-inline-block" style="width: 160px" placeholder="{{ __('كوبون خصم (اختياري)') }}" aria-label="{{ __('كوبون خصم (اختياري)') }}">
                 <span id="promoInfo" class="small text-success"></span>
                 <span id="interactionWarnings" class="small text-danger flex-grow-1"></span>
             </div></div>
@@ -28,8 +28,8 @@
                     {{ $approved ? __('الجهاز مُعتمد') : __('الجهاز بانتظار الاعتماد — إدارة الأجهزة') }}
                 </span>
                 @if($device)
-                    <span class="text-muted small">🖥 {{ $device->name }} ({{ $device->type }})</span>
-                    <span class="text-muted small">{{ __('ماسح') }}: {{ $device->has_scanner ? '✓' : '—' }}</span>
+                    <span class="text-muted small"><i class="fas fa-desktop me-1" aria-hidden="true"></i>{{ $device->name }} ({{ $device->type }})</span>
+                    <span class="text-muted small">{{ __('ماسح') }}: {{ $device->has_scanner ? __('متصل') : __('غير متصل') }}</span>
                 @endif
                 <span class="text-muted small">
                     {{ __('طابعة باركود') }}: {{ $devicePayload['printers']['barcode']['name'] ?? '—' }}
@@ -37,7 +37,7 @@
                 <span class="text-muted small">
                     {{ __('طابعة إيصالات') }}: {{ $devicePayload['printers']['receipt']['name'] ?? '—' }}
                 </span>
-                <a href="{{ route('admin.device-setup.index') }}" class="btn btn-sm btn-light ms-auto">⚙ {{ __('إعدادات الأجهزة') }}</a>
+                <a href="{{ route('admin.device-setup.index') }}" class="btn btn-sm btn-light ms-auto"><i class="fas fa-cog me-1" aria-hidden="true"></i>{{ __('إعدادات الأجهزة') }}</a>
             </div></div>
         </div>
 
@@ -45,9 +45,9 @@
         <div class="col-lg-8">
             <div class="card">
                 <div class="card-body">
-                    <label class="form-label fw-bold">{{ __('امسح الباركود أو اكتب الكود ثم Enter') }}</label>
+                    <label class="form-label fw-bold" for="scanBox">{{ __('امسح الباركود أو اكتب الكود ثم Enter') }}</label>
                     <input type="text" id="scanBox" class="form-control form-control-lg font-monospace"
-                           placeholder="⌨ {{ __('حقل الماسح — يعمل تلقائيًا عند المسح') }}" autocomplete="off">
+                           placeholder="{{ __('حقل الماسح — يعمل تلقائيًا عند المسح') }}" autocomplete="off">
                     <div id="scanHint" class="form-text">
                         {{ __('الماسح يكتب الكود كضربات لوحة مفاتيح وينهيه بـ Enter — سيتعرف عليه الحقل ويفرد الصنف في الفاتورة.') }}
                     </div>
@@ -76,16 +76,16 @@
                     <tr class="fs-5 fw-bold"><td>{{ __('الإجمالي') }}</td><td class="text-end" id="sumTotal">0.00</td></tr>
                 </table>
 
-                <label class="form-label">{{ __('المدفوع') }}</label>
+                <label class="form-label" for="paidAmount">{{ __('المدفوع') }}</label>
                 <input type="number" id="paidAmount" step="0.01" min="0" class="form-control form-control-lg mb-2" value="0">
 
-                <select id="paymentType" class="form-select mb-3">
+                <select id="paymentType" class="form-select mb-3" aria-label="{{ __('طريقة الدفع') }}">
                     <option value="cash">{{ __('نقدي') }}</option>
                     <option value="card">{{ __('بطاقة') }}</option>
                     <option value="wallet">{{ __('محفظة') }}</option>
                 </select>
 
-                <button id="checkoutBtn" class="btn btn-success btn-lg w-100">✓ {{ __('إتمام البيع') }}</button>
+                <button id="checkoutBtn" class="btn btn-success btn-lg w-100"><i class="fas fa-check me-1" aria-hidden="true"></i>{{ __('إتمام البيع') }}</button>
                 <div id="posMsg" class="alert d-none mt-3 mb-0 py-2"></div>
             </div></div>
         </div>
@@ -154,7 +154,7 @@
             }).then(r => r.json()).catch(() => null);
             if (!res || !res.success) return;
             box.textContent = res.data.length
-                ? '⚠️ ' + res.data.map(w => w.severity.toUpperCase() + ': ' + w.between.join(' + ') + ' — ' + w.description).join(' | ')
+                ? res.data.map(w => w.severity.toUpperCase() + ': ' + w.between.join(' + ') + ' — ' + w.description).join(' | ')
                 : '';
             if (res.data.length) beep(320);
         }, 400);
@@ -194,7 +194,7 @@
                     '<input class="form-control form-control-sm dose-text mt-1" data-key="' + key + '" placeholder="{{ __('جرعة مخصصة — 1-0-1 بعد الأكل') }}" value="' + (line.dose || '').replace(/"/g, '&quot;') + '">' +
                 '</td>' +
                 '<td class="text-end line-total">' + (line.qty * line.price).toFixed(2) + '</td>' +
-                '<td><button class="btn btn-sm btn-light rm" data-key="' + key + '">✕</button></td>';
+                '<td><button class="btn btn-sm btn-light rm" data-key="' + key + '" aria-label="{{ __('حذف') }}"><i class="fas fa-times" aria-hidden="true"></i></button></td>';
             cartBody.appendChild(tr);
         }
         cartBody.querySelectorAll('.qty').forEach(i => i.onchange = () => { cart.get(i.dataset.key).qty = Math.max(1, +i.value); renderCart(); });
@@ -296,7 +296,7 @@
         localStorage.setItem('zsyst_offline_sales', JSON.stringify(q));
         cart.clear(); renderCart();
         document.getElementById('paidAmount').value = 0;
-        flash('warning', '📡 {{ __('لا اتصال — حُفظ الفاتورة وستتزامن تلقائيًا عند عودة الشبكة') }} (' + q.length + ')');
+        flash('warning', '{{ __('لا اتصال — حُفظ الفاتورة وستتزامن تلقائيًا عند عودة الشبكة') }} (' + q.length + ')');
     }
 
     async function replayQueue() {
@@ -310,14 +310,14 @@
         if (res && res.success) {
             const remain = res.data.failed || [];
             localStorage.setItem('zsyst_offline_sales', JSON.stringify(q.filter(p => remain.some(f => f.client_uuid === p.client_uuid))));
-            flash('success', '✅ {{ __('تمت مزامنة فواتير الأوفلاين') }}: ' + res.data.accepted.length + ' ✓, ' + res.data.duplicates.length + ' {{ __('مكررة تم تجاهلها') }}');
+            flash('success', '{{ __('تمت مزامنة فواتير الأوفلاين') }}: ' + res.data.accepted.length + ' {{ __('مقبولة') }}, ' + res.data.duplicates.length + ' {{ __('مكررة تم تجاهلها') }}');
         }
     }
 
     const netBadge = document.getElementById('netBadge');
     function paintNet() {
         netBadge.className = 'badge p-2 ' + (navigator.onLine ? 'bg-success' : 'bg-danger');
-        netBadge.textContent = navigator.onLine ? '🌐 {{ __('متصل') }}' : '📡 {{ __('أوفلاين — يُخزن محليًا') }}';
+        netBadge.textContent = navigator.onLine ? '{{ __('متصل') }}' : '{{ __('أوفلاين — يُخزن محليًا') }}';
         if (navigator.onLine) replayQueue();
     }
     window.addEventListener('online', paintNet);

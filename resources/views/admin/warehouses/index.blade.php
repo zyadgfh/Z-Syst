@@ -12,7 +12,7 @@
                     <div class="table-header p-16">
                         <h4>{{ __('Warehouses') }}</h4>
                         @can('warehouses-create')
-                            <a type="button" href="{{ route('admin.warehouses.create') }}" class="add-order-btn rounded-2 active">
+                            <a href="{{ route('admin.warehouses.create') }}" class="add-order-btn rounded-2 active">
                                 <i class="fas fa-plus-circle me-1"></i> {{ __('Add Warehouse') }}
                             </a>
                         @endcan

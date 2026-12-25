@@ -14,8 +14,8 @@
     @csrf
     
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('From warehouse') }}</label>
-                    <select name="from_warehouse_id" class="form-select" required>
+                    <label class="form-label" for="f-create-1">{{ __('From warehouse') }}</label>
+                    <select id="f-create-1" name="from_warehouse_id" class="form-select" required>
                         <option value="">--</option>
                         @foreach($warehouses as $item)
                             <option value="{{ $item->id }}" >{{ $item->name }}</option>
@@ -23,8 +23,8 @@
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('To warehouse') }}</label>
-                    <select name="to_warehouse_id" class="form-select" required>
+                    <label class="form-label" for="f-create-2">{{ __('To warehouse') }}</label>
+                    <select id="f-create-2" name="to_warehouse_id" class="form-select" required>
                         <option value="">--</option>
                         @foreach($warehouses as $item)
                             <option value="{{ $item->id }}" >{{ $item->name }}</option>
@@ -32,8 +32,8 @@
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Quantity') }}</label>
-                    <input type="number" name="quantity" value="{{ old('quantity') }}" class="form-control">
+                    <label class="form-label" for="f-create-3">{{ __('Quantity') }}</label>
+                    <input id="f-create-3" type="number" name="quantity" value="{{ old('quantity') }}" class="form-control">
                 </div>
                 <div class="col-12 mb-3">
                     <label class="form-label">{{ __('Notes') }}</label>

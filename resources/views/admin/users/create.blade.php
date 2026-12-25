@@ -28,20 +28,20 @@
                                     <div class="add-suplier-modal-wrapper mt-2">
                                         <div class="row">
                                             <div class="col-lg-6 mt-3">
-                                                <label>{{ __('Full Name') }}</label>
-                                                <input type="text" name="name" required class="form-control"
+                                                <label for="f-create-1">{{ __('Full Name') }}</label>
+                                                <input id="f-create-1" type="text" name="name" required class="form-control"
                                                     placeholder="{{ __('Enter Name') }}">
                                             </div>
 
                                             <div class="col-lg-6 mt-3">
-                                                <label>{{ __('Email') }}</label>
-                                                <input type="text" name="email" required class="form-control"
+                                                <label for="f-create-2">{{ __('Email') }}</label>
+                                                <input id="f-create-2" type="text" name="email" required class="form-control"
                                                     placeholder="{{ __('Enter Email Address') }}">
                                             </div>
 
                                             <div class="col-lg-6 mt-2">
-                                                <label>{{ __('Phone') }}</label>
-                                                <input type="text" name="phone" class="form-control"
+                                                <label for="f-create-3">{{ __('Phone') }}</label>
+                                                <input id="f-create-3" type="text" name="phone" class="form-control"
                                                     placeholder="{{ __('Enter Phone Number') }}">
                                             </div>
 
@@ -54,15 +54,15 @@
                                                     </div>
                                                     <div class="img-wrp">
                                                         <img src="{{ asset('assets/images/icons/empty-img.svg') }}"
-                                                            alt="user" id="image" class="table-img">
+                                                            alt="" id="image" class="table-img">
                                                     </div>
                                                 </div>
                                             </div>
 
                                             <div class="col-lg-6 mt-2">
-                                                <label>{{ __('Role') }}</label>
+                                                <label for="f-create-4">{{ __('Role') }}</label>
                                                 <div class="gpt-up-down-arrow position-relative">
-                                                    <select name="role" required class="select-2 form-control w-100">
+                                                    <select id="f-create-4" name="role" required class="select-2 form-control w-100">
                                                         <option value=""> {{ __('Select a role') }}</option>
                                                         @foreach ($roles as $role)
                                                             <option value="{{ $role->name }}"
@@ -75,9 +75,9 @@
                                             </div>
 
                                             <div class="col-lg-6 mt-2">
-                                                <label>{{ __('Status') }}</label>
+                                                <label for="f-create-5">{{ __('Status') }}</label>
                                                 <div class="gpt-up-down-arrow position-relative">
-                                                    <select name="status" required class="select-2 form-control w-100">
+                                                    <select id="f-create-5" name="status" required class="select-2 form-control w-100">
                                                         <option value="active"> {{ __('Active') }}</option>
                                                         <option value="pending"> {{ __('Pending') }}</option>
                                                     </select>
@@ -86,18 +86,18 @@
                                             </div>
 
                                             <div class="col-lg-6 mt-2">
-                                                <label>{{__('Password')}}</label>
+                                                <label for="f-create-6">{{__('Password')}}</label>
                                                 <div class="pass-field">
-                                                    <input type="password" name="password" required class="form-control" placeholder="{{ __('Enter Password') }}">
+                                                    <input id="f-create-6" type="password" name="password" required class="form-control" placeholder="{{ __('Enter Password') }}">
                                                     <i class="far fa-eye eye-btn"></i>
                                                 </div>
                                             </div>
 
 
                                             <div class="col-lg-6 mt-2">
-                                                <label>{{__('Confirm Password')}}</label>
+                                                <label for="f-create-7">{{__('Confirm Password')}}</label>
                                                 <div class="pass-field">
-                                                    <input type="password" name="password_confirmation" required class="form-control" placeholder="{{ __('Enter Confirm password') }}">
+                                                    <input id="f-create-7" type="password" name="password_confirmation" required class="form-control" placeholder="{{ __('Enter Confirm password') }}">
                                                     <i class="far fa-eye eye-btn"></i>
                                                 </div>
                                             </div>

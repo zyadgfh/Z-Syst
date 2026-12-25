@@ -15,8 +15,8 @@
     @method('PUT')
     
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Company') }}</label>
-                    <select name="insurance_company_id" class="form-select" required>
+                    <label class="form-label" for="f-edit-1">{{ __('Company') }}</label>
+                    <select id="f-edit-1" name="insurance_company_id" class="form-select" required>
                         <option value="">--</option>
                         @foreach($companies as $item)
                             <option value="{{ $item->id }}" @selected($policy && $policy->insurance_company_id == $item->id)>{{ $item->name }}</option>
@@ -24,8 +24,8 @@
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Policy number') }}</label>
-                    <input type="text" name="policy_number" value="{{ old('policy_number', $policy ? $policy->policy_number : '') }}" class="form-control">
+                    <label class="form-label" for="f-edit-2">{{ __('Policy number') }}</label>
+                    <input id="f-edit-2" type="text" name="policy_number" value="{{ old('policy_number', $policy ? $policy->policy_number : '') }}" class="form-control">
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label">{{ __('Member ID') }}</label>

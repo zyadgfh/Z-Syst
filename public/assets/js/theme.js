@@ -3,12 +3,23 @@
     "use strict";
 
     sideManu()
+    wrapBareTables()
+
+    /* Tables wider than the screen scroll inside their own box instead of
+       stretching the whole page. Tables already inside a scroll container are left alone. */
+    function wrapBareTables() {
+        $("table").each(function () {
+            var $t = $(this);
+            if ($t.closest(".table-responsive, .table-container, .no-wrap").length) return;
+            $t.wrap('<div class="table-responsive"></div>');
+        });
+    }
 
     function sideManu() {
         let manuStor = $(".side-bar").html();
 
         $(".side-bar").html("<div class='overlay'></div>" + manuStor);
-        $(".sidebar-opner").on("click ", function () {
+        $(".sidebar-opener").on("click ", function () {
             $(".side-bar, .section-container").toggleClass("active");
         });
         $(".side-bar .close-btn, .side-bar .overlay").on("click ", function () {

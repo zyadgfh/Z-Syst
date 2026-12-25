@@ -87,15 +87,15 @@
                         @csrf
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label>{{ __('Tenant') }} <span class="text-danger">*</span></label>
-                                <select name="tenant_id" class="form-control" required>
+                                <label for="f-index-1">{{ __('Tenant') }} <span class="text-danger">*</span></label>
+                                <select id="f-index-1" name="tenant_id" class="form-control" required>
                                     @foreach ($tenants as $tenant)
                                         <option value="{{ $tenant->id }}">{{ $tenant->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label>{{ __('Gateway') }} <span class="text-danger">*</span></label>
+                                <label for="gatewaySelect">{{ __('Gateway') }} <span class="text-danger">*</span></label>
                                 <select name="gateway_id" class="form-control" required id="gatewaySelect">
                                     @foreach ($gateways as $gateway)
                                         <option value="{{ $gateway->id }}">{{ $gateway->name }}</option>
@@ -103,51 +103,51 @@
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label>{{ __('Status') }}</label>
-                                <select name="is_active" class="form-control">
+                                <label for="f-index-2">{{ __('Status') }}</label>
+                                <select id="f-index-2" name="is_active" class="form-control">
                                     <option value="1">{{ __('Active') }}</option>
                                     <option value="0">{{ __('Inactive') }}</option>
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label>{{ __('Branch ID (Optional)') }}</label>
-                                <input type="text" name="branch_id" class="form-control" placeholder="{{ __('For branch-specific settings') }}">
+                                <label for="f-index-3">{{ __('Branch ID (Optional)') }}</label>
+                                <input id="f-index-3" type="text" name="branch_id" class="form-control" placeholder="{{ __('For branch-specific settings') }}">
                             </div>
                         </div>
 
                         <!-- Egyptian Gateway Specific Fields -->
                         <div id="gatewayFields" class="row">
                             <div class="col-md-6 mb-3 gateway-field" data-gateways="Vodafone Cash,Orange Cash">
-                                <label>{{ __('Merchant Phone') }}</label>
-                                <input type="text" name="merchant_phone" class="form-control" placeholder="{{ __('Enter merchant phone number') }}">
+                                <label for="f-index-4">{{ __('Merchant Phone') }}</label>
+                                <input id="f-index-4" type="text" name="merchant_phone" class="form-control" placeholder="{{ __('Enter merchant phone number') }}">
                             </div>
                             <div class="col-md-6 mb-3 gateway-field" data-gateways="Vodafone Cash,Orange Cash,InstaPay,Bank Card,Fawry,Cash Payment">
-                                <label>{{ __('Merchant Name') }}</label>
-                                <input type="text" name="merchant_name" class="form-control" placeholder="{{ __('Enter merchant name') }}">
+                                <label for="f-index-5">{{ __('Merchant Name') }}</label>
+                                <input id="f-index-5" type="text" name="merchant_name" class="form-control" placeholder="{{ __('Enter merchant name') }}">
                             </div>
                             <div class="col-md-6 mb-3 gateway-field" data-gateways="Fawry">
-                                <label>{{ __('Merchant Code') }}</label>
-                                <input type="text" name="merchant_code" class="form-control" placeholder="{{ __('Enter Fawry merchant code') }}">
+                                <label for="f-index-6">{{ __('Merchant Code') }}</label>
+                                <input id="f-index-6" type="text" name="merchant_code" class="form-control" placeholder="{{ __('Enter Fawry merchant code') }}">
                             </div>
                             <div class="col-md-6 mb-3 gateway-field" data-gateways="Fawry">
-                                <label>{{ __('Merchant Key') }}</label>
-                                <input type="text" name="merchant_key" class="form-control" placeholder="{{ __('Enter Fawry merchant key') }}">
+                                <label for="f-index-7">{{ __('Merchant Key') }}</label>
+                                <input id="f-index-7" type="text" name="merchant_key" class="form-control" placeholder="{{ __('Enter Fawry merchant key') }}">
                             </div>
                             <div class="col-md-6 mb-3 gateway-field" data-gateways="InstaPay">
-                                <label>{{ __('InstaPay ID') }}</label>
-                                <input type="text" name="merchant_instapay_id" class="form-control" placeholder="{{ __('Enter InstaPay ID') }}">
+                                <label for="f-index-8">{{ __('InstaPay ID') }}</label>
+                                <input id="f-index-8" type="text" name="merchant_instapay_id" class="form-control" placeholder="{{ __('Enter InstaPay ID') }}">
                             </div>
                             <div class="col-md-6 mb-3 gateway-field" data-gateways="Bank Card">
-                                <label>{{ __('Bank Name') }}</label>
-                                <input type="text" name="bank_name" class="form-control" placeholder="{{ __('Enter bank name') }}">
+                                <label for="f-index-9">{{ __('Bank Name') }}</label>
+                                <input id="f-index-9" type="text" name="bank_name" class="form-control" placeholder="{{ __('Enter bank name') }}">
                             </div>
                             <div class="col-md-6 mb-3 gateway-field" data-gateways="Bank Card">
-                                <label>{{ __('Account Number') }}</label>
-                                <input type="text" name="account_number" class="form-control" placeholder="{{ __('Enter account number') }}">
+                                <label for="f-index-10">{{ __('Account Number') }}</label>
+                                <input id="f-index-10" type="text" name="account_number" class="form-control" placeholder="{{ __('Enter account number') }}">
                             </div>
                             <div class="col-md-6 mb-3 gateway-field" data-gateways="Cash Payment">
-                                <label>{{ __('Branch Name') }}</label>
-                                <input type="text" name="branch_name" class="form-control" placeholder="{{ __('Enter branch name') }}">
+                                <label for="f-index-11">{{ __('Branch Name') }}</label>
+                                <input id="f-index-11" type="text" name="branch_name" class="form-control" placeholder="{{ __('Enter branch name') }}">
                             </div>
                         </div>
                     </form>

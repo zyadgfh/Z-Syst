@@ -152,7 +152,7 @@
                                                     {{ ucfirst($customer->tier) }}
                                                 </span>
                                             </td>
-                                            <td class="table-single-content">{{ format_currency($customer->total_spent) }}</td>
+                                            <td class="table-single-content">{{ currency_format($customer->total_spent) }}</td>
                                             <td class="table-single-content">{{ formatted_date($customer->created_at) }}</td>
                                         </tr>
                                     @endforeach

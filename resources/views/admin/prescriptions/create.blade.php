@@ -11,8 +11,8 @@
                     @csrf
 
                     <div class="mt-3">
-                        <label>{{ __('Customer') }} ({{ __('Optional') }})</label>
-                        <select name="party_id" class="form-control">
+                        <label for="f-create-1">{{ __('Customer') }} ({{ __('Optional') }})</label>
+                        <select id="f-create-1" name="party_id" class="form-control">
                             <option value="">{{ __('Select Customer') }}</option>
                             @foreach ($parties as $party)
                                 <option value="{{ $party->id }}">{{ $party->name }} ({{ $party->phone }})</option>
@@ -21,8 +21,8 @@
                     </div>
 
                     <div class="mt-3">
-                        <label>{{ __('Prescription Number') }}</label>
-                        <input type="text" name="prescription_number" class="form-control" placeholder="{{ __('RX-123456') }}">
+                        <label for="f-create-2">{{ __('Prescription Number') }}</label>
+                        <input id="f-create-2" type="text" name="prescription_number" class="form-control" placeholder="{{ __('RX-123456') }}">
                     </div>
 
                     <div class="mt-3">
@@ -50,8 +50,8 @@
                     </div>
 
                     <div class="mt-3">
-                        <label>{{ __('Notes') }}</label>
-                        <textarea name="notes" class="form-control" rows="3" placeholder="{{ __('Enter notes about the prescription') }}"></textarea>
+                        <label for="f-create-3">{{ __('Notes') }}</label>
+                        <textarea id="f-create-3" name="notes" class="form-control" rows="3" placeholder="{{ __('Enter notes about the prescription') }}"></textarea>
                     </div>
 
                     <div class="mt-3 position-relative">
@@ -62,7 +62,7 @@
                                     data-preview="#prescription-img"
                                     accept="image/*" required>
                                 <div class="img-wrp">
-                                    <img src="{{ asset('assets/images/icons/empty-img.svg') }}" alt="user"
+                                    <img src="{{ asset('assets/images/icons/empty-img.svg') }}" alt=""
                                         id="prescription-img">
                                 </div>
                             </label>

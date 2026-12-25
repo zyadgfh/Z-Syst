@@ -15,8 +15,8 @@
     @method('PUT')
     
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Claim number') }}</label>
-                    <input type="text" name="claim_number" value="{{ old('claim_number', $claim ? $claim->claim_number : '') }}" class="form-control">
+                    <label class="form-label" for="f-edit-1">{{ __('Claim number') }}</label>
+                    <input id="f-edit-1" type="text" name="claim_number" value="{{ old('claim_number', $claim ? $claim->claim_number : '') }}" class="form-control">
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label">{{ __('Service date') }}</label>

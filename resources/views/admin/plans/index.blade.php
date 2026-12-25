@@ -12,7 +12,7 @@
                 <div class="table-header p-16">
                     <h4>{{__('Plan List')}}</h4>
                     @can('plans-create')
-                        <a type="button" href="{{route('admin.plans.create')}}" class="add-order-btn rounded-2 {{ Route::is('admin.plans.create') ? 'active' : '' }}" class="btn btn-primary" ><i class="fas fa-plus-circle me-1"></i>{{ __('Create Plans') }}</a>
+                        <a href="{{route('admin.plans.create')}}" class="add-order-btn rounded-2 {{ Route::is('admin.plans.create') ? 'active' : '' }} btn btn-primary" ><i class="fas fa-plus-circle me-1"></i>{{ __('Create Plans') }}</a>
                     @endcan
                 </div>
 
@@ -48,15 +48,15 @@
 
                     <div class="d-flex align-items-center gap-3 d-print-none margin-top-print">
                         <a href="{{ route('admin.plans.csv') }}">
-                            <img src="{{ asset('assets/images/icons/cvg.svg') }}" alt="user" id="">
+                            <img src="{{ asset('assets/images/icons/cvg.svg') }}" alt="{{ __('Export CSV') }}" id="">
                         </a>
                         <a href="{{ route('admin.plans.excel') }}">
-                            <img src="{{ asset('assets/images/icons/exel.svg') }}" alt="user" id="">
+                            <img src="{{ asset('assets/images/icons/exel.svg') }}" alt="{{ __('Export Excel') }}" id="">
                         </a>
 
-                        <a  class="print-window">
-                            <img src="{{ asset('assets/images/icons/print.svg') }}" alt="user" id="">
-                        </a>
+                        <button type="button" class="print-window" aria-label="{{ __('Print') }}">
+                            <img src="{{ asset('assets/images/icons/print.svg') }}" alt="{{ __('Print') }}" id="">
+                        </button>
                     </div>
 
                 </div>

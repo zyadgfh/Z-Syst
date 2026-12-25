@@ -74,13 +74,15 @@
                                             <td class="table-single-content">
                                                 <span class="badge @if($product->stock_quantity <= $product->reorder_level) out-of-stock @elseif($product->stock_quantity <= $product->reorder_level * 2) low-stock @else badge-soft-success @endif">
                                                     {{ $product->stock_quantity }}
+                                                    <span class="ms-1">@if($product->stock_quantity <= $product->reorder_level) {{ __('Out of stock') }} @elseif($product->stock_quantity <= $product->reorder_level * 2) {{ __('Low stock') }} @else {{ __('In stock') }} @endif</span>
                                                 </span>
                                             </td>
-                                            <td class="table-single-content">{{ format_currency($product->selling_price) }}</td>
+                                            <td class="table-single-content">{{ currency_format($product->selling_price) }}</td>
                                             <td class="table-single-content">
                                                 @if($product->nearest_expiry_date)
                                                     <span class="badge @if($product->days_until_expiry <= 0) expired @elseif($product->days_until_expiry <= 30) expiry-soon @else badge-soft-success @endif">
                                                         {{ formatted_date($product->nearest_expiry_date) }}
+                                                        <span class="ms-1">@if($product->days_until_expiry <= 0) {{ __('Expired') }} @elseif($product->days_until_expiry <= 30) {{ __('Expires soon') }} @else {{ __('Valid') }} @endif</span>
                                                     </span>
                                                 @else
                                                     -
@@ -112,6 +114,14 @@
                                             </td>
                                         </tr>
                                     @endforeach
+                                    @if($products->isEmpty())
+                                        <tr>
+                                            <td colspan="12" class="text-center text-muted py-5">
+                                                <p class="mb-2">{{ __('No products yet.') }}</p>
+                                                <a href="{{ route('admin.products.create') }}" class="btn btn-primary btn-sm">{{ __('Add Product') }}</a>
+                                            </td>
+                                        </tr>
+                                    @endif
                                 </tbody>
                             </table>
                         </div>
@@ -182,7 +192,7 @@
                     }
                 })
                 .catch(error => {
-                    toastr.error('{{ __("An error occurred") }}');
+                    toastr.error('{{ __("The request failed. Check your connection and try again.") }}');
                 });
             }
 

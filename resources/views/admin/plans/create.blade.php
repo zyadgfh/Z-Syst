@@ -21,23 +21,23 @@
                             <div class="add-suplier-modal-wrapper d-block">
                                 <div class="row">
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Package Name') }}</label>
-                                        <input type="text" name="subscriptionName" required class="form-control" placeholder="{{ __('Enter Package Name') }}">
+                                        <label for="f-create-1">{{ __('Package Name') }}</label>
+                                        <input id="f-create-1" type="text" name="subscriptionName" required class="form-control" placeholder="{{ __('Enter Package Name') }}">
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Duration in Days') }}</label>
-                                        <input type="number" step="any" name="duration" required class="form-control" placeholder="{{ __('Enter number') }}">
+                                        <label for="f-create-2">{{ __('Duration in Days') }}</label>
+                                        <input id="f-create-2" type="number" step="any" name="duration" required class="form-control" placeholder="{{ __('Enter number') }}">
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Offer Price') }}</label>
-                                        <input type="number" step="any" name="offerPrice" class="form-control price" placeholder="{{ __('Enter Plan Price') }}">
+                                        <label for="f-create-3">{{ __('Offer Price') }}</label>
+                                        <input id="f-create-3" type="number" step="any" name="offerPrice" class="form-control price" placeholder="{{ __('Enter Plan Price') }}">
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
-                                        <label>{{ __('Subscription Price') }}</label>
-                                        <input type="number" step="any" name="subscriptionPrice" required class="form-control discount" placeholder="{{ __('Enter Subscription Price') }}">
+                                        <label for="f-create-4">{{ __('Subscription Price') }}</label>
+                                        <input id="f-create-4" type="number" step="any" name="subscriptionPrice" required class="form-control discount" placeholder="{{ __('Enter Subscription Price') }}">
                                     </div>
 
                                     <div class="col-lg-6 mb-2">
@@ -54,9 +54,9 @@
                                     </div>
 
                                     <div class="col-lg-6 mt-2">
-                                        <label>{{ __('Add New Features') }}</label>
+                                        <label for="f-create-5">{{ __('Add New Features') }}</label>
                                         <div class="input-group">
-                                            <input type="text" class="form-control add-feature border-0 bg-transparent" placeholder="{{ __('Enter features') }}">
+                                            <input id="f-create-5" type="text" class="form-control add-feature border-0 bg-transparent" placeholder="{{ __('Enter features') }}">
                                             <button class="feature-btn" id="feature-btn">{{ __('Save') }}</button>
                                         </div>
                                     </div>

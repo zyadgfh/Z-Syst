@@ -218,32 +218,32 @@
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">{{ __('الإيصال عند البيع') }}</label>
-                        <select name="print.receipt_on_sale" class="form-select">
+                        <label class="form-label" for="f-index-1">{{ __('الإيصال عند البيع') }}</label>
+                        <select id="f-index-1" name="print.receipt_on_sale" class="form-select">
                             @foreach(['auto' => 'تلقائي', 'ask' => 'اسأل', 'never' => 'أبدًا'] as $value => $label)
                                 <option value="{{ $value }}" @selected($settings['print']['receipt_on_sale'] === $value)>{{ __($label) }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">{{ __('ترميز الباركود الافتراضي') }}</label>
-                        <select name="print.default_symbology" class="form-select">
+                        <label class="form-label" for="f-index-2">{{ __('ترميز الباركود الافتراضي') }}</label>
+                        <select id="f-index-2" name="print.default_symbology" class="form-select">
                             @foreach(['EAN13', 'CODE128', 'UPC', 'QR'] as $sym)
                                 <option value="{{ $sym }}" @selected($settings['print']['default_symbology'] === $sym)>{{ $sym }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label">{{ __('حجم الملصق') }}</label>
-                        <select name="print.default_size" class="form-select">
+                        <label class="form-label" for="f-index-3">{{ __('حجم الملصق') }}</label>
+                        <select id="f-index-3" name="print.default_size" class="form-select">
                             @foreach(['small' => 'صغير', 'standard' => 'قياسي', 'large' => 'كبير'] as $value => $label)
                                 <option value="{{ $value }}" @selected($settings['print']['default_size'] === $value)>{{ __($label) }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label">{{ __('أقصى ملصقات/صنف') }}</label>
-                        <input type="number" name="print.max_labels_per_item" min="1" max="50" value="{{ $settings['print']['max_labels_per_item'] }}" class="form-control">
+                        <label class="form-label" for="f-index-4">{{ __('أقصى ملصقات/صنف') }}</label>
+                        <input id="f-index-4" type="number" name="print.max_labels_per_item" min="1" max="50" value="{{ $settings['print']['max_labels_per_item'] }}" class="form-control">
                     </div>
                 </div>
 

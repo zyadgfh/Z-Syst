@@ -22,7 +22,7 @@
         <div class="card-body">
             <div class="row g-2 align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label">{{ __('Product ID (optional)') }}</label>
+                    <label class="form-label" for="product-id">{{ __('Product ID (optional)') }}</label>
                     <input id="product-id" type="number" min="1" class="form-control" placeholder="{{ __('All products') }}">
                 </div>
                 <div class="col-md-3">

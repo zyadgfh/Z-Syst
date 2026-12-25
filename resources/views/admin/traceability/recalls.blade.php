@@ -149,7 +149,7 @@
                 }
             })
             .catch(error => {
-                toastr.error('{{ __("An error occurred") }}');
+                toastr.error('{{ __("The request failed. Check your connection and try again.") }}');
             });
         }
 

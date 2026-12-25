@@ -13,7 +13,7 @@ aria-hidden="true">
                 @method('put')
 
                 <div class="mt-3">
-                    <label>{{ __('Business Name') }}</label>
+                    <label for="business_name">{{ __('Business Name') }}</label>
                     <input class="form-control" id="business_name" readonly>
                     <input name="business_id" id="business_id" type="hidden">
                 </div>
@@ -33,8 +33,8 @@ aria-hidden="true">
                 </div>
 
                 <div class="mt-3">
-                    <label>{{ __('Price') }}</label>
-                    <input class="form-control plan-price" name="price" type="number" step="any"
+                    <label for="f-plan-upgrade-1">{{ __('Price') }}</label>
+                    <input id="f-plan-upgrade-1" class="form-control plan-price" name="price" type="number" step="any"
                         placeholder="{{ __('Enter plan price or select a plan') }}">
                 </div>
 
@@ -52,7 +52,7 @@ aria-hidden="true">
                 </div>
 
                 <div class="mt-3">
-                    <label>{{ __('Notes') }}</label>
+                    <label for="notes">{{ __('Notes') }}</label>
                     <textarea name="notes" id="notes" class="form-control" placeholder="{{ __('Enter notes') }}">{{ 'Plan subscribed by ' . auth()->user()->name }}</textarea>
                 </div>
 

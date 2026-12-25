@@ -151,7 +151,7 @@
                         <div class="row">
                             <div class="col-md-6 offset-md-6">
                                 <div class="form-group">
-                                    <label>Tax</label>
+                                    <label for="tax">Tax</label>
                                     <input type="number" class="form-control" id="tax" name="tax" step="0.01" min="0" value="0">
                                 </div>
                                 <div class="form-group">

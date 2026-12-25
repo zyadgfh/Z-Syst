@@ -14,8 +14,8 @@
     @csrf
     
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Supplier') }}</label>
-                    <select name="supplier_id" class="form-select" required>
+                    <label class="form-label" for="f-create-1">{{ __('Supplier') }}</label>
+                    <select id="f-create-1" name="supplier_id" class="form-select" required>
                         <option value="">--</option>
                         @foreach($suppliers as $item)
                             <option value="{{ $item->id }}" >{{ $item->company_name ?? $item->name }}</option>
@@ -23,8 +23,8 @@
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Payment date') }}</label>
-                    <input type="date" name="payment_date" value="{{ old('payment_date') }}" class="form-control">
+                    <label class="form-label" for="f-create-2">{{ __('Payment date') }}</label>
+                    <input id="f-create-2" type="date" name="payment_date" value="{{ old('payment_date') }}" class="form-control">
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label">{{ __('Payment method') }}</label>

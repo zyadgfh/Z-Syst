@@ -17,7 +17,7 @@
 
                 <div class="d-flex justify-content-end align-items-end d-print-none">
                     <div class="d-flex gap-3">
-                        <a class="print-btn-2 print-btn-invoice print-window" ><img class="w-10 h-10" src="{{ asset('assets/img/print.svg') }}">{{ __('Print') }}</a>
+                        <button type="button" class="print-btn-2 print-btn-invoice print-window" aria-label="{{ __('Print') }}"><img class="w-10 h-10" src="{{ asset('assets/img/print.svg') }}">{{ __('Print') }}</button>
                     </div>
                 </div>
 

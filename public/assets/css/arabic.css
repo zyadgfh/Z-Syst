@@ -13,16 +13,16 @@
 [dir="rtl"] .nav-pills .nav-link.active,
 [dir="rtl"] .nav-pills .show > .nav-link,
 [dir="rtl"] .btn-primary {
-    background-color: #00987f !important;
+    background-color: #0066cc !important;
 }
 [dir="rtl"] .btn-primary {
-    border-color: #00987f !important;
+    border-color: #0066cc !important;
 }
 
 [dir="rtl"] .text-primary,
 [dir="rtl"] .arabic-primary-clr,
 [dir="rtl"] .nav-link {
-    color: #00987f !important;
+    color: #0066cc !important;
 }
 
 [dir="rtl"] p {
@@ -40,15 +40,15 @@
 }
 
 [dir="rtl"] .btn-custom-warning {
-    background-color: #00987f !important;
+    background-color: #0066cc !important;
     color: #fff;
     border: none !important;
 }
 
 [dir="rtl"] .role-reset-btn {
     font-weight: bold;
-    color: #00987f;
-    border: 1px solid #00987f;
+    color: #0066cc;
+    border: 1px solid #0066cc;
     padding: 0.2rem 0.5rem !important;
 }
 
@@ -69,7 +69,7 @@
     left: unset;
     right: 0;
 }
-[dir="rtl"] .sidebar-opner {
+[dir="rtl"] .sidebar-opener {
     margin-right: 0;
     margin-left: 20px;
 }
@@ -196,7 +196,7 @@
     background-color: green !important;
 }
 [dir="rtl"] .toast.toast-error {
-    background-color: #00987f !important;
+    background-color: #0066cc !important;
 }
 /* notification style css end */
 

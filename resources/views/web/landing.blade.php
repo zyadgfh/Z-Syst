@@ -20,7 +20,7 @@
     </nav>
     <div class="header-actions">
         <button class="language-switch" type="button" data-lang aria-label="Change language" data-i18n="switch">EN</button>
-        <a class="login-link" href="#contact" data-i18n="login">تسجيل الدخول</a>
+        <a class="login-link" href="{{ route('login') }}" data-i18n="login">تسجيل الدخول</a>
         <button class="menu-button" type="button" data-menu aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
     </div>
 </header>
@@ -41,7 +41,7 @@
             <h1 data-i18n="title">كل ما يحتاجه فريقك، في إيقاع واحد.</h1>
             <p class="hero-intro" data-i18n="intro">Z-Syst يجمع المخزون والمبيعات والفروع والتقارير في مساحة واضحة تساعدك على اتخاذ القرار قبل أن يتحول التنبيه إلى مشكلة.</p>
             <div class="hero-actions">
-                <a class="button button-primary" href="#contact"><span data-i18n="primary">اكتشف المنصة</span><span aria-hidden="true">↗</span></a>
+                <a class="button button-primary" href="#contact"><span data-i18n="primary">اكتشف المنصة</span></a>
                 <a class="text-link" href="#how"><span data-i18n="secondary">شاهد كيف تعمل</span><span aria-hidden="true">↓</span></a>
             </div>
             <p class="trust-line"><span class="trust-mark">✦</span><span data-i18n="trust">مصمم لفرق الصيدليات التي لا تتوقف</span></p>
@@ -49,19 +49,18 @@
 
         <div class="dashboard-card" aria-label="عمليات اليوم" data-i18n-attr="aria-label:live">
             <div class="card-top">
-                <div><span class="live-dot"></span><strong data-i18n="live">عمليات اليوم</strong><p data-i18n="liveSub">تحديث مباشر · 09:41 ص</p></div>
+                <div><span class="live-dot"></span><strong data-i18n="live">عمليات اليوم</strong><p data-i18n="liveSub">تحديث مباشر</p></div>
                 <span class="more-dot">···</span>
             </div>
             <div class="metric-grid">
                 <div class="metric">
                     <span data-i18n="stock">صحة المخزون</span>
-                    <strong>94.8%</strong>
-                    <small class="positive">+8.4%</small>
+                    <strong>—</strong>
                     <div class="progress"><i></i></div>
                 </div>
                 <div class="metric">
                     <span data-i18n="sales">مبيعات اليوم</span>
-                    <strong>18,420 <small data-i18n="salesUnit">ر.س</small></strong>
+                    <strong>—</strong>
                     <div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                 </div>
             </div>
@@ -70,12 +69,12 @@
                 <svg viewBox="0 0 440 120" role="img" aria-label="رسم بياني لأداء الأسبوع" data-i18n-attr="aria-label:chartAlt">
                     <path d="M0 98 C35 88 38 75 70 82 S112 92 140 57 S180 63 208 54 S252 74 276 42 S316 58 342 27 S385 48 440 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
                     <path d="M0 98 C35 88 38 75 70 82 S112 92 140 57 S180 63 208 54 S252 74 276 42 S316 58 342 27 S385 48 440 12 L440 120 L0 120Z" fill="url(#fill)" opacity=".18"/>
-                    <defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#35c49a"/><stop offset="1" stop-color="#35c49a" stop-opacity="0"/></linearGradient></defs>
+                    <defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#0066cc"/><stop offset="1" stop-color="#0066cc" stop-opacity="0"/></linearGradient></defs>
                 </svg>
             </div>
             <div class="alerts">
                 <span class="alert-title" data-i18n="alerts">تنبيهات تحتاج انتباهك</span>
-                <p><b>↗</b><span data-i18n="alertOne">3 أصناف تقترب من حد إعادة الطلب</span></p>
+                <p><b>↗</b><span data-i18n="alertOne">أصناف تقترب من حد إعادة الطلب</span></p>
                 <p><b>✓</b><span data-i18n="alertTwo">مراجعة طلبية المورد جاهزة</span></p>
             </div>
         </div>
@@ -88,17 +87,14 @@
         </div>
         <div class="capability-list">
             <article class="capability">
-                <span class="cap-number">01</span>
                 <div><h3 data-i18n="cap1Title">مخزون يعرف الخطوة التالية</h3><p data-i18n="cap1Text">تتبع الصلاحية والحركة والحد الأدنى لإعادة الطلب دون جداول متفرقة.</p></div>
                 <span class="arrow" aria-hidden="true">↗</span>
             </article>
             <article class="capability">
-                <span class="cap-number">02</span>
                 <div><h3 data-i18n="cap2Title">مبيعات أسهل للفريق</h3><p data-i18n="cap2Text">نقطة بيع سريعة، فواتير واضحة، وسجل كامل لكل عملية من أول نقرة.</p></div>
                 <span class="arrow" aria-hidden="true">↗</span>
             </article>
             <article class="capability">
-                <span class="cap-number">03</span>
                 <div><h3 data-i18n="cap3Title">تقارير تقود القرار</h3><p data-i18n="cap3Text">حوّل الأرقام اليومية إلى صورة عملية عن الربحية والتوريد والأداء.</p></div>
                 <span class="arrow" aria-hidden="true">↗</span>
             </article>
@@ -111,7 +107,7 @@
                 <p class="eyebrow" data-i18n="storyEyebrow">من التفاصيل إلى الصورة الكبيرة</p>
                 <h2 data-i18n="storyTitle">مساحة واحدة تكشف ما يحتاجه فريقك الآن.</h2>
                 <p data-i18n="storyText">من أول تسجيل دخول حتى إغلاق اليوم، يبقى السياق حاضرًا: ماذا حدث، لماذا حدث، وما الخطوة الأفضل التالية.</p>
-                <a class="button button-dark" href="#contact"><span data-i18n="ctaButton">ابدأ الجولة</span><span aria-hidden="true">↗</span></a>
+                <a class="button button-dark" href="#contact"><span data-i18n="ctaButton">ابدأ الجولة</span></a>
             </div>
             <div class="steps">
                 <div class="step"><span>01</span><div><strong data-i18n="step1Title">اجمع</strong><p data-i18n="step1Text">اربط الفروع والمخزون والمبيعات في مصدر واحد.</p></div></div>
@@ -127,7 +123,7 @@
             <h2 data-i18n="ctaTitle">جاهز لترتيب يومك التشغيلي؟</h2>
             <p data-i18n="ctaText">ابدأ بجولة قصيرة داخل Z-Syst، واكتشف كيف يمكن لفريقك أن يعمل بإيقاع أهدأ.</p>
         </div>
-        <a class="button button-primary" href="mailto:hello@z-syst.com"><span data-i18n="ctaButton">ابدأ الجولة</span><span aria-hidden="true">↗</span></a>
+        <a class="button button-primary" href="mailto:hello@z-syst.com"><span>راسلنا</span></a>
     </section>
 
     <section class="faq-section section-shell" id="faq">

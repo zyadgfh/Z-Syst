@@ -158,7 +158,7 @@
                         <div class="row">
                             <div class="col-md-6 offset-md-6">
                                 <div class="form-group">
-                                    <label>Tax</label>
+                                    <label for="tax">Tax</label>
                                     <input type="number" class="form-control" id="tax" name="tax" step="0.01" min="0" value="{{ $purchaseOrder->tax }}">
                                 </div>
                                 <div class="form-group">
@@ -166,7 +166,7 @@
                                     <input type="number" class="form-control" id="shipping_cost" name="shipping_cost" step="0.01" min="0" value="{{ $purchaseOrder->shipping_cost }}">
                                 </div>
                                 <div class="form-group">
-                                    <label><strong>Total Amount</strong></label>
+                                    <label for="total_amount"><strong>Total Amount</strong></label>
                                     <input type="number" class="form-control" id="total_amount" name="total_amount" step="0.01" min="0" value="{{ $purchaseOrder->total_amount }}" readonly>
                                 </div>
                             </div>

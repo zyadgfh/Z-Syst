@@ -26,30 +26,30 @@
 
                             <div class="row p-16">
                                 <div class="col-lg-6 ">
-                                    <label>{{ __('Name') }}</label>
-                                    <input type="text" name="name" value="{{ $currency->name }}" required
+                                    <label for="f-edit-1">{{ __('Name') }}</label>
+                                    <input id="f-edit-1" type="text" name="name" value="{{ $currency->name }}" required
                                         class="form-control" placeholder="{{ __('Enter Name') }}">
                                 </div>
                                 <div class="col-lg-6 ">
-                                    <label>{{ __('Code') }}</label>
-                                    <input type="text" name="code" value="{{ $currency->code }}" required
+                                    <label for="f-edit-2">{{ __('Code') }}</label>
+                                    <input id="f-edit-2" type="text" name="code" value="{{ $currency->code }}" required
                                         class="form-control" placeholder="{{ __('Enter Code') }}">
                                 </div>
                                 <div class="col-lg-6 mt-2">
-                                    <label>{{ __('Symbol') }}</label>
-                                    <input type="text" name="symbol" value="{{ $currency->symbol }}"
+                                    <label for="f-edit-3">{{ __('Symbol') }}</label>
+                                    <input id="f-edit-3" type="text" name="symbol" value="{{ $currency->symbol }}"
                                         class="form-control" placeholder="{{ __('Enter Symbol') }}">
                                 </div>
 
                                 <div class="col-lg-6 mt-2">
-                                    <label>{{ __('Rate') }}</label>
-                                    <input type="number" name="rate" value="{{ $currency->rate }}" step="any" min="0" class="form-control" placeholder="{{ __('Enter Rate') }}">
+                                    <label for="f-edit-4">{{ __('Rate') }}</label>
+                                    <input id="f-edit-4" type="number" name="rate" value="{{ $currency->rate }}" step="any" min="0" class="form-control" placeholder="{{ __('Enter Rate') }}">
                                 </div>
 
                                 <div class="col-lg-6 mt-2">
-                                    <label>{{ __('Position') }}</label>
+                                    <label for="f-edit-5">{{ __('Position') }}</label>
                                     <div class="gpt-up-down-arrow position-relative">
-                                    <select name="position" class="form-control table-select w-100">
+                                    <select id="f-edit-5" name="position" class="form-control table-select w-100">
                                         <option value="">{{ __('Select a position') }}</option>
                                         <option value="left" @selected('left' == $currency->position)>{{ __('left') }}</option>
                                         <option value="right" @selected('right' == $currency->position)>{{ __('right') }}</option>
@@ -59,9 +59,9 @@
                                 </div>
 
                                 <div class="col-lg-6 mt-2">
-                                    <label>{{ __('Country') }}</label>
+                                    <label for="f-edit-6">{{ __('Country') }}</label>
                                     <div class="gpt-up-down-arrow position-relative">
-                                    <select name="country_name" class="form-control table-select w-100">
+                                    <select id="f-edit-6" name="country_name" class="form-control table-select w-100">
                                         <option value="">{{ __('Select a Country') }}</option>
                                         @foreach ($countries as $country)
                                             <option value="{{ $country['name'] }}" @selected($country['name'] == $currency->country_name ?? '')>
@@ -73,9 +73,9 @@
                                 </div>
 
                                 <div class="col-lg-6 mt-2">
-                                    <label>{{ __('Status') }}</label>
+                                    <label for="f-edit-7">{{ __('Status') }}</label>
                                     <div class="gpt-up-down-arrow position-relative">
-                                    <select name="status" required class="form-control table-select w-100">
+                                    <select id="f-edit-7" name="status" required class="form-control table-select w-100">
                                         <option value="1" @selected($currency->status == 1)>{{ __('Active') }}</option>
                                         <option value="0" @selected($currency->status == 0)>{{ __('Inactive') }}</option>
                                     </select>

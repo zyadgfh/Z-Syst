@@ -13,7 +13,7 @@
                     @method('put')
 
                     <div class="mt-3">
-                        <label>{{ __('Advertising Name') }}</label>
+                        <label for="name">{{ __('Advertising Name') }}</label>
                         <input type="text" name="name" required class="form-control" id="name" placeholder="{{ __('Enter Name') }}">
                     </div>
 
@@ -22,7 +22,7 @@
                         <div class="upload-img-v2 chosen-img">
                             <label class="upload-v4 d-flex align-items-center justify-content-center">
                                 <div class="img-wrp">
-                                    <img src="{{ asset('assets/images/icons/upload-icon.svg') }}" alt="user"
+                                    <img src="{{ asset('assets/images/icons/upload-icon.svg') }}" alt="{{ __('Upload') }}"
                                         id="edit-imageUrl">
                                 </div>
                                 <input type="file" name="imageUrl" class="d-none"

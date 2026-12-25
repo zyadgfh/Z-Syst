@@ -14,8 +14,8 @@
     @csrf
     
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Company') }}</label>
-                    <select name="insurance_company_id" class="form-select" required>
+                    <label class="form-label" for="f-create-1">{{ __('Company') }}</label>
+                    <select id="f-create-1" name="insurance_company_id" class="form-select" required>
                         <option value="">--</option>
                         @foreach($companies as $item)
                             <option value="{{ $item->id }}" >{{ $item->name }}</option>
@@ -23,8 +23,8 @@
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Policy number') }}</label>
-                    <input type="text" name="policy_number" value="{{ old('policy_number') }}" class="form-control">
+                    <label class="form-label" for="f-create-2">{{ __('Policy number') }}</label>
+                    <input id="f-create-2" type="text" name="policy_number" value="{{ old('policy_number') }}" class="form-control">
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label">{{ __('Member ID') }}</label>

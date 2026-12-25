@@ -29,12 +29,12 @@
                     @csrf
                     
                     <div class="form-group mb-3">
-                        <label class="form-label">{{ __('Email Address') }}</label>
+                        <label class="form-label" for="f-login-1">{{ __('Email Address') }}</label>
                         <div class="input-group">
                             <span class="input-group-text">
                                 <i class="fas fa-envelope"></i>
                             </span>
-                            <input type="email" name="email" class="form-control" placeholder="{{ __('Enter your Email') }}" required autofocus>
+                            <input id="f-login-1" type="email" name="email" class="form-control" placeholder="{{ __('Enter your Email') }}" required autofocus>
                         </div>
                         @error('email')
                             <small class="text-danger">{{ $message }}</small>
@@ -42,13 +42,13 @@
                     </div>
 
                     <div class="form-group mb-3">
-                        <label class="form-label">{{ __('Password') }}</label>
+                        <label class="form-label" for="f-login-2">{{ __('Password') }}</label>
                         <div class="input-group">
                             <span class="input-group-text">
                                 <i class="fas fa-lock"></i>
                             </span>
-                            <input type="password" name="password" class="form-control" placeholder="{{ __('Password') }}" required>
-                            <button type="button" class="btn btn-outline-secondary toggle-password">
+                            <input id="f-login-2" type="password" name="password" class="form-control" placeholder="{{ __('Password') }}" required>
+                            <button type="button" class="btn btn-outline-secondary toggle-password" aria-label="{{ __('Show password') }}" data-show-label="{{ __('Show password') }}" data-hide-label="{{ __('Hide password') }}" aria-pressed="false">
                                 <i class="fas fa-eye"></i>
                             </button>
                         </div>
@@ -143,15 +143,12 @@
                     const input = this.previousElementSibling;
                     const icon = this.querySelector('i');
                     
-                    if (input.type === 'password') {
-                        input.type = 'text';
-                        icon.classList.remove('fa-eye');
-                        icon.classList.add('fa-eye-slash');
-                    } else {
-                        input.type = 'password';
-                        icon.classList.remove('fa-eye-slash');
-                        icon.classList.add('fa-eye');
-                    }
+                    const showing = input.type === 'password';
+                    input.type = showing ? 'text' : 'password';
+                    icon.classList.toggle('fa-eye', !showing);
+                    icon.classList.toggle('fa-eye-slash', showing);
+                    this.setAttribute('aria-pressed', showing ? 'true' : 'false');
+                    this.setAttribute('aria-label', showing ? this.dataset.hideLabel : this.dataset.showLabel);
                 });
             });
         });

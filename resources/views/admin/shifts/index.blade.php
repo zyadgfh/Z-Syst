@@ -21,8 +21,8 @@
                 @else
                     <form method="POST" action="{{ route('admin.shifts.open') }}" class="row g-2 align-items-end">
                         @csrf
-                        <div class="col-auto"><label class="form-label">{{ __('نقدية افتتاحية') }}</label>
-                            <input type="number" step="0.01" name="opening_float" class="form-control" value="0"></div>
+                        <div class="col-auto"><label class="form-label" for="f-index-1">{{ __('نقدية افتتاحية') }}</label>
+                            <input id="f-index-1" type="number" step="0.01" name="opening_float" class="form-control" value="0"></div>
                         <div class="col-auto"><label class="form-label">{{ __('ملاحظة') }}</label>
                             <input name="notes" class="form-control"></div>
                         <div class="col-auto"><button class="btn btn-success">{{ __('فتح وردية') }}</button></div>
@@ -62,7 +62,7 @@
             <h5 class="modal-title">{{ __('جرد الدرج وإغلاق الوردية') }}</h5>
             <button class="btn-close" @click="closeId = null"></button></div>
             <div class="modal-body">
-                <label class="form-label">{{ __('النقدية المعدودة') }}</label>
+                <label class="form-label" for="counted">{{ __('النقدية المعدودة') }}</label>
                 <input type="number" step="0.01" id="counted" class="form-control">
                 <label class="form-label mt-2">{{ __('ملاحظات') }}</label>
                 <input id="close-notes" class="form-control">

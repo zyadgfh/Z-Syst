@@ -14,8 +14,8 @@
     @csrf
     
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Supplier') }}</label>
-                    <select name="supplier_id" class="form-select" required>
+                    <label class="form-label" for="f-create-1">{{ __('Supplier') }}</label>
+                    <select id="f-create-1" name="supplier_id" class="form-select" required>
                         <option value="">--</option>
                         @foreach($suppliers as $item)
                             <option value="{{ $item->id }}" >{{ $item->company_name ?? $item->name }}</option>
@@ -23,8 +23,8 @@
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Purchase Order') }}</label>
-                    <select name="purchase_order_id" class="form-select" required>
+                    <label class="form-label" for="f-create-2">{{ __('Purchase Order') }}</label>
+                    <select id="f-create-2" name="purchase_order_id" class="form-select" required>
                         <option value="">--</option>
                         @foreach($purchaseOrders as $item)
                             <option value="{{ $item->id }}" >{{ "PO #".$item->id }}</option>
@@ -32,8 +32,8 @@
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Received date') }}</label>
-                    <input type="date" name="received_date" value="{{ old('received_date') }}" class="form-control">
+                    <label class="form-label" for="f-create-3">{{ __('Received date') }}</label>
+                    <input id="f-create-3" type="date" name="received_date" value="{{ old('received_date') }}" class="form-control">
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label">{{ __('Location') }}</label>

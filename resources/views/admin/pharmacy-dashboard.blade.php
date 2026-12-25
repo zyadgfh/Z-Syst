@@ -211,7 +211,7 @@
                                             <td class="table-single-content">{{ $sale->invoice_number }}</td>
                                             <td class="table-single-content">{{ formatted_date($sale->created_at) }}</td>
                                             <td class="table-single-content">{{ $sale->customer_name }}</td>
-                                            <td class="table-single-content">{{ format_currency($sale->total) }}</td>
+                                            <td class="table-single-content">{{ currency_format($sale->total) }}</td>
                                             <td class="table-single-content">
                                                 <span class="badge badge-soft-success">{{ $sale->payment_status }}</span>
                                             </td>

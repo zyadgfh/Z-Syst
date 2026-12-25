@@ -12,7 +12,7 @@
                     <div class="table-header p-16">
                         <h4>{{ __('Prescriptions List') }}</h4>
                         @can('prescriptions-create')
-                            <a type="button" href="#create-prescription-modal" data-bs-toggle="modal"
+                            <a href="#create-prescription-modal" data-bs-toggle="modal"
                                 class="add-order-btn rounded-2 active"><i
                                     class="fas fa-plus-circle me-1"></i> {{ __('Add Prescription') }}</a>
                         @endcan
@@ -70,9 +70,9 @@
                         </form>
 
                         <div class="d-flex align-items-center gap-3 d-print-none margin-top-print">
-                            <a class="print-window">
+                            <button type="button" class="print-window" aria-label="{{ __('Print') }}">
                                 <img src="{{ asset('assets/images/icons/print.svg') }}" alt="" id="">
-                            </a>
+                            </button>
                         </div>
                 </div>
 

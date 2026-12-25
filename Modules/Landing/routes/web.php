@@ -4,7 +4,8 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 use Modules\Landing\App\Http\Controllers\Web;
 
-Route::get('/', [Web\WebController::class, 'index'])->name('home');
+// The public home page is routes/web.php (web.landing). It owns the `/` path and
+// the `home` route name, so this module no longer registers a second one.
 Route::get('/about-us', [Web\AboutController::class, 'index'])->name('about.index');
 Route::get('/terms-conditions', [Web\TermServiceController::class, 'index'])->name('term.index');
 Route::get('/privacy-policy', [Web\PolicyController::class, 'index'])->name('policy.index');

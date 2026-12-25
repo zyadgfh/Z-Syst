@@ -20,7 +20,7 @@
                     <div class="row">
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Status</label>
+                                <label for="filter-status">Status</label>
                                 <select class="form-control" id="filter-status">
                                     <option value="">All</option>
                                     <option value="active">Active</option>
@@ -30,7 +30,7 @@
                         </div>
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Search</label>
+                                <label for="search">Search</label>
                                 <input type="text" class="form-control" id="search" placeholder="Search name...">
                             </div>
                         </div>

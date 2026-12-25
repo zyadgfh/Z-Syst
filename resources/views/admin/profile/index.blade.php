@@ -39,16 +39,16 @@
                         @method('put')
                         <div class="row">
                             <div class="col-lg-4 mt-3">
-                                <label>{{__('Name')}}</label>
+                                <label for="f-index-1">{{__('Name')}}</label>
                             </div>
                             <div class="col-lg-8 mt-3">
-                                <input type="text" name="name" value="{{ $user->name }}" required class="form-control" placeholder="{{ __('Enter Your Name') }}">
+                                <input id="f-index-1" type="text" name="name" value="{{ $user->name }}" required class="form-control" placeholder="{{ __('Enter Your Name') }}">
                             </div>
                             <div class="col-lg-4 mt-3">
-                                <label>{{__('Email')}}</label>
+                                <label for="f-index-2">{{__('Email')}}</label>
                             </div>
                             <div class="col-lg-8 mt-3">
-                                <input type="email" name="email" value="{{ $user->email }}" required class="form-control" placeholder="{{ __('Enter Your Email') }}">
+                                <input id="f-index-2" type="email" name="email" value="{{ $user->email }}" required class="form-control" placeholder="{{ __('Enter Your Email') }}">
                             </div>
                             <div class="col-lg-4 mt-3">
                                 <label>{{__('Profile Picture')}}</label>

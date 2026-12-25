@@ -15,8 +15,8 @@
     @method('PUT')
     
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Name') }}</label>
-                    <input type="text" name="name" value="{{ old('name', $company ? $company->name : '') }}" class="form-control">
+                    <label class="form-label" for="f-edit-1">{{ __('Name') }}</label>
+                    <input id="f-edit-1" type="text" name="name" value="{{ old('name', $company ? $company->name : '') }}" class="form-control">
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label">{{ __('Code') }}</label>
@@ -51,12 +51,12 @@
                     <input type="number" name="default_coverage_percent" value="{{ old('default_coverage_percent', $company ? $company->default_coverage_percent : '') }}" class="form-control">
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Copay %') }}</label>
-                    <input type="number" name="default_copay_percent" value="{{ old('default_copay_percent', $company ? $company->default_copay_percent : '') }}" class="form-control">
+                    <label class="form-label" for="f-edit-2">{{ __('Copay %') }}</label>
+                    <input id="f-edit-2" type="number" name="default_copay_percent" value="{{ old('default_copay_percent', $company ? $company->default_copay_percent : '') }}" class="form-control">
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ __('Settlement days') }}</label>
-                    <input type="number" name="settlement_days" value="{{ old('settlement_days', $company ? $company->settlement_days : '') }}" class="form-control">
+                    <label class="form-label" for="f-edit-3">{{ __('Settlement days') }}</label>
+                    <input id="f-edit-3" type="number" name="settlement_days" value="{{ old('settlement_days', $company ? $company->settlement_days : '') }}" class="form-control">
                 </div>
                 <div class="col-12">
                     <button type="submit" class="btn btn-primary">{{ __('Save changes') }}</button>

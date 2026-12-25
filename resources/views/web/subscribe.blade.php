@@ -42,13 +42,13 @@
                     @csrf
 
                     <div class="form-group mb-3">
-                        <label class="form-label">{{ __('Pharmacy name') }}</label>
-                        <input type="text" name="pharmacy_name" class="form-control" value="{{ old('pharmacy_name', $subscriptionRequest->pharmacy_name ?? '') }}" required>
+                        <label class="form-label" for="f-subscribe-1">{{ __('Pharmacy name') }}</label>
+                        <input id="f-subscribe-1" type="text" name="pharmacy_name" class="form-control" value="{{ old('pharmacy_name', $subscriptionRequest->pharmacy_name ?? '') }}" required>
                     </div>
 
                     <div class="form-group mb-3">
-                        <label class="form-label">{{ __('Phone') }}</label>
-                        <input type="text" name="phone" class="form-control" value="{{ old('phone', $subscriptionRequest->phone ?? '') }}" required>
+                        <label class="form-label" for="f-subscribe-2">{{ __('Phone') }}</label>
+                        <input id="f-subscribe-2" type="text" name="phone" class="form-control" value="{{ old('phone', $subscriptionRequest->phone ?? '') }}" required>
                     </div>
 
                     <div class="form-group mb-3">

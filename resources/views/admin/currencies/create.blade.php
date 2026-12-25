@@ -24,18 +24,18 @@
                             @csrf
                             <div class="row p-16">
                                 <div class="col-lg-6 mt-2">
-                                    <label>{{ __('Name') }}</label>
-                                    <input type="text" name="name" required class="form-control"
+                                    <label for="f-create-1">{{ __('Name') }}</label>
+                                    <input id="f-create-1" type="text" name="name" required class="form-control"
                                         placeholder="{{ __('Enter Name') }}">
                                 </div>
                                 <div class="col-lg-6 mt-2">
-                                    <label>{{ __('Code') }}</label>
-                                    <input type="text" name="code" required class="form-control"
+                                    <label for="f-create-2">{{ __('Code') }}</label>
+                                    <input id="f-create-2" type="text" name="code" required class="form-control"
                                         placeholder="{{ __('Enter Code') }}">
                                 </div>
                                 <div class="col-lg-6 mt-2">
-                                    <label>{{ __('Symbol') }}</label>
-                                    <input type="text" name="symbol" class="form-control" placeholder="{{ __('Enter Symbol') }}">
+                                    <label for="f-create-3">{{ __('Symbol') }}</label>
+                                    <input id="f-create-3" type="text" name="symbol" class="form-control" placeholder="{{ __('Enter Symbol') }}">
                                 </div>
 
                                 <div class="col-lg-6 mt-2">
@@ -56,9 +56,9 @@
                                 </div>
 
                                 <div class="col-lg-6 mt-2">
-                                    <label>{{ __('Country') }}</label>
+                                    <label for="f-create-4">{{ __('Country') }}</label>
                                     <div class="gpt-up-down-arrow position-relative">
-                                    <select name="country_name" class="form-control table-select w-100">
+                                    <select id="f-create-4" name="country_name" class="form-control table-select w-100">
                                         <option value="">{{ __('Select a Country') }}</option>
                                         @foreach ($countries as $country)
                                         <option value="{{ $country['name'] }}">{{ $country['name'] }}</option>
@@ -69,9 +69,9 @@
                                 </div>
 
                                 <div class="col-lg-6 mt-2">
-                                    <label>{{ __('Status') }}</label>
+                                    <label for="f-create-5">{{ __('Status') }}</label>
                                     <div class="gpt-up-down-arrow position-relative">
-                                    <select name="status" required class="form-control table-select w-100">
+                                    <select id="f-create-5" name="status" required class="form-control table-select w-100">
                                         <option value="1">{{ __('Active') }}</option>
                                         <option value="0">{{ __('Inactive') }}</option>
                                     </select>

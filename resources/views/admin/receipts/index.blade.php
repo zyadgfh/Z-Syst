@@ -59,7 +59,7 @@
                                                 @endif
                                             </td>
                                             <td class="table-single-content">{{ $receipt->party->name ?? __('Unknown') }}</td>
-                                            <td class="table-single-content">{{ format_currency($receipt->total_amount) }}</td>
+                                            <td class="table-single-content">{{ currency_format($receipt->total_amount) }}</td>
                                             <td class="table-single-content">{{ formatted_date($receipt->created_at) }}</td>
                                             <td class="table-single-content">
                                                 @if ($receipt->status === 'paid')
