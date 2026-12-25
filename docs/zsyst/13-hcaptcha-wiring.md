@@ -94,3 +94,17 @@
 **ج) استثناءان:** الطلب الذي يحمل توكن خدمة بدور admin يتجاوز الفحص (`requireAdminCredentials`)، و`grant_type=refresh_token` لا يخضع للفحص.
 
 **د) الاختبارات:** `tests/Feature/HcaptchaWiringTest.php` تثبّت الشكل المتداخل على `/token` و`/recover`، وتثبت أن النموذجين يرسمان الودجت عند التفعيل فقط.
+
+---
+
+## ٩. الحالة النهائية — 25 ديسمبر 2026
+
+- **السر:** أُعيد توليده من لوحة hCaptcha الساعة 14:48 (نافذة التدوير اليومية). التُقط كاملًا لحظة إنشائه قبل أن يُقنَّع إلى `ES_xxxx..`، وتُحقّق منه عبر `api.hcaptcha.com/siteverify`: توكن وهمي يعطي `invalid-input-response` لا `invalid-input-secret`، وتوكن الاختبار يعطي `not-using-dummy-secret` — أي أنه سرّ حقيقي غير تجريبي.
+- **مكانه:** خزنة Instinct باسم «Z-Syst hCaptcha SECRET KEY» (المواقع: `hcaptcha.com` و`supabase.com`). لا يُنسخ إلى `.env` التطبيق: GoTrue وحده يستخدمه.
+- **Supabase:** *Authentication → Attack Protection → Enable Captcha protection* مفعّل، المزوّد hCaptcha، والسر محفوظ ومُتحقَّق منه بعد إعادة تحميل الصفحة (المفتاح يقرأ مفعّلًا وحقل السر يحمل القيمة).
+- **التحقق الحيّ على المشروع:**
+  - توكن على المستوى الأعلى → `captcha protection: request disallowed (no captcha_token found)` — أي أن التوصيل القديم كان سيفشل في كل دخول.
+  - توكن متداخل عبر `gotrue_meta_security` → `... (invalid-input-response)` — GoTrue قرأه، ونادى hCaptcha بالسرّ، ورُفض التوكن المزيّف.
+  - بدون توكن → مرفوض، و`/recover` بدون توكن → مرفوض أيضًا (ما يؤكد أن إصلاح §٨-ب لم يكن اختياريًا).
+  - المسار الناجح: بتبديل مؤقت لسرّ الاختبار المنشور من hCaptcha مرّت العملية إلى فحص بيانات الدخول (`Invalid login credentials`)، ثم أُعيد السر الحقيقي وتأكّد الرفض مرة أخرى (`invalid-input-response`، وتوكن الاختبار يعطي `not-using-dummy-secret`).
+- **ما يبقى على النشر:** التطبيق غير منشور، فمتغيّرات بيئته غير مضبوطة في أي مكان. عند أول نشر يجب `SUPABASE_CAPTCHA_ENABLED=true` و`HCAPTCHA_SITE_KEY=8aa8c008-619c-4396-9434-1ee67bc88296`، وإلا ظهر النموذج بلا ودجت وفشل كل دخول برسالة CAPTCHA. هذا يعكس ترتيب §٦، وهو آمن الآن فقط لأن لا شيء منشور. قيود النطاق (hostname) في موقع hCaptcha مغلقة، فالمفتاح يعمل على أي مضيف.
