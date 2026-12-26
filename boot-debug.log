@@ -1,0 +1,573 @@
+== artisan route:list ==
+  GET|HEAD        bank-card ....... bank-card.view › App\Library\BankCard@view
+  POST            bank-card/status bank-card.status › App\Library\BankCard@st…
+  GET|HEAD        cash-payment cash-payment.view › App\Library\CashPayment@vi…
+  POST            cash-payment/status cash-payment.status › App\Library\CashP…
+  GET|HEAD        dashboard ........... dashboard.redirect › routes/web.php:14
+  GET|HEAD        dashboard-reports/overall dashboard-reports.overall › Admin…
+  POST            email/verification-notification verification.send › Auth\Em…
+  GET|HEAD        fawry .................. fawry.view › App\Library\Fawry@view
+  POST            fawry/status ....... fawry.status › App\Library\Fawry@status
+  GET|HEAD        forgot-password password.request › Auth\PasswordResetLinkCo…
+  POST            forgot-password password.email › Auth\PasswordResetLinkCont…
+  GET|HEAD        gateway/{gateway}/callback/{transaction} web.gateway.callba…
+  GET|HEAD        instapay ......... instapay.view › App\Library\InstaPay@view
+  POST            instapay/status instapay.status › App\Library\InstaPay@stat…
+  GET|HEAD        login ... login › Auth\AuthenticatedSessionController@create
+  POST            login ............ Auth\AuthenticatedSessionController@store
+  POST            logout logout › Auth\AuthenticatedSessionController@destroy
+  GET|HEAD        orange-cash . orange-cash.view › App\Library\OrangeCash@view
+  POST            orange-cash/status orange-cash.status › App\Library\OrangeC…
+  GET|HEAD        order-status .. order.status › PaymentController@orderStatus
+  POST            otp-resend otp-resend › Auth\RegisteredUserController@otpRe…
+  POST            otp-submit otp-submit › Auth\RegisteredUserController@otpSu…
+  GET|HEAD        payment/failed ... payment.failed › PaymentController@failed
+  GET|HEAD        payment/success payment.success › PaymentController@success
+  GET|HEAD        payments-gateways/{plan_id}/{business_id} payments-gateways…
+  POST            payments/{plan_id}/{gateway_id} payments-gateways.payment  …
+  POST            register .... register › Auth\RegisteredUserController@store
+  POST            reset-password password.store › Auth\NewPasswordController@…
+  GET|HEAD        reset-password/{token} password.reset › Auth\NewPasswordCon…
+  GET|HEAD        sanctum/csrf-cookie sanctum.csrf-cookie › Laravel\Sanctum  …
+  GET|HEAD        store/{slug} .... store.show › Web\StorefrontController@show
+  POST            store/{slug}/checkout store.checkout › Web\StorefrontContro…
+  GET|HEAD        subscribe .... subscribe.show › Web\SubscribeController@show
+  POST            subscribe .. subscribe.store › Web\SubscribeController@store
+  GET|HEAD        verify-email/{id}/{hash} verification.verify › Auth\VerifyE…
+  GET|HEAD        vodafone-cash vodafone-cash.view › App\Library\VodafoneCash…
+  POST            vodafone-cash/status vodafone-cash.status › App\Library\Vod…
+
+                                                          Showing [863] routes
+
+== artisan migrate:fresh ==
+  2026_11_10_000002_create_cache_locks_table ..................... 0.24ms DONE
+  2026_11_10_000003_create_job_batches_table ..................... 0.30ms DONE
+  2026_11_10_000004_create_blogs_table ........................... 0.07ms DONE
+  2026_11_10_000005_create_comments_table ........................ 0.07ms DONE
+  2026_11_10_000006_create_features_table ........................ 0.08ms DONE
+  2026_11_10_000007_create_messages_table ........................ 0.06ms DONE
+  2026_11_10_000008_create_pos_app_interfaces_table .............. 0.06ms DONE
+  2026_11_10_000009_create_testimonials_table .................... 0.06ms DONE
+  2026_11_10_000010_create_coupons_table ......................... 0.55ms DONE
+  2026_11_10_000011_create_coupon_redemptions_table .............. 0.72ms DONE
+  2026_11_10_000012_create_cash_registers_table .................. 0.62ms DONE
+  2026_11_10_000013_create_cash_register_transactions_table ...... 0.55ms DONE
+  2026_11_10_000014_create_financial_transactions_table .......... 0.55ms DONE
+  2026_11_10_000015_create_controlled_substances_log_table ....... 0.84ms DONE
+  2026_11_10_000016_create_prescription_items_table .............. 0.57ms DONE
+  2026_11_10_000017_create_prescription_refills_table ............ 0.63ms DONE
+  2026_11_10_000018_create_purchase_items_table .................. 0.55ms DONE
+  2026_11_10_000019_create_purchase_return_items_table ........... 0.70ms DONE
+  2026_11_10_000020_create_sale_items_table ...................... 0.54ms DONE
+  2026_11_10_000021_create_sale_return_items_table ............... 0.71ms DONE
+  2026_11_10_000022_create_stock_takes_table ..................... 0.58ms DONE
+  2026_11_10_000023_create_stock_take_items_table ................ 0.61ms DONE
+  2026_11_10_000024_create_warehouse_stock_batches_table ......... 0.68ms DONE
+  2026_11_10_000025_add_columns_that_only_existed_in_production . 49.06ms DONE
+  2026_11_12_000001_enforce_tenant_ownership_on_business_id ...... 0.03ms DONE
+  2026_11_16_000001_create_stripe_connected_accounts_table ....... 0.60ms DONE
+  2026_12_24_000002_create_subscription_requests_table ........... 0.53ms DONE
+  2026_12_26_000001_add_theme_to_app_users_table ................. 2.17ms DONE
+  2026_12_26_000002_add_display_preferences_to_app_users_table ... 9.82ms DONE
+
+== phpunit (info) ==
+  12  tests/Feature/SupplierTest.php:32
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SupplierTest > can update supplie…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+10 vendor frames [22m
+  12  tests/Feature/SupplierTest.php:59
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SupplierTest > can add rating       RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+10 vendor frames [22m
+  12  tests/Feature/SupplierTest.php:78
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SupplierTest > can calculate perf…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+10 vendor frames [22m
+  12  tests/Feature/SupplierTest.php:98
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SupplierTest > supplier business…   RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+10 vendor frames [22m
+  12  tests/Feature/SupplierTest.php:113
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SupplierTest > api can create sup…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+10 vendor frames [22m
+  12  tests/Feature/SupplierTest.php:178
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SupplierTest > api can list suppl…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+10 vendor frames [22m
+  12  tests/Feature/SupplierTest.php:202
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SupplierTest > api can show suppl…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+10 vendor frames [22m
+  12  tests/Feature/SupplierTest.php:217
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SupplierTest > api can update sup…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+10 vendor frames [22m
+  12  tests/Feature/SupplierTest.php:234
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SupplierTest > api can delete sup…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+10 vendor frames [22m
+  12  tests/Feature/SupplierTest.php:257
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SupplierTest > api can calculate…   RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+10 vendor frames [22m
+  12  tests/Feature/SupplierTest.php:277
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SupplierTest > api can get top pe…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+10 vendor frames [22m
+  12  tests/Feature/SupplierTest.php:295
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\TenantContextTest > tenant resolv…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/TenantContextTest.php:22
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\TenantContextTest > tenant resolv…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/TenantContextTest.php:41
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\TenantContextTest > trusted busin…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/TenantContextTest.php:82
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\TenantContextTest > trusted busin…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/TenantContextTest.php:98
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\TenantContextTest > tenant access…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/TenantContextTest.php:125
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\TenantContextTest > tenant access…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/TenantContextTest.php:140
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\TenantContextTest > tenant access…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/TenantContextTest.php:155
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\TenantContextTest > user model gl…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/TenantContextTest.php:172
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\TenantContextTest > user model gl…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/TenantContextTest.php:199
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ThemeTest > a user without a save…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/ThemeTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ThemeTest > a saved theme overrid…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/ThemeTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ThemeTest > choosing a theme pers…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/ThemeTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ThemeTest > an unknown theme is r…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/ThemeTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ThemeTest > a theme that is no lo…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/ThemeTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ThemeTest > the finance chart spe…  RuntimeException   
+  Emails live in auth.users (Path B). Create the identity in Supabase instead.
+
+  at app/Models/User.php:105
+    101▕ 
+    102▕             return;
+    103▕         }
+    104▕ 
+  ➜ 105▕         throw new RuntimeException(
+    106▕             'Emails live in auth.users (Path B). Create the identity in Supabase instead.'
+    107▕         );
+    108▕     }
+    109▕
+
+  1   app/Models/User.php:105
+      [2m+11 vendor frames [22m
+  13  tests/Feature/ThemeTest.php:27
+
+
+  Tests:    277 failed, 245 passed (1172 assertions)
+  Duration: 13.95s
+
