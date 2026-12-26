@@ -132,7 +132,7 @@
                     </select>
                     <small class="text-muted d-block mt-2">
                         {{ $isArabic ? 'مثال:' : 'Example:' }}
-                        <span id="display-currency-preview" dir="auto">{{ currency_format($sampleAmount) }}</span>
+                        <span id="display-currency-preview" dir="ltr">{{ currency_format($sampleAmount) }}</span>
                     </small>
                 </div>
             </div>
