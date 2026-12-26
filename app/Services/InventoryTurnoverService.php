@@ -549,15 +549,11 @@ class InventoryTurnoverService
      */
     private function getPeriodLabel(string $reportType, Carbon $start, Carbon $end): string
     {
-        $months = [
-            'January' => 'يناير', 'February' => 'فبراير', 'March' => 'مارس',
-            'April' => 'إبريل', 'May' => 'مايو', 'June' => 'يونيو',
-            'July' => 'يوليو', 'August' => 'أغسطس', 'September' => 'سبتمبر',
-            'October' => 'أكتوبر', 'November' => 'نوفمبر', 'December' => 'ديسمبر',
-        ];
-
-        $startMonth = $months[$start->format('F')] ?? $start->format('F');
-        $endMonth = $months[$end->format('F')] ?? $end->format('F');
+        // Month names come from config/display.php like every other screen: the
+        // map that used to live here returned Arabic for an English reader and
+        // spelled April differently from the dashboard.
+        $startMonth = display_month_name((int) $start->month);
+        $endMonth = display_month_name((int) $end->month);
 
         return match ($reportType) {
             'monthly' => "{$startMonth} {$start->format('Y')}",

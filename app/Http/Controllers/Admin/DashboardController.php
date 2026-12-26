@@ -59,7 +59,8 @@ class DashboardController extends Controller
 
         // MONTHNAME() is MySQL-only: PostgreSQL has to_char() and sqlite has no
         // month names at all. Group the month number in SQL, resolve the name in
-        // PHP, and the payload keeps its {month, total_amount} shape.
+        // PHP. The payload carries {month_number, month, total_amount}: the
+        // number is what the chart matches on, the name is what it prints.
         $month = SqlDate::month('created_at');
 
         $subscriptions = PlanSubscribe::whereYear('created_at', $year)
@@ -68,28 +69,18 @@ class DashboardController extends Controller
             ->orderByRaw($month)
             ->get()
             ->map(fn ($row) => [
-                // The chart axis is the most visible piece of text on an Arabic
-                // dashboard, and "Jan … Dec" in an RTL screen is the tell that
-                // the panel was translated rather than written for Arabic.
-                'month' => $this->monthLabel((int) $row->month_number),
+                // month_number is the stable key the chart matches on: the label
+                // itself is language-dependent, so matching by name breaks the
+                // moment the user reads months in the other language.
+                'month_number' => (int) $row->month_number,
+                // The chart axis is the most visible piece of text on a dashboard,
+                // and "Jan … Dec" in an RTL screen is the tell that the panel was
+                // translated rather than written for Arabic. config/display.php
+                // decides the language: the user's choice, else the interface's.
+                'month' => display_month_name((int) $row->month_number),
                 'total_amount' => $row->total_amount,
             ]);
 
         return response()->json($subscriptions);
-    }
-
-    /** Arabic month names for the finance chart, in order. */
-    private const ARABIC_MONTHS = [
-        1 => 'يناير', 2 => 'فبراير', 3 => 'مارس', 4 => 'أبريل', 5 => 'مايو', 6 => 'يونيو',
-        7 => 'يوليو', 8 => 'أغسطس', 9 => 'سبتمبر', 10 => 'أكتوبر', 11 => 'نوفمبر', 12 => 'ديسمبر',
-    ];
-
-    private function monthLabel(int $month): string
-    {
-        if (app()->getLocale() === 'ar') {
-            return self::ARABIC_MONTHS[$month] ?? SqlDate::monthName($month);
-        }
-
-        return SqlDate::monthName($month);
     }
 }

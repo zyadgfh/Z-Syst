@@ -9,6 +9,7 @@
         {{-- Per-user, not per-installation: sits above the general settings form
              because it is the only thing on this page that is not shared. --}}
         @include('admin.partials.theme-picker')
+        @include('admin.partials.display-picker')
 
         <div class="erp-table-section">
             <div class="card">

@@ -151,7 +151,10 @@ class StatisticsController extends Controller
         $rows = [];
         foreach ($period as $date) {
             if ($duration == 'yearly') {
-                $key = $date->format($format);
+                // A month name, not a full date: it is the chart's axis label, so
+                // it follows config/display.php (the user's choice, else the
+                // interface language) instead of Carbon's English 'M'.
+                $key = display_month_name((int) $date->format('n'), 'short');
                 $dateKey = $date->format('Y-m'); // For lookup purposes
                 $amount = $datas->filter(function ($value, $key) use ($dateKey) {
                     return strpos($value->date, $dateKey) === 0;

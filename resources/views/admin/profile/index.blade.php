@@ -14,6 +14,7 @@
         {{-- Same picker as Settings → General: every signed-in user can reach
              this page, including staff without the settings permission. --}}
         @include('admin.partials.theme-picker')
+        @include('admin.partials.display-picker')
         <div class="row">
             <div class="col-lg-4">
                 <div class="erp-dashboard-profile card">
