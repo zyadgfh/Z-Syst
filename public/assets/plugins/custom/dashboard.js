@@ -177,6 +177,61 @@ $('.yearly-statistics').on('change', function () {
 });
 
 
+// Month names and the money unit come from the page itself: the server writes
+// window.ZSystDisplay from config/display.php, so the chart prints the same
+// language and the same currency as the table beside it. No month name and no
+// currency symbol is hardcoded here any more — that is how "$" survived on a
+// dashboard that sells in EGP.
+function displayMonths(style) {
+    const fallback = {
+        short: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        long: ['January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'],
+    };
+    const payload = window.ZSystDisplay || {};
+    const months = (payload.months || {})[style];
+
+    return Array.isArray(months) && months.length === 12 ? months : fallback[style];
+}
+
+function displayCurrency() {
+    const payload = (window.ZSystDisplay || {}).currency || {};
+
+    return {
+        code: payload.code || '',
+        symbol: payload.symbol || '',
+        position: payload.position === 'right' ? 'right' : 'left',
+        unit: payload.unit === 'code' ? 'code' : 'symbol',
+    };
+}
+
+// The same rule PHP's currency_format() applies: a symbol sits flush against the
+// amount, a code is separated by one space, and the side is the setting's.
+function withCurrencyUnit(text) {
+    const currency = displayCurrency();
+    const unit = currency.unit === 'code' ? currency.code : currency.symbol;
+    const spaced = currency.unit === 'code';
+
+    if (currency.position === 'right') {
+        return spaced ? text + ' ' + unit : text + unit;
+    }
+
+    return spaced ? unit + ' ' + text : unit + text;
+}
+
+function formatMoney(amount) {
+    const value = Number(amount) || 0;
+    const text = Number.isInteger(value) ? String(value) : value.toFixed(2);
+
+    return withCurrencyUnit(text);
+}
+
+// Axis ticks keep the thousands separators they always had; only the unit and
+// its side changed.
+function formatAxisTick(value) {
+    return withCurrencyUnit(Number(value).toLocaleString());
+}
+
 function getYearlySubscriptions(year = new Date().getFullYear()) {
     var url = $('#yearly-subscriptions-url').val();
     $.ajax({
@@ -184,16 +239,23 @@ function getYearlySubscriptions(year = new Date().getFullYear()) {
         url: url += '?year=' + year,
         dataType: "json",
         success: function (res) {
+            var labels = displayMonths('long');
             var subscriptions = [];
             var totalAmount = 0;
 
             for (var i = 0; i <= 11; i++) {
-                var monthName = getMonthNameFromIndex(i);
+                // Match on the month number the API sends. The label is language
+                // dependent, so matching by name would empty the chart the moment
+                // the user reads months in the other language.
+                var subscriptionsData = res.find(function (item) {
+                    return typeof item.month_number !== 'undefined'
+                        ? Number(item.month_number) === i + 1
+                        : item.month === labels[i];
+                });
 
-                var subscriptionsData = res.find(item => item.month === monthName);
                 var amount = subscriptionsData ? subscriptionsData.total_amount : 0;
                 subscriptions[i] = amount;
-                totalAmount += amount;
+                totalAmount += Number(amount) || 0;
             }
 
             updateTotalAmountDisplay(totalAmount);
@@ -206,17 +268,7 @@ function getYearlySubscriptions(year = new Date().getFullYear()) {
 
 
 function updateTotalAmountDisplay(amount) {
-    // $('.green-circle + p strong').text('$' + amount.toFixed(2));
-    let formattedAmount = Number.isInteger(amount) ? amount : amount.toFixed(2);
-    $('.green-circle + p strong').text('$' + formattedAmount);
-}
-
-function getMonthNameFromIndex(index) {
-    const months = [
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December"
-    ];
-    return months[index]; // Directly use 0-based indexing
+    $('.green-circle + p strong').text(formatMoney(amount));
 }
 
 let statiSticsValu = null;
@@ -244,10 +296,10 @@ function subscriptionChart(subscriptions) {
     statiSticsValu = new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            labels: displayMonths('short'),
             datasets: [{
                 backgroundColor: gradient,
-                label: "Total Subscription Amount: $" + (Number.isInteger(totals) ? totals : totals.toFixed(2)),
+                label: "Total Subscription Amount: " + formatMoney(totals),
                 fill: true,
                 borderWidth: 0,
                 borderColor: "#C52127",
@@ -301,7 +353,7 @@ function subscriptionChart(subscriptions) {
                     beginAtZero: true,
                     ticks: {
                         callback: function(value) {
-                            return '$' + value.toLocaleString();
+                            return formatAxisTick(value);
                         },
                         font: { size: window.innerWidth < 768 ? 10 : 12 }
                     },

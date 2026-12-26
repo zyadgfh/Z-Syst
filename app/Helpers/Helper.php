@@ -64,6 +64,24 @@ function sendNotification($id, $url, $message, $user = null)
 function currency_format($amount, $type = 'icon', $decimals = 2, $currency = null)
 {
     $amount = number_format($amount, $decimals);
+
+    // The user's display preference (config/display.php) governs the app's own
+    // money: no currency argument and a plain unit string. It decides code vs
+    // symbol and the side, so a pharmacy reading EGP / ج.م sees it everywhere
+    // the server renders an amount, exports and PDFs included. An explicit
+    // currency (a gateway's) keeps its own symbol and side, and a non-string
+    // $type is left exactly as it behaved before.
+    if ($currency === null && is_string($type)) {
+        $display = display_currency();
+
+        $currency = (object) [
+            'code' => $display->code,
+            'symbol' => $display->symbol,
+            'position' => $display->position,
+        ];
+        $type = $display->unit === 'code' ? 'code' : 'symbol';
+    }
+
     $currency = $currency ?? default_currency();
 
     if ($type == 'icon' || $type == 'symbol') {
@@ -309,4 +327,144 @@ function active_theme(): string
     return is_string($chosen) && $chosen !== '' && array_key_exists($chosen, $themes)
         ? $chosen
         : (array_key_exists($default, $themes) ? $default : (string) array_key_first($themes));
+}
+
+/**
+ * The user whose display preferences apply to this request, or null.
+ *
+ * Resolved defensively: helpers are called from console commands, queue
+ * workers and unauthenticated pages, where auth() throws or has no user.
+ */
+function display_preference_user(): ?object
+{
+    try {
+        return auth()->user();
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+/**
+ * The language month names are written in for this request.
+ *
+ * 'ar' or 'en'. A user who has chosen one always gets it; everyone else gets
+ * the interface language, which is what the dashboard already did before the
+ * setting existed (see tests/Feature/ThemeTest.php).
+ */
+function display_month_language(): string
+{
+    $languages = array_keys((array) config('display.month.languages', []));
+
+    $chosen = display_preference_user()?->month_language ?? null;
+
+    if (is_string($chosen) && in_array($chosen, $languages, true)) {
+        return $chosen;
+    }
+
+    return app()->getLocale() === 'ar' ? 'ar' : 'en';
+}
+
+/**
+ * Twelve month names (1-12) in the language this request renders.
+ *
+ * $style is 'long' (January) or 'short' (Jan). Unknown styles fall back to
+ * long, so a typo degrades to a readable label instead of an empty axis.
+ */
+function display_month_names(string $style = 'long'): array
+{
+    $language = display_month_language();
+    $names = (array) config('display.month.names', []);
+
+    $long = (array) ($names[$language]['long'] ?? []);
+    $short = (array) ($names[$language]['short'] ?? []);
+
+    return $style === 'short' ? ($short ?: $long) : ($long ?: $short);
+}
+
+/**
+ * One month name: display_month_name(12) => 'ديسمبر' or 'December'.
+ */
+function display_month_name(int $month, string $style = 'long'): string
+{
+    return (string) (display_month_names($style)[$month] ?? '');
+}
+
+/**
+ * How money is written for this request: code, symbol, side and unit.
+ *
+ * With nothing stored on the user this returns exactly what currency_format()
+ * used before the setting existed: the default currency row's code, symbol and
+ * side, with the symbol as the unit.
+ */
+function display_currency(): object
+{
+    $default = default_currency();
+
+    $currency = (object) [
+        'code' => (string) ($default->code ?? ''),
+        'symbol' => (string) ($default->symbol ?? ''),
+        'position' => ($default->position ?? 'left') === 'right' ? 'right' : 'left',
+        'unit' => in_array(config('display.currency.default_unit'), ['symbol', 'code'], true)
+            ? config('display.currency.default_unit')
+            : 'symbol',
+    ];
+
+    $user = display_preference_user();
+
+    if (! $user) {
+        return $currency;
+    }
+
+    $presets = (array) config('display.currency.presets', []);
+
+    $code = $user->currency_code ?? null;
+
+    if (is_string($code) && array_key_exists($code, $presets)) {
+        $currency->code = $code;
+
+        // The preset carries its own symbol and side, so picking EGP means
+        // ج.م on the right even if the currencies row says otherwise.
+        $currency->symbol = (string) ($user->currency_symbol ?: ($presets[$code]['symbol'] ?? $currency->symbol));
+        $currency->position = (string) ($presets[$code]['position'] ?? $currency->position);
+    }
+
+    $position = $user->currency_position ?? null;
+
+    if (in_array($position, (array) config('display.currency.positions', []), true)) {
+        $currency->position = $position;
+    }
+
+    $unit = $user->currency_unit ?? null;
+
+    if (in_array($unit, (array) config('display.currency.units', []), true)) {
+        $currency->unit = $unit;
+    }
+
+    return $currency;
+}
+
+/**
+ * The same display values for client-side charts.
+ *
+ * The finance chart draws month labels and the total in the browser, so it has
+ * to read the identical names and unit the server renders — otherwise the page
+ * says ج.م and the chart says $. One payload, one source of truth.
+ */
+function display_js_payload(): array
+{
+    $currency = display_currency();
+
+    return [
+        'month_language' => display_month_language(),
+        'months' => [
+            'long' => array_values(display_month_names('long')),
+            'short' => array_values(display_month_names('short')),
+        ],
+        'currency' => [
+            'code' => $currency->code,
+            'symbol' => $currency->symbol,
+            'position' => $currency->position,
+            'unit' => $currency->unit,
+        ],
+    ];
 }

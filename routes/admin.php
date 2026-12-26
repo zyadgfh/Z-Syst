@@ -135,6 +135,10 @@ Route::group(['as' => 'admin.', 'prefix' => 'admin', 'middleware' => ['auth', 'a
     // Per-user admin theme (config/themes.php). No permission gate on purpose:
     // it changes how this one user sees the panel, never what they can reach.
     Route::post('theme', [ADMIN\ThemeController::class, 'update'])->name('theme.update');
+
+    // Per-user display preferences (config/display.php): month-name language
+    // and currency. Same reasoning as the theme: presentation, no permission.
+    Route::post('display', [ADMIN\DisplayPreferenceController::class, 'update'])->name('display.update');
     Route::resource('system-settings', ADMIN\SystemSettingController::class)->only('index', 'store');
 
     // Gateway

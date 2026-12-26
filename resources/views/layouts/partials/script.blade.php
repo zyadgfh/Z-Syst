@@ -1,3 +1,9 @@
+{{-- Display preferences (config/display.php): the month names and the currency
+     unit the server is rendering, published once so a chart drawn in the browser
+     can never disagree with the page around it. --}}
+<script>
+    window.ZSystDisplay = @json(display_js_payload());
+</script>
 <script src="{{ asset('assets/js/jquery-3.7.1.min.js') }}"></script>
 <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('assets/js/theme.js') }}"></script>
