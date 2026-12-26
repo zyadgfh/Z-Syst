@@ -16,14 +16,14 @@
 | Nothing else needs to change: the picker, the validation and the
 | per-user persistence all read this file.
 |
-| `default` is deliberately the theme the panel shipped with. It only moves
-| when the owner says so.
+| `default` is the theme new users see until they choose one. A saved per-user
+| preference always takes precedence.
 |
 */
 
 return [
 
-    'default' => 'baseline',
+    'default' => 'editorial',
 
     'themes' => [
 
