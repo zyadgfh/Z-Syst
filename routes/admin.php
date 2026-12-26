@@ -131,6 +131,10 @@ Route::group(['as' => 'admin.', 'prefix' => 'admin', 'middleware' => ['auth', 'a
 
     // Settings
     Route::resource('settings', ADMIN\SettingController::class)->only('index', 'update');
+
+    // Per-user admin theme (config/themes.php). No permission gate on purpose:
+    // it changes how this one user sees the panel, never what they can reach.
+    Route::post('theme', [ADMIN\ThemeController::class, 'update'])->name('theme.update');
     Route::resource('system-settings', ADMIN\SystemSettingController::class)->only('index', 'store');
 
     // Gateway

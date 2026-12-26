@@ -30,3 +30,8 @@
 <link rel="stylesheet" href="{{ asset('assets/css/apple.css') }}">
 <!-- Apple design layer (admin components: cards, tables, pills, sheets) -->
 <link rel="stylesheet" href="{{ asset('assets/css/apple-admin.css') }}">
+
+<!-- Admin skins. Last on purpose: a theme overrides the layers above it, and it
+     has to beat the !important rules in arabic.css for RTL to follow the skin.
+     Contract + how to add a fifth theme: public/assets/css/themes.css. -->
+<link rel="stylesheet" href="{{ asset('assets/css/themes.css') }}">

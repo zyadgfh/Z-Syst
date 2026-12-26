@@ -95,6 +95,10 @@ class AdminMiddleware
      */
     private const STAFF_OPERATIONAL = [
         '',
+        // Self-service, like profile/profiles below: a staff account chooses how
+        // it reads the panel, and the route carries no permission gate because
+        // it can only ever write that user's own app_users.theme.
+        'theme',
         'get-dashboard',
         'dashboard-reports',
         'notifications',
