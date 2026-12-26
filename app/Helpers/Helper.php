@@ -311,12 +311,12 @@ function languages()
  *
  * A theme is presentation only, so a missing or unknown value never breaks a
  * page: it falls back to the configured default (config/themes.php), which is
- * the theme the panel shipped with until the owner picks another default.
+ * the theme new users see until they choose another.
  */
 function active_theme(): string
 {
     $themes = (array) config('themes.themes', []);
-    $default = (string) config('themes.default', 'baseline');
+    $default = (string) config('themes.default', 'editorial');
 
     try {
         $chosen = auth()->user()?->theme;

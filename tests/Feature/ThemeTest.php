@@ -32,13 +32,20 @@ class ThemeTest extends TestCase
         ], $attributes));
     }
 
-    public function test_the_default_theme_is_the_one_the_panel_already_had(): void
+    public function test_a_user_without_a_saved_theme_gets_the_editorial_default(): void
     {
-        $this->assertSame('baseline', config('themes.default'));
+        $this->assertSame('editorial', config('themes.default'));
 
         // A user who has never chosen anything renders the default, not a
         // half-set attribute.
         $this->actingAs($this->member(), 'sanctum');
+        $this->assertSame('editorial', active_theme());
+    }
+
+    public function test_a_saved_theme_overrides_the_default(): void
+    {
+        $this->actingAs($this->member(['theme' => 'baseline']), 'sanctum');
+
         $this->assertSame('baseline', active_theme());
     }
 
@@ -47,11 +54,11 @@ class ThemeTest extends TestCase
         $user = $this->member();
 
         $this->actingAs($user, 'sanctum')
-            ->post(route('admin.theme.update'), ['theme' => 'editorial'])
+            ->post(route('admin.theme.update'), ['theme' => 'baseline'])
             ->assertRedirect();
 
-        $this->assertSame('editorial', $user->fresh()->theme);
-        $this->assertSame('editorial', active_theme());
+        $this->assertSame('baseline', $user->fresh()->theme);
+        $this->assertSame('baseline', active_theme());
     }
 
     public function test_an_unknown_theme_is_rejected_and_the_stored_one_survives(): void
@@ -71,7 +78,7 @@ class ThemeTest extends TestCase
         $user = $this->member(['theme' => 'retired-theme']);
 
         $this->actingAs($user, 'sanctum');
-        $this->assertSame('baseline', active_theme());
+        $this->assertSame('editorial', active_theme());
     }
 
     public function test_every_configured_theme_has_a_light_and_dark_skin_in_the_css(): void
