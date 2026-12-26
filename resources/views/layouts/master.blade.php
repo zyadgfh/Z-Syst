@@ -1,8 +1,11 @@
 <!DOCTYPE html>
+{{-- data-theme picks the skin (config/themes.php + public/assets/css/themes.css).
+     data-ap-theme (light/dark) is layered on top of it by ap-theme.js. --}}
+@php($activeTheme = active_theme())
 @if (app()->getLocale() == 'ar')
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="{{ $activeTheme }}">
 @else
-<html lang="en" dir="auto">
+<html lang="en" dir="auto" data-theme="{{ $activeTheme }}">
 @endif
 <head>
     <meta charset="UTF-8">

@@ -6,6 +6,10 @@
 
 @section('main_content')
     <div class="container-fluid m-h-100">
+        {{-- Per-user, not per-installation: sits above the general settings form
+             because it is the only thing on this page that is not shared. --}}
+        @include('admin.partials.theme-picker')
+
         <div class="erp-table-section">
             <div class="card">
                 <div class="card-bodys">

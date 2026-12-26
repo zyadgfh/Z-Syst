@@ -55,6 +55,7 @@ class AppUser extends Authenticatable
         'phone',
         'image',
         'lang',
+        'theme',
         'status',
         'visibility',
         'branch_id',

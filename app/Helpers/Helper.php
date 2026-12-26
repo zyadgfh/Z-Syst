@@ -287,3 +287,26 @@ function languages()
         'hn-es' => ['name' => 'Honduras(Spanish)', 'flag' => 'hn'],
     ];
 }
+
+/**
+ * The admin theme this request should render.
+ *
+ * A theme is presentation only, so a missing or unknown value never breaks a
+ * page: it falls back to the configured default (config/themes.php), which is
+ * the theme the panel shipped with until the owner picks another default.
+ */
+function active_theme(): string
+{
+    $themes = (array) config('themes.themes', []);
+    $default = (string) config('themes.default', 'baseline');
+
+    try {
+        $chosen = auth()->user()?->theme;
+    } catch (Throwable $e) {
+        $chosen = null;
+    }
+
+    return is_string($chosen) && $chosen !== '' && array_key_exists($chosen, $themes)
+        ? $chosen
+        : (array_key_exists($default, $themes) ? $default : (string) array_key_first($themes));
+}

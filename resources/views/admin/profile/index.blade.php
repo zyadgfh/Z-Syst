@@ -11,6 +11,9 @@
 @section('main_content')
 <div class="erp-state-overview-section">
     <div class="container-fluid">
+        {{-- Same picker as Settings → General: every signed-in user can reach
+             this page, including staff without the settings permission. --}}
+        @include('admin.partials.theme-picker')
         <div class="row">
             <div class="col-lg-4">
                 <div class="erp-dashboard-profile card">

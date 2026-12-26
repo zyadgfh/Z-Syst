@@ -68,10 +68,28 @@ class DashboardController extends Controller
             ->orderByRaw($month)
             ->get()
             ->map(fn ($row) => [
-                'month' => SqlDate::monthName((int) $row->month_number),
+                // The chart axis is the most visible piece of text on an Arabic
+                // dashboard, and "Jan … Dec" in an RTL screen is the tell that
+                // the panel was translated rather than written for Arabic.
+                'month' => $this->monthLabel((int) $row->month_number),
                 'total_amount' => $row->total_amount,
             ]);
 
         return response()->json($subscriptions);
+    }
+
+    /** Arabic month names for the finance chart, in order. */
+    private const ARABIC_MONTHS = [
+        1 => 'يناير', 2 => 'فبراير', 3 => 'مارس', 4 => 'أبريل', 5 => 'مايو', 6 => 'يونيو',
+        7 => 'يوليو', 8 => 'أغسطس', 9 => 'سبتمبر', 10 => 'أكتوبر', 11 => 'نوفمبر', 12 => 'ديسمبر',
+    ];
+
+    private function monthLabel(int $month): string
+    {
+        if (app()->getLocale() === 'ar') {
+            return self::ARABIC_MONTHS[$month] ?? SqlDate::monthName($month);
+        }
+
+        return SqlDate::monthName($month);
     }
 }
